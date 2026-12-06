@@ -3,7 +3,7 @@ const router = express.Router();
 const prisma = require('../../config/prisma');
 const { generateIcal } = require('./ical.generator');
 
-// GET /ical/:token.ics — PUBLIK (tanpa auth, karena OTA yang akses)
+// GET /ical/:token.ics â€” PUBLIK (tanpa auth, karena OTA yang akses)
 router.get('/:file', async (req, res, next) => {
   try {
     const file = req.params.file;

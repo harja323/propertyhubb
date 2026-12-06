@@ -1,4 +1,4 @@
-﻿const form = document.getElementById('loginForm');
+const form = document.getElementById('loginForm');
 const errorMsg = document.getElementById('errorMsg');
 const loginBtn = document.getElementById('loginBtn');
 

@@ -1,4 +1,4 @@
-﻿if (!requireAuth()) throw new Error('Not logged in');
+if (!requireAuth()) throw new Error('Not logged in');
 const user = getUser();
 if (user.role !== 'admin') {
   alert('Akses ditolak. Hanya Admin yang bisa mengakses halaman ini.');

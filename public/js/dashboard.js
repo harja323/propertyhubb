@@ -1,4 +1,4 @@
-﻿if (!requireAuth()) throw new Error('Not logged in');
+if (!requireAuth()) throw new Error('Not logged in');
 const now = new Date();
 const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 document.getElementById('todayDate').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });

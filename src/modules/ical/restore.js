@@ -92,7 +92,7 @@ module.exports = { parseIcs };`;
 // FUNGSI EKSEKUSI PENULISAN FILE
 function tulis(filePath, content) {
   fs.writeFileSync(path.join(__dirname, filePath), content);
-  console.log(`✅ Berhasil me-reset: ${filePath}`);
+  console.log(`âœ… Berhasil me-reset: ${filePath}`);
 }
 
 console.log("=== MULAI RESET SEMUA FILE KE ASLINYA ===");

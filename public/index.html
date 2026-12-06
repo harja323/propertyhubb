@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard - PropertyHub</title>
+
+<!-- TAMBAHAN PWA -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0F172A">
+
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/output.css">
 <script src="/js/chart.min.js"></script>
@@ -127,5 +132,14 @@
 <script src="/js/navbar.js?v=7"></script>
 <script src="/js/api.js"></script>
 <script src="/js/dashboard.js?v=2000"></script>
+
+<!-- TAMBAHAN PWA: DAFTARKAN SERVICE WORKER -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW error:', err));
+    });
+  }
+</script>
 </body>
 </html>
