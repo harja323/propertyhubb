@@ -1,13 +1,22 @@
 ﻿const prisma = require("../../config/prisma");
 const { success } = require("../../utils/response");
 
-function isoDate(d) { return d.toISOString().slice(0, 10); }
+// FUNGSI BARU: Paksa pakai WIB (+7 jam) agar tanggal tidak mundur 1 hari
+function isoDate(d) { 
+  if (!d) return null;
+  const dt = d instanceof Date ? d : new Date(d);
+  const wibTime = new Date(dt.getTime() + (7 * 60 * 60 * 1000));
+  return wibTime.toISOString().slice(0, 10); 
+}
 
 async function getStats(req, res, next) {
   try {
     const { propertyId } = req.query;
     const now = new Date();
-    const todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    
+    // OTOMATIS PAKAI WIB
+    const todayStr = isoDate(now); 
+    
     const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
     const monthEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
     const thirtyDaysAgo = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - 30));
