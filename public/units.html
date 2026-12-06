@@ -1,0 +1,373 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit & iCal - PropertyHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/output.css">
+<style>
+  /* 1. Latar Belakang Navy Gelap */
+  body { 
+    font-family: 'Plus Jakarta Sans', sans-serif; 
+    background-color: #0F172A !important; 
+    color: #F8FAFC; 
+  }
+  
+  /* 2. Kartu Elegan (Glassmorphism) */
+  .glass-card { 
+    background-color: #1E293B !important; 
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1) !important; 
+  }
+  .glass-card:hover { border-color: rgba(255, 255, 255, 0.2) !important; }
+  
+  /* 3. Paksa Modal / Pop-up jadi Gelap */
+  .bg-white, .bg-gray-50 { 
+    background-color: #1E293B !important; 
+    color: #F8FAFC !important;
+  }
+  .bg-gray-100 { background-color: #334155 !important; }
+  
+  /* 4. Warna Teks */
+  h1, h2, h3, h4, h5, h6, .text-gray-900, .text-gray-800, .text-black { color: #F8FAFC !important; }
+  p, span, .text-gray-700, .text-gray-600 { color: #E2E8F0 !important; }
+  .text-gray-500, .text-gray-400 { color: #94A3B8 !important; }
+  
+  /* 5. Garis Tepi & Input */
+  .border-gray-200, .border-gray-100, .border-gray-300 { border-color: rgba(255, 255, 255, 0.1) !important; }
+  input, select, textarea { 
+    background-color: #0F172A !important; 
+    border-color: rgba(255, 255, 255, 0.1) !important; 
+    color: #F8FAFC !important; 
+  }
+  
+  /* 6. Tabel */
+  table { color: #F8FAFC !important; }
+  thead { background-color: #0F172A !important; }
+  th { color: #94A3B8 !important; border-bottom: 1px solid rgba(255,255,255,0.1) !important; }
+  tbody tr:hover { background-color: #1E293B !important; }
+  
+  /* 7. Kalender FullCalendar */
+  .fc-theme-standard td, .fc-theme-standard th { border-color: rgba(255,255,255,0.08) !important; }
+  .fc-daygrid-day, .fc-daygrid-day-frame, .fc-scrollgrid, .fc-view-harness { background-color: #0F172A !important; }
+  .fc-col-header-cell { background-color: #1E293B !important; }
+  .fc-col-header-cell-cushion { color: #94A3B8 !important; }
+  .fc-daygrid-day-number { color: #94A3B8 !important; font-weight: 700 !important; }
+  .fc-toolbar-title { color: #F8FAFC !important; }
+  .fc-button-primary { background-color: #1E293B !important; border-color: rgba(255,255,255,0.1) !important; color: #F8FAFC !important; }
+  .fc-button-active { background-color: #4F46E5 !important; border-color: #4F46E5 !important; color: #FFF !important; }
+  .fc-day-today { background-color: rgba(79, 70, 229, 0.15) !important; }
+  
+  /* 8. Tombol Utama Warna Indigo */
+  .bg-indigo-600, .bg-blue-600 { background-color: #4F46E5 !important; color: #FFFFFF !important; }
+  .bg-indigo-600:hover, .bg-blue-600:hover { background-color: #4338CA !important; }
+  
+  /* 9. Scrollbar Gelap */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0F172A; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+</style>
+
+<style>
+  #modalAddUnit input, #modalAddUnit select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: #0A0E1A !important;
+    border: 1px solid #374151 !important;
+    border-radius: 6px !important;
+    color: #F8FAFC !important;
+    font-size: 0.875rem !important;
+    outline: none !important;
+    transition: border-color 0.2s;
+  }
+  #modalAddUnit input:focus, #modalAddUnit select:focus { border-color: #4F46E5 !important; }
+  #modalAddUnit input::placeholder { color: #4B5563 !important; }
+</style>
+<style>
+  /* Background Layar Utama menjadi Biru Gelap */
+  body { 
+    background-color: #0F172A !important; 
+    color: #E2E8F0; 
+  }
+  
+  /* Kartu dan Modal dibuat sedikit lebih terang agar menonjol */
+  .glass-card, .ent-card, .bg-\[\#111827\], #modalProp > div, #modalAddUnit > div, #modalUser > div, #modalIcal > div { 
+    background-color: #1E293B !important; 
+    border-color: #334155 !important; 
+  }
+  
+  /* Background untuk input form agar tetap terlihat gelap */
+  input, select, textarea {
+    background-color: #0F172A !important;
+    border-color: #475569 !important;
+    color: #F8FAFC !important;
+  }
+  
+  /* Penyesuaian navbar */
+  header { background-color: #0F172A !important; border-bottom: 1px solid #1E293B !important; }
+  
+  /* Perbaikan border */
+  .border-\[\#1F2937\] { border-color: #334155 !important; }
+</style>
+<style>
+  /* ========================================== */
+  /* MASTER UNIFIED STYLE - KONSISTENSI MUTLAK  */
+  /* ========================================== */
+  
+  /* 1. Paksa Font & Background Seragam */
+  body { 
+    font-family: 'Plus Jakarta Sans', sans-serif !important; 
+    background-color: #0F172A !important; 
+    color: #E2E8F0 !important;
+  }
+  
+  /* 2. Paksa Ukuran Judul (H1) di semua halaman agar sama persis */
+  main h1 { 
+    font-size: 1.5rem !important; /* text-2xl */
+    font-weight: 700 !important; /* font-bold */
+    color: #F8FAFC !important; 
+    letter-spacing: -0.025em !important; 
+    margin-bottom: 0 !important;
+  }
+  
+  /* 3. Paksa Sub-judul (P di bawah H1) seragam */
+  main h1 + p { 
+    font-size: 0.875rem !important; /* text-sm */
+    color: #64748B !important; 
+    margin-top: 0.25rem !important; 
+  }
+  
+  /* 4. Paksa Jarak Container (Main) seragam */
+  main { 
+    width: 100% !important; 
+    padding: 2rem 1.5rem !important; 
+  }
+  @media (min-width: 1024px) { 
+    main { padding: 2rem 2.5rem !important; } 
+  }
+  
+  /* 5. Paksa Desain Kartu Seragam */
+  .glass-card, .ent-card { 
+    background-color: #1E293B !important; 
+    border: 1px solid #334155 !important; 
+    border-radius: 8px !important; 
+  }
+  
+  /* 6. Paksa Desain Input Form Seragam */
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea { 
+    background-color: #0F172A !important; 
+    border: 1px solid #475569 !important; 
+    border-radius: 6px !important; 
+    color: white !important; 
+    font-size: 0.875rem !important;
+  }
+  input:focus, select:focus, textarea:focus { 
+    border-color: #4F46E5 !important; 
+    outline: none !important; 
+    box-shadow: 0 0 0 1px #4F46E5 !important;
+  }
+
+  /* ========================================== */
+  /* 🌟 CUSTOM CSS: PAKSA MODAL UNIT LEBAR DI PC 🌟 */
+  /* ========================================== */
+  @media (min-width: 768px) {
+    #modalAddUnit > div {
+      max-width: 56rem !important; /* Lebar maksimal di PC */
+    }
+    #formAddUnit > div.grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important; /* Paksa 2 kolom */
+      gap: 1.5rem !important;
+    }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0A0E1A] text-[#E2E8F0]">
+<header class="bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100 sticky top-0 z-30">
+<div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-gray-800 font-bold text-xl shadow-lg">P</div>
+<span class="font-extrabold text-xl tracking-tight text-gray-900">PropertyHub</span>
+</div>
+<nav class="hidden md:flex items-center gap-1 ml-8 bg-gray-100/50 p-1 rounded-full">
+<a href="/" class="px-5 py-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition">Dashboard</a>
+<a href="/calendar.html" class="px-5 py-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition">Kalender</a>
+<a href="/checkin.html" class="px-5 py-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition">All Booking</a>
+<a href="/properties.html" class="px-5 py-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition">Properti</a>
+<a href="/units.html" class="px-5 py-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition">Unit & iCal</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<span id="userName" class="text-sm font-bold text-gray-700 hidden sm:inline"></span>
+</div>
+</div>
+</header>
+
+<main class="flex-1 w-full px-6 lg:px-10 py-8">
+<div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Kelola Unit</h1>
+<p class="text-gray-500 font-medium mt-1">Atur data unit dan integrasi iCal OTA</p>
+</div>
+<button onclick="openAddUnit()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-gray-800 font-bold rounded-xl shadow-lg shadow-indigo-200 transition">+ Tambah Unit</button>
+</div>
+
+<div class="glass-card rounded-3xl overflow-hidden overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-gray-50/50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
+<tr>
+<th class="px-6 py-5 font-bold">Unit</th>
+<th class="px-6 py-5 font-bold">Tipe</th>
+<th class="px-6 py-5 font-bold">Status OTA</th>
+<th class="px-6 py-5 font-bold text-right">Aksi</th>
+</tr>
+</thead>
+<tbody id="unitTableBody" class="divide-y divide-gray-100">
+<tr><td colspan="4" class="text-center py-8 text-gray-400 font-semibold">Memuat data...</td></tr>
+</tbody>
+</table>
+</div>
+</main>
+
+<!-- Modal iCal -->
+<div id="modalIcal" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+<div class="bg-white border border-[#E2E8F0] rounded-3xl shadow-2xl w-full max-w-4xl p-8 max-h-[90vh] overflow-y-auto relative">
+<div class="h-2 w-full bg-indigo-500 absolute top-0 left-0"></div>
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-2xl font-extrabold text-gray-900" id="modalTitle">Atur iCal</h3>
+<button onclick="closeModal()" class="text-gray-400 hover:text-gray-900 transition"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+</div>
+<form id="formIcal">
+<input type="hidden" id="icalUnitId">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+<div class="bg-[#0F172A] border border-[#334155] rounded-lg p-4">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#FF5A5F"></span><span class="font-bold text-gray-800">Airbnb</span></div>
+<div class="flex items-center gap-2">
+<span id="statusAirbnb" class="text-xs text-gray-500 font-semibold"></span>
+<button type="button" onclick="syncOta('airbnb', this)" class="px-3 py-1.5 bg-[#F1F5F9] border border-gray-300 text-[#0F172A] hover:bg-[#3F3F46] text-xs font-bold rounded-lg shadow-sm transition">🔄 Sync</button>
+</div>
+</div>
+<div class="space-y-3">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest">URL Import (dari Airbnb)</label>
+<input type="url" id="urlAirbnb" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none" placeholder="https://www.airbnb.com/calendar/ical/...">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-3">URL Export (paste ke Airbnb)</label>
+<div class="flex gap-2">
+<input type="text" id="exportAirbnb" readonly class="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm text-gray-600 outline-none">
+<button type="button" onclick="copyToClipboard('exportAirbnb')" class="px-4 py-2.5 bg-blue-600 text-white hover:bg-[#FDE047] text-xs font-bold rounded-xl transition">Copy</button>
+</div>
+</div>
+</div>
+
+<div class="bg-[#0F172A] border border-[#334155] rounded-lg p-4">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#003580"></span><span class="font-bold text-gray-800">Booking.com</span></div>
+<div class="flex items-center gap-2">
+<span id="statusBooking" class="text-xs text-gray-500 font-semibold"></span>
+<button type="button" onclick="syncOta('booking', this)" class="px-3 py-1.5 bg-[#F1F5F9] border border-gray-300 text-[#0F172A] hover:bg-[#3F3F46] text-xs font-bold rounded-lg shadow-sm transition">🔄 Sync</button>
+</div>
+</div>
+<div class="space-y-3">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest">URL Import (dari Booking)</label>
+<input type="url" id="urlBooking" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none" placeholder="https://ical.booking.com/v1/export?...">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-3">URL Export (paste ke Booking)</label>
+<div class="flex gap-2">
+<input type="text" id="exportBooking" readonly class="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm text-gray-600 outline-none">
+<button type="button" onclick="copyToClipboard('exportBooking')" class="px-4 py-2.5 bg-blue-600 text-white hover:bg-[#FDE047] text-xs font-bold rounded-xl transition">Copy</button>
+</div>
+</div>
+</div>
+
+<div class="bg-[#0F172A] border border-[#334155] rounded-lg p-4">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#5B2C87"></span><span class="font-bold text-gray-800">Agoda</span></div>
+<div class="flex items-center gap-2">
+<span id="statusAgoda" class="text-xs text-gray-500 font-semibold"></span>
+<button type="button" onclick="syncOta('agoda', this)" class="px-3 py-1.5 bg-[#F1F5F9] border border-gray-300 text-[#0F172A] hover:bg-[#3F3F46] text-xs font-bold rounded-lg shadow-sm transition">🔄 Sync</button>
+</div>
+</div>
+<div class="space-y-3">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest">URL Import (dari Agoda)</label>
+<input type="url" id="urlAgoda" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none" placeholder="https://ycs.agoda.com/...">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-3">URL Export (paste ke Agoda)</label>
+<div class="flex gap-2">
+<input type="text" id="exportAgoda" readonly class="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm text-gray-600 outline-none">
+<button type="button" onclick="copyToClipboard('exportAgoda')" class="px-4 py-2.5 bg-blue-600 text-white hover:bg-[#FDE047] text-xs font-bold rounded-xl transition">Copy</button>
+</div>
+</div>
+</div>
+
+<div class="bg-[#0F172A] border border-[#334155] rounded-lg p-4">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#287DFA"></span><span class="font-bold text-gray-800">Trip.com</span></div>
+<div class="flex items-center gap-2">
+<span id="statusTrip" class="text-xs text-gray-500 font-semibold"></span>
+<button type="button" onclick="syncOta('trip', this)" class="px-3 py-1.5 bg-[#F1F5F9] border border-gray-300 text-[#0F172A] hover:bg-[#3F3F46] text-xs font-bold rounded-lg shadow-sm transition">🔄 Sync</button>
+</div>
+</div>
+<div class="space-y-3">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest">URL Import (dari Trip.com)</label>
+<input type="url" id="urlTrip" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none" placeholder="https://ebooking.trip.com/ical/...">
+<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-3">URL Export (paste ke Trip.com)</label>
+<div class="flex gap-2">
+<input type="text" id="exportTrip" readonly class="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm text-gray-600 outline-none">
+<button type="button" onclick="copyToClipboard('exportTrip')" class="px-4 py-2.5 bg-blue-600 text-white hover:bg-[#FDE047] text-xs font-bold rounded-xl transition">Copy</button>
+</div>
+</div>
+</div>
+
+</div>
+<div class="mt-8 flex justify-end gap-3">
+<!-- TOMBOL BATAL MODAL ICAL (SUDAH DIBENERIN) -->
+<button type="button" onclick="closeModal()" class="px-6 py-3 border border-[#475569] rounded-xl text-slate-300 font-bold hover:bg-[#334155] transition">Batal</button>
+<button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-gray-800 font-bold rounded-xl shadow-lg transition">Simpan Perubahan</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- Modal Tambah/Edit Unit -->
+<div id="modalAddUnit" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+<div class="bg-white border border-[#E2E8F0] rounded-3xl shadow-2xl w-full max-w-md md:max-w-4xl p-6 md:p-8 relative overflow-hidden">
+<div class="h-2 w-full bg-indigo-500 absolute top-0 left-0"></div>
+<h3 class="text-2xl font-extrabold text-gray-900 mb-6" id="unitModalTitle">Tambah Unit Baru</h3>
+<form id="formAddUnit">
+<input type="hidden" id="editUnitId">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Properti</label>
+<select id="unitPropId" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none">
+<option value="">Pilih Properti</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Nomor / Nama Unit</label>
+<input type="text" id="unitName" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none" placeholder="Contoh: 101">
+</div>
+<div>
+<label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Tipe Kamar</label>
+<input type="text" id="unitType" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none" placeholder="Standard / Deluxe / Suite">
+</div>
+<div>
+<label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Jumlah Kamar</label>
+<input type="number" id="unitRoomCount" required value="1" min="1" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:border-indigo-500 outline-none">
+</div>
+</div>
+<div class="flex gap-3 mt-8 pt-5 border-t border-white/10">
+<!-- TOMBOL BATAL MODAL ADD UNIT (SUDAH DIBENERIN) -->
+<button type="button" onclick="closeAddUnit()" class="flex-1 px-4 py-3 border border-[#475569] rounded-xl text-slate-300 font-bold hover:bg-[#334155] transition">Batal</button>
+<button type="submit" class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-gray-800 font-bold rounded-xl shadow-lg transition">Simpan</button>
+</div>
+</form>
+</div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/units.js"></script>
+<script src="/js/navbar.js"></script>
+</body>
+</html>

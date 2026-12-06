@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upcoming Guest - PropertyHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/output.css">
+
+<!-- CSS FLATPICKR (Sama persis kayak All Booking) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F172A; color: #E2E8F0; }
+  /* Kustomisasi Flatpickr agar menyatu dengan tema */
+  .flatpickr-calendar { background: #1E293B; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected.inRange, .flatpickr-day.startRange.inRange, .flatpickr-day.endRange.inRange, .flatpickr-day.selected:focus, .flatpickr-day.startRange:focus, .flatpickr-day.endRange:focus {
+    background: #4F46E5 !important; border-color: #4F46E5 !important;
+  }
+</style>
+
+<!-- JS FLATPICKR -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+<header></header>
+
+<main class="flex-1 w-full px-6 lg:px-10 py-8">
+  <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">Upcoming Guest</h1>
+      <p class="text-sm text-slate-500 mt-0.5" id="todayDate">Tamu yang akan datang</p>
+    </div>
+    <button onclick="window.location.href='/'" class="px-4 py-2 bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-white text-sm font-semibold rounded-md transition-colors flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+      Kembali
+    </button>
+  </div>
+
+  <!-- FILTER: PROPERTI, UNIT, DAN MULAI TANGGAL (FLATPICKR) -->
+  <div class="mb-6 flex flex-col xl:flex-row gap-3 xl:items-center">
+    <select id="filterProperty" class="px-4 py-2.5 bg-[#1E293B] border border-[#334155] rounded-md text-sm font-medium text-slate-300 focus:outline-none cursor-pointer min-w-[200px]">
+      <option value="">Semua Properti</option>
+    </select>
+
+    <select id="filterUnit" class="px-4 py-2.5 bg-[#1E293B] border border-[#334155] rounded-md text-sm font-medium text-slate-300 focus:outline-none cursor-pointer min-w-[200px]">
+      <option value="">Semua Unit</option>
+    </select>
+
+    <!-- INPUT TANGGAL FLATPICKR (UDAH DISEJAJARKAN) -->
+    <div class="flex items-center gap-2 bg-[#1E293B] border border-[#334155] rounded-md px-4 py-2.5">
+      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Mulai Tgl:</span>
+      <input type="text" id="datePicker" placeholder="Pilih tanggal..." class="bg-transparent text-sm font-medium text-slate-300 focus:outline-none cursor-pointer w-[110px]">
+    </div>
+
+    <div id="summaryBadge" class="text-sm font-bold text-slate-300 bg-[#1E293B] px-4 py-2.5 rounded-md border border-[#334155]">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>Total: -
+    </div>
+  </div>
+
+  <div id="upcomingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+</main>
+
+<script src="/js/navbar.js?v=8"></script>
+<script src="/js/api.js"></script>
+<!-- Gua naikin versinya jadi v=5 biar browser lo wajib download ulang -->
+<script src="/js/upcoming.js?v=5"></script>
+</body>
+</html>

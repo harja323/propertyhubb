@@ -1,0 +1,133 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  Int       @id @default(autoincrement())
+  email               String    @unique
+  passwordHash        String
+  fullName            String
+  role                String    @default("staff")
+  status              String    @default("active")
+  mustChangePassword  Boolean   @default(true)
+  resetToken          String?
+  resetTokenExpiry    DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  properties          Property[] 
+
+  @@index([email])
+  @@index([role])
+}
+
+model Property {
+  id          Int       @id @default(autoincrement())
+  name        String
+  address     String?
+  ownerName   String?
+  email       String?
+  phone       String?
+  timezone    String    @default("Asia/Jakarta")
+  status      String    @default("active")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId      Int?
+  user        User?     @relation(fields: [userId], references: [id])
+
+  units       Unit[]
+
+  @@index([status])
+}
+
+model Unit {
+  id          Int       @id @default(autoincrement())
+  propertyId  Int
+  name        String
+  type        String    @default("Standard")
+  capacity    Int       @default(2)
+  roomCount   Int       @default(1)
+  basePrice   Int       @default(0)
+  floor       String?
+  status      String    @default("active")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  property    Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  otaSources  OtaSource[]
+  bookings    Booking[]
+  blocks      BlockedDate[]
+
+  @@unique([propertyId, name])
+  @@index([propertyId])
+  @@index([status])
+}
+
+model OtaSource {
+  id              Int       @id @default(autoincrement())
+  unitId          Int
+  platform        String
+  connectionType  String    @default("ical")
+  importUrl       String?   
+  importEnabled   Boolean   @default(true)
+  exportToken     String    @unique
+  lastSyncedAt    DateTime?
+  lastSyncStatus  String    @default("never")
+  lastSyncMessage String?
+  syncFailCount   Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+
+  unit            Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([unitId, platform])
+  @@index([unitId])
+  @@index([platform])
+}
+
+model Booking {
+  id              Int       @id @default(autoincrement())
+  unitId          Int
+  source          String    @default("manual")
+  externalUid     String?
+  guestName       String?
+  guestPhone      String?
+  guestEmail      String?
+  guestIdNumber   String?
+  checkIn         DateTime
+  checkOut        DateTime
+  status          String    @default("booked")
+  totalPrice      Int?
+  notes           String?
+  checkedInAt     DateTime?
+  checkedOutAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  unit            Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, checkIn, checkOut])
+  @@index([source])
+  @@index([status])
+  @@index([externalUid])
+}
+
+model BlockedDate {
+  id          Int       @id @default(autoincrement())
+  unitId      Int
+  startDate   DateTime
+  endDate     DateTime
+  reason      String?
+  createdAt   DateTime  @default(now())
+
+  unit        Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  @@index([unitId, startDate, endDate])
+}

@@ -1,0 +1,246 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Booking - PropertyHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/output.css">
+
+<style>
+  /* Background Layar Utama menjadi Biru Gelap */
+  body { 
+    background-color: #0F172A !important; 
+    color: #E2E8F0; 
+  }
+  
+  /* Kartu dan Modal dibuat sedikit lebih terang agar menonjol */
+  .glass-card, .ent-card, .bg-\[\#111827\], #modalProp > div, #modalAddUnit > div, #modalUser > div, #modalIcal > div { 
+    background-color: #1E293B !important; 
+    border-color: #334155 !important; 
+  }
+  
+  /* Background untuk input form agar tetap terlihat gelap */
+  input, select, textarea {
+    background-color: #0F172A !important;
+    border-color: #475569 !important;
+    color: #F8FAFC !important;
+  }
+  
+  /* Penyesuaian navbar */
+  header { background-color: #0F172A !important; border-bottom: 1px solid #1E293B !important; }
+  
+  /* Perbaikan border */
+  .border-\[\#1F2937\] { border-color: #334155 !important; }
+</style>
+<style>
+  /* ========================================== */
+  /* MASTER UNIFIED STYLE - KONSISTENSI MUTLAK  */
+  /* ========================================== */
+  
+  /* 1. Paksa Font & Background Seragam */
+  body { 
+    font-family: 'Plus Jakarta Sans', sans-serif !important; 
+    background-color: #0F172A !important; 
+    color: #E2E8F0 !important;
+  }
+  
+  /* 2. Paksa Ukuran Judul (H1) di semua halaman agar sama persis */
+  main h1 { 
+    font-size: 1.5rem !important; /* text-2xl */
+    font-weight: 700 !important; /* font-bold */
+    color: #F8FAFC !important; 
+    letter-spacing: -0.025em !important; 
+    margin-bottom: 0 !important;
+  }
+  
+  /* 3. Paksa Sub-judul (P di bawah H1) seragam */
+  main h1 + p { 
+    font-size: 0.875rem !important; /* text-sm */
+    color: #64748B !important; 
+    margin-top: 0.25rem !important; 
+  }
+  
+  /* 4. Paksa Jarak Container (Main) seragam */
+  main { 
+    width: 100% !important; 
+    padding: 2rem 1.5rem !important; 
+  }
+  @media (min-width: 1024px) { 
+    main { padding: 2rem 2.5rem !important; } 
+  }
+  
+  /* 5. Paksa Desain Kartu Seragam */
+  .glass-card, .ent-card { 
+    background-color: #1E293B !important; 
+    border: 1px solid #334155 !important; 
+    border-radius: 8px !important; 
+  }
+  
+  /* 6. Paksa Desain Input Form Seragam */
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea { 
+    background-color: #0F172A !important; 
+    border: 1px solid #475569 !important; 
+    border-radius: 6px !important; 
+    color: white !important; 
+    font-size: 0.875rem !important;
+  }
+  input:focus, select:focus, textarea:focus { 
+    border-color: #4F46E5 !important; 
+    outline: none !important; 
+    box-shadow: 0 0 0 1px #4F46E5 !important;
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+<header></header>
+
+<!-- Main dibuat max-w-7xl agar lebih lebar di PC -->
+<main class="w-full max-w-7xl mx-auto px-6 py-12">
+<div class="text-center mb-10">
+<h1 class="text-4xl font-extrabold text-white tracking-tight mb-2">Laporan Booking</h1>
+<p class="text-gray-400 font-medium">Pilih rentang waktu untuk melihat total bookingan</p>
+</div>
+
+<!-- Kotak Form: max-w-2xl di HP, lg:max-w-5xl di PC -->
+<div class="glass-card rounded-3xl p-8 pt-10 w-full max-w-2xl lg:max-w-5xl mx-auto relative overflow-hidden">
+  
+  <!-- TAMBAHAN: Garis Biru Atas -->
+  <div class="h-2 w-full bg-indigo-500 absolute top-0 left-0"></div>
+
+  <!-- Tombol X di Pojok Kanan Atas -->
+  <button onclick="window.location.href='/'" class="absolute top-4 right-4 z-50 text-gray-400 hover:text-red-400 transition bg-white/5 hover:bg-red-500/10 p-2 rounded-xl cursor-pointer">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+  </button>
+
+  <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl"></div>
+
+  <!-- Form Input -->
+  <!-- FILTER PROPERTI, UNIT & OTA -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 relative z-10">
+    <div>
+      <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Pilih Properti</label>
+      <select id="filterProperty" onchange="updateUnitOptions()" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold focus:ring-2 outline-none cursor-pointer">
+        <option value="">Semua Properti</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Pilih Unit</label>
+      <select id="filterUnit" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold focus:ring-2 outline-none cursor-pointer">
+        <option value="">Semua Unit</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Pilih OTA</label>
+      <select id="filterOta" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold focus:ring-2 outline-none cursor-pointer">
+        <option value="">Semua OTA</option>
+        <option value="airbnb">Airbnb</option>
+        <option value="booking">Booking.com</option>
+        <option value="agoda">Agoda</option>
+        <option value="trip">Trip.com</option>
+        <option value="manual">Manual</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-6 relative z-10">
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Jenis Laporan</label>
+  <select id="reportType" onchange="toggleReportType()" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold focus:ring-2 outline-none cursor-pointer">
+  <option value="monthly">1 Bulan (Bulanan)</option>
+  <option value="yearly">1 Tahun (Tahunan)</option>
+  <option value="range">Beberapa Bulan (Rentang)</option>
+  <option value="custom">Pilih Tanggal Bebas (Custom)</option>
+  </select>
+  </div>
+
+  <!-- INPUT: BULANAN -->
+  <div id="inputMonthly" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 relative z-10">
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Pilih Bulan</label>
+  <select id="monthSingle" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+  </select>
+  </div>
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Pilih Tahun</label>
+  <select id="yearSingle" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+  </select>
+  </div>
+  </div>
+
+  <!-- INPUT: TAHUNAN -->
+  <div id="inputYearly" class="hidden mb-8 relative z-10">
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Pilih Tahun</label>
+  <select id="yearOnly" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+  </select>
+  </div>
+
+  <!-- INPUT: RENTANG BULAN -->
+  <div id="inputRange" class="hidden grid-cols-1 md:grid-cols-3 gap-4 mb-8 relative z-10">
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Dari Bulan</label>
+  <select id="rangeStartMonth" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+  </select>
+  </div>
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Sampai Bulan</label>
+  <select id="rangeEndMonth" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+  </select>
+  </div>
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Tahun</label>
+  <select id="rangeYear" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+  </select>
+  </div>
+  </div>
+
+  <!-- INPUT: CUSTOM TANGGAL -->
+  <div id="inputCustom" class="hidden grid-cols-1 md:grid-cols-2 gap-6 mb-8 relative z-10">
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Dari Tanggal</label>
+  <input type="date" id="customStartDate" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  </div>
+  <div>
+  <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Sampai Tanggal</label>
+  <input type="date" id="customEndDate" class="w-full px-4 py-3 border border-white/10 rounded-xl text-sm font-semibold outline-none cursor-pointer">
+  </div>
+  </div>
+
+  <button onclick="fetchReport()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg transition relative z-10 mb-6">
+  Hitung Total Booking
+  </button>
+
+  <!-- KOTAK HASIL -->
+  <div class="bg-[#0F172A] border border-white/10 rounded-2xl p-6 flex items-center justify-around relative z-10 shadow-inner">
+    <div class="flex flex-col items-center justify-center w-1/2">
+      <div class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Total Booking</div>
+      <div class="text-5xl md:text-6xl lg:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400" id="reportResult">-</div>
+    </div>
+    
+    <div class="w-px h-16 bg-white/10"></div>
+    
+    <div class="flex flex-col items-center justify-center w-1/2">
+      <div class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Total Malam</div>
+      <div class="text-5xl md:text-6xl lg:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400" id="reportNights">-</div>
+    </div>
+  </div>
+  
+  <div class="text-center text-[10px] text-slate-600 mt-3 relative z-10">
+    <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span>
+    Auto-refresh tiap 30 detik · Cancel tidak dihitung
+  </div>
+
+</div>
+</main>
+
+<!-- Versi cache sudah diperbarui -->
+<script src="/js/api.js"></script>
+<script src="/js/navbar.js?v=7"></script>
+<script src="/js/reports.js?v=9000"></script>
+</body>
+</html>

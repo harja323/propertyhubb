@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Diagnosa Kalender</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/js/fullcalendar.min.js"></script>
+</head>
+<body class="bg-gray-50 p-6">
+<h1 class="text-2xl font-bold mb-4">🔍 Diagnosa Kalender</h1>
+<div id="output" class="space-y-3"></div>
+<script>
+const log = (label, ok, detail) => {
+  const div = document.createElement('div');
+  div.className = 'p-4 rounded-lg border-2 ' + (ok ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500');
+  div.innerHTML = '<div class="font-bold ' + (ok ? 'text-green-700' : 'text-red-700') + '">' + (ok ? '✅' : '❌') + ' ' + label + '</div>' +
+                  (detail ? '<div class="text-sm mt-1 text-gray-700 font-mono break-all">' + detail + '</div>' : '');
+  document.getElementById('output').appendChild(div);
+};
+
+// Test 1: FullCalendar loaded?
+const hasFC = typeof FullCalendar !== 'undefined';
+const fcDetail = hasFC ? 'FullCalendar object ditemukan, versi: ' + (FullCalendar.version || 'unknown') : 'FullCalendar UNDEFINED — library gagal load';
+log('FullCalendar Loaded', hasFC, fcDetail);
+
+// Test 2: FullCalendar.Calendar constructor?
+if (hasFC) {
+  const hasCalendar = typeof FullCalendar.Calendar === 'function';
+  log('FullCalendar.Calendar Constructor', hasCalendar, hasCalendar ? 'OK' : 'Tidak ada constructor Calendar');
+}
+
+// Test 3: api.js loaded?
+setTimeout(() => {
+  const hasApi = typeof apiFetch === 'function';
+  log('api.js Loaded', hasApi, hasApi ? 'apiFetch function ditemukan' : 'apiFetch UNDEFINED — /js/api.js gagal load');
+  
+  const hasAuth = typeof requireAuth === 'function';
+  log('Auth Functions', hasAuth, hasAuth ? 'requireAuth ditemukan' : 'requireAuth UNDEFINED');
+
+  // Test 4: localStorage token?
+  const token = localStorage.getItem('token');
+  log('Login Token', !!token, token ? 'Token ada (panjang: ' + token.length + ')' : 'TIDAK ADA TOKEN — perlu login dulu di /login.html');
+
+  // Test 5: FullCalendar benar-benar bisa render?
+  if (hasFC) {
+    try {
+      const testDiv = document.createElement('div');
+      testDiv.id = 'testCalendar';
+      testDiv.style.height = '200px';
+      document.getElementById('output').appendChild(testDiv);
+      const testCal = new FullCalendar.Calendar(testDiv, { initialView: 'dayGridMonth' });
+      testCal.render();
+      log('FullCalendar Render Test', true, 'Render berhasil — library berfungsi');
+    } catch (e) {
+      log('FullCalendar Render Test', false, 'Error: ' + e.message);
+    }
+  }
+}, 500);
+</script>
+<script src="/js/api.js"></script>
+</body>
+</html>
