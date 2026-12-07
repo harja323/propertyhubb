@@ -14,10 +14,23 @@
 <style>
   body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F172A; color: #E2E8F0; }
   .glass-card { background-color: #1E293B; border: 1px solid #334155; }
+  
   /* Kustomisasi Flatpickr agar menyatu dengan tema */
   .flatpickr-calendar { background: #1E293B; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  
   .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected.inRange, .flatpickr-day.startRange.inRange, .flatpickr-day.endRange.inRange, .flatpickr-day.selected:focus, .flatpickr-day.startRange:focus, .flatpickr-day.endRange:focus {
     background: #4F46E5 !important; border-color: #4F46E5 !important;
+  }
+
+  /* TAMBAHAN: Paksa Kalender ke Tengah Layar di HP */
+  @media (max-width: 768px) {
+    .flatpickr-calendar {
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: 90vw !important;
+      max-width: 320px !important;
+      margin-top: 10px;
+    }
   }
 </style>
 
@@ -38,18 +51,20 @@
 <div class="mb-6 flex flex-col xl:flex-row gap-4 xl:items-center justify-between">
   <div class="flex flex-col lg:flex-row flex-wrap gap-3 flex-1">
     
-    <select id="filterProperty" onchange="updateUnitFilter()" class="px-4 py-2.5 bg-[#1E293B] border border-[#334155] rounded-md text-sm font-medium text-slate-300 focus:outline-none cursor-pointer min-w-[180px]">
+    <!-- Dropdown Properti -->
+    <select id="filterProperty" onchange="updateUnitFilter()" class="px-4 py-2.5 bg-[#1E293B] border border-[#334155] rounded-md text-sm font-medium text-slate-300 focus:outline-none cursor-pointer w-full lg:w-auto min-w-[180px]">
       <option value="">Semua Properti</option>
     </select>
     
-    <select id="filterUnit" onchange="filterBookings()" class="px-4 py-2.5 bg-[#1E293B] border border-[#334155] rounded-md text-sm font-medium text-slate-300 focus:outline-none cursor-pointer min-w-[180px]">
+    <!-- Dropdown Unit -->
+    <select id="filterUnit" onchange="filterBookings()" class="px-4 py-2.5 bg-[#1E293B] border border-[#334155] rounded-md text-sm font-medium text-slate-300 focus:outline-none cursor-pointer w-full lg:w-auto min-w-[180px]">
       <option value="">Semua Unit</option>
     </select>
 
-    <!-- SATU KOTAK INPUT TANGGAL (FLATPICKR) -->
-    <div class="flex items-center gap-2 bg-[#1E293B] border border-[#334155] rounded-md px-3 py-1">
-      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Tgl:</span>
-      <input type="text" id="dateRangePicker" placeholder="Pilih rentang tanggal..." class="bg-transparent text-sm font-medium text-slate-300 focus:outline-none cursor-pointer w-[200px]">
+    <!-- INPUT FILTER TANGGAL (UKURAN DISAMAKAN & LEBAR FULL DI HP) -->
+    <div class="flex items-center gap-2 bg-[#1E293B] border border-[#334155] rounded-md px-4 py-2.5 w-full lg:w-auto">
+      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider shrink-0">Tgl:</span>
+      <input type="text" id="dateRangePicker" placeholder="Pilih rentang tanggal..." class="bg-transparent text-sm font-medium text-slate-300 focus:outline-none cursor-pointer w-full lg:w-[180px]">
     </div>
 
   </div>
@@ -62,8 +77,9 @@
 <div id="bookingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
 </main>
 
-<script src="/js/navbar.js?v=7"></script>
+<script src="/js/navbar.js?v=8"></script>
 <script src="/js/api.js"></script>
-<script src="/js/checkin.js?v=8001"></script>
+<!-- Naikin versi cache agar browser & Railway ambil file terbaru -->
+<script src="/js/checkin.js?v=9000"></script>
 </body>
 </html>
