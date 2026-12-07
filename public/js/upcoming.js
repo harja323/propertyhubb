@@ -154,22 +154,29 @@ function renderList() {
   }).join('');
 }
 
-// Inisialisasi Flatpickr (Sama kayak All Booking, tapi Single Date)
+// Inisialisasi Flatpickr
 function initDatePicker() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1); // Default besok
   const tomorrowStr = getLocalDateStr(tomorrow);
+  const inputTgl = document.getElementById('datePicker');
 
-  if (typeof flatpickr !== 'undefined') {
+  if (typeof flatpickr !== 'undefined' && inputTgl) {
     datePicker = flatpickr("#datePicker", {
-      mode: "single",          // Hanya bisa pilih 1 tanggal
-      disableMobile: true,     // <--- KUNCI: Mematikan mode layar penuh di HP
+      mode: "single",
+      disableMobile: true,
       dateFormat: "Y-m-d",
       altInput: true,
       altFormat: "d/m/Y",
       locale: "id",
-      minDate: tomorrowStr,    // KUNCI: Gak bisa klik tanggal hari ini/masa lalu
-      defaultDate: tomorrowStr,// Otomatis ke-set tanggal besok
+      minDate: tomorrowStr,
+      defaultDate: tomorrowStr,
+      
+      // PERBAIKAN POSISI KALENDER DI HP
+      positionElement: inputTgl.parentElement, // Menempel ke kotak abu-abu, bukan cuma teks input
+      position: "below",                       // Paksa selalu muncul di bawah
+      static: false,                           // Biarkan melayang (floating)
+
       onChange: function() {
         renderList();
       }
