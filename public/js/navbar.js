@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   const path = window.location.pathname;
   const isActive = (p) => (path === p || (p === '/' && path === '/index.html')) ? 'text-white bg-white/15' : 'text-gray-400 hover:text-white hover:bg-white/5';
 

@@ -1,4 +1,4 @@
-﻿const service = require('./user.service');
+const service = require('./user.service');
 const { success } = require('../../utils/response');
 
 async function create(req, res, next) {
