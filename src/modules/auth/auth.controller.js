@@ -11,38 +11,24 @@ async function login(req, res, next) {
   } catch (err) { next(err); }
 }
 
-// 1. FUNGSI LUPA PASSWORD (Generate OTP)
+// 1. FUNGSI LUPA PASSWORD (Memicu pengiriman OTP via Email)
 async function forgotPassword(req, res, next) {
   try {
     const { email } = req.body;
-    const user = await prisma.user.findUnique({ where: { email } });
     
-    // Demi keamanan, jika email tidak ada, kita tetap bilang "berhasil" agar tidak ada yang bisa menebak email terdaftar
-    if (!user) {
-      return success(res, null, 'Jika email terdaftar, kode OTP telah dibuat.');
+    try {
+      await authService.requestPasswordReset(email);
+    } catch (error) {
+      // Demi keamanan, jika email tidak terdaftar, kita tetap bilang "berhasil"
+      // agar hacker tidak bisa menebak-nebak email mana yang ada di database.
+      if (error.statusCode !== 404) throw error;
     }
 
-    // Generate 6 digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiry = new Date(Date.now() + 15 * 60 * 1000); // Berlaku 15 menit
-
-    await prisma.user.update({
-      where: { email },
-      data: { resetToken: otp, resetTokenExpiry: expiry }
-    });
-
-    // TAMPILKAN OTP DI TERMINAL (Karena belum pakai Email)
-    console.log('\n=============================================');
-    console.log(`🔐 KODE OTP UNTUK ${email}`);
-    console.log(`👉 KODE : ${otp}`);
-    console.log(`⏰ Berlaku 15 menit.`);
-    console.log('=============================================\n');
-
-    return success(res, null, 'Kode OTP telah dibuat. Silakan cek terminal server.');
+    return success(res, null, 'Jika email Anda terdaftar, kode OTP telah dikirim ke email Anda.');
   } catch (err) { next(err); }
 }
 
-// 2. FUNGSI RESET PASSWORD (Validasi OTP)
+// 2. FUNGSI RESET PASSWORD (Validasi OTP & Simpan Password Baru)
 async function resetPassword(req, res, next) {
   try {
     const { email, otp, newPassword } = req.body;
@@ -51,21 +37,8 @@ async function resetPassword(req, res, next) {
       const e = new Error('Data tidak valid. Password minimal 6 karakter.'); e.statusCode = 400; throw e;
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (!user || user.resetToken !== otp) {
-      const e = new Error('Kode OTP salah atau tidak valid.'); e.statusCode = 400; throw e;
-    }
-
-    if (new Date() > new Date(user.resetTokenExpiry)) {
-      const e = new Error('Kode OTP sudah kedaluwarsa. Silakan minta kode baru.'); e.statusCode = 400; throw e;
-    }
-
-    const newHash = await bcrypt.hash(newPassword, 10);
-    await prisma.user.update({
-      where: { email },
-      data: { passwordHash: newHash, resetToken: null, resetTokenExpiry: null }
-    });
-
+    await authService.resetPassword(email, otp, newPassword);
+    
     return success(res, null, 'Password berhasil direset. Silakan login.');
   } catch (err) { next(err); }
 }
