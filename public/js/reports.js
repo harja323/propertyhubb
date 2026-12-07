@@ -1,4 +1,4 @@
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
 
 let allUnits = [];
 let autoRefreshInterval = null;

@@ -1,4 +1,4 @@
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
 const currentUser = getUser();
 
 // Sembunyikan tombol tambah kalau bukan admin

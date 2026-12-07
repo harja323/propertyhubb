@@ -1,4 +1,4 @@
-const prisma = require('../../config/prisma');
+﻿const prisma = require('../../config/prisma');
 
 async function create(propertyId, data) {
   if (!data.name) {

@@ -1,4 +1,4 @@
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
 const user = getUser();
 document.getElementById('userName').textContent = (user && (user.fullName || user.email)) || '';
 

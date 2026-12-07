@@ -1,4 +1,4 @@
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
   airbnb:  { bg: '#FF5A5F', label: 'Airbnb' },

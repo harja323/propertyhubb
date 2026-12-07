@@ -1,4 +1,4 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
@@ -9,7 +9,23 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, '../public')));
+
+// ==============================================================
+// PERBAIKAN: Paksa header UTF-8 untuk semua file statis
+// Biar browser di Railway nggak salah baca karakter (â€“)
+// ==============================================================
+app.use(express.static(path.join(__dirname, '../public'), {
+  setHeaders: function (res, filePath) {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    } else if (filePath.endsWith('.js')) {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    } else if (filePath.endsWith('.css')) {
+      res.setHeader('Content-Type', 'text/css; charset=utf-8');
+    }
+  }
+}));
+// ==============================================================
 
 app.get('/api/health', function (req, res) {
   res.json({ success: true, message: 'Server berjalan', timestamp: new Date().toISOString(), env: process.env.NODE_ENV });

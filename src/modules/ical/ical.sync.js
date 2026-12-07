@@ -1,4 +1,4 @@
-const prisma = require('../../config/prisma');
+﻿const prisma = require('../../config/prisma');
 const { parseIcs } = require('./ical.parser');
 
 async function fetchIcs(url) {

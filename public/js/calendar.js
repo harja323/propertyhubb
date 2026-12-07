@@ -1,4 +1,4 @@
-function showCalendarError(msg) {
+﻿function showCalendarError(msg) {
   const el = document.getElementById('calendarError');
   if (el) { el.textContent = 'Error: ' + msg; el.classList.remove('hidden'); }
   console.error('[calendar]', msg);
@@ -193,6 +193,12 @@ async function initApp() {
       fixedWeekCount: false,
       dayMaxEvents: true,
       
+      // =======================================================
+      // INI DIA TAMBAHANNYA BRO: Maksa pakai strip biasa (-)
+      // Biar browser di Railway nggak salah baca jadi alien (â€“)
+      titleRangeSeparator: ' - ', 
+      // =======================================================
+
       headerToolbar: {
         left: 'prev,next today', 
         center: 'title', 

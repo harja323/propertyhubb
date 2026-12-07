@@ -14,11 +14,6 @@ async function create(req, res, next) {
 
 async function list(req, res, next) {
   try {
-    // --- CEK REQ.USER DI TERMINAL ---
-    console.log("\n=== CEK ISI REQ.USER ===");
-    console.log(req.user); 
-    console.log("=========================\n");
-
     const data = await service.list(req.user);
     return success(res, data, 'OK');
   } catch (err) { next(err); }

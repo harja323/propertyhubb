@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+﻿const crypto = require('crypto');
 const prisma = require('../../config/prisma');
 
 const VALID_PLATFORMS = ['airbnb', 'booking', 'agoda', 'trip'];
