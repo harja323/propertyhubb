@@ -163,6 +163,7 @@ function initDatePicker() {
   if (typeof flatpickr !== 'undefined') {
     datePicker = flatpickr("#datePicker", {
       mode: "single",          // Hanya bisa pilih 1 tanggal
+      disableMobile: true,     // <--- KUNCI: Mematikan mode layar penuh di HP
       dateFormat: "Y-m-d",
       altInput: true,
       altFormat: "d/m/Y",
