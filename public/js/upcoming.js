@@ -164,7 +164,7 @@ function initDatePicker() {
   if (typeof flatpickr !== 'undefined' && inputTgl) {
     datePicker = flatpickr("#datePicker", {
       mode: "single",
-      disableMobile: true,
+      disableMobile: true, // Mematikan mode layar penuh di HP
       dateFormat: "Y-m-d",
       altInput: true,
       altFormat: "d/m/Y",
@@ -172,10 +172,8 @@ function initDatePicker() {
       minDate: tomorrowStr,
       defaultDate: tomorrowStr,
       
-      // PERBAIKAN POSISI KALENDER DI HP
-      positionElement: inputTgl.parentElement, // Menempel ke kotak abu-abu, bukan cuma teks input
-      position: "below",                       // Paksa selalu muncul di bawah
-      static: false,                           // Biarkan melayang (floating)
+      position: "below", // Selalu muncul di bawah input
+      static: false,     // Biarkan melayang (floating)
 
       onChange: function() {
         renderList();
