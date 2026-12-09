@@ -15,28 +15,21 @@
   const headerHtml = `
   <header class="bg-[#0F172A]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-30">
     <div class="w-full px-6 lg:px-10 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <button id="mobileMenuBtn" class="md:hidden text-gray-300 hover:text-white p-2 -ml-2 rounded-lg hover:bg-white/5 transition">
+      <div class="flex items-center gap-4 flex-1 min-w-0">
+        
+        <!-- Tombol Hamburger -->
+        <button id="mobileMenuBtn" class="text-gray-300 hover:text-white p-2 -ml-2 rounded-lg hover:bg-white/5 transition shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
         
-        <a href="/" class="flex items-center gap-2 md:gap-3">
+        <!-- LOGO -->
+        <a href="/" class="flex items-center gap-2 md:gap-4 shrink-0">
           <img src="/images/logo.png" alt="Logo" class="w-9 h-9 md:w-14 md:h-14 lg:w-16 lg:h-16 object-contain">
           <span class="font-extrabold text-xl tracking-tight text-white">PropertyHub</span>
         </a>
-
-        <nav class="hidden md:flex items-center gap-1 ml-6 bg-white/5 p-1 rounded-full border border-white/5">
-          <a href="/" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/')}">Dashboard</a>
-          <a href="/calendar.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/calendar.html')}">Availability Kalender</a>
-          <a href="/upcoming.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/upcoming.html')}">Upcoming Guest</a>
-          <a href="/checkin.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/checkin.html')}">All Booking</a>
-          <a href="/properties.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/properties.html')}">Property</a>
-          <a href="/reports.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/reports.html')}">Laporan</a>
-          ${isAdmin ? `<a href="/units.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/units.html')}">Unit & iCal</a>` : ''}
-          ${isAdmin ? `<a href="/users.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/users.html')}">Manajemen Akses</a>` : ''}
-        </nav>
       </div>
-      <div class="relative flex items-center">
+
+      <div class="relative flex items-center shrink-0 ml-2">
         <button id="userMenuBtn" class="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-white/10 transition border border-transparent hover:border-white/10">
           <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-sm font-extrabold shadow-lg">${initial}</div>
           <span class="text-sm font-bold text-gray-200 hidden sm:inline">${name}</span>
@@ -55,7 +48,7 @@
   </header>
   `;
 
-  // MENU GESER (MOBILE)
+  // MENU GESER (DRAWER) - Ditambahkan teks Design by GF di paling bawah
   const drawerHtml = `
   <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300">
     <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0F172A] border-r border-white/10 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
@@ -75,6 +68,12 @@
         ${isAdmin ? `<a href="/units.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/units.html')}">Unit & iCal</a>` : ''}
         ${isAdmin ? `<a href="/users.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/users.html')}">Manajemen Akses</a>` : ''}
       </nav>
+      
+      <!-- TAMBAHAN FOOTER DI DALAM DRAWER -->
+      <div class="p-4 border-t border-white/10 text-center text-[10px] text-gray-500 font-semibold tracking-wider uppercase">
+        Design by GF &copy; 2026
+      </div>
+      
     </div>
   </div>
   `;
@@ -186,7 +185,7 @@
     }, 4000);
   };
 
-  // LOGIKA INTERAKSI
+  // LOGIKA INTERAKSI DRAWER
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
   const mobileDrawer = document.getElementById('mobileDrawer');
@@ -279,7 +278,6 @@
     }
   });
 
-  // Fungsi Toggle Mata
   window.togglePwd = function(inputId, btn) {
     const input = document.getElementById(inputId);
     if (input.type === 'password') {
