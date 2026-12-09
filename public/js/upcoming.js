@@ -127,6 +127,13 @@ function renderList() {
     const ci = formatDate(b.checkIn);
     const co = formatDate(b.checkOut);
 
+    // --- LOGIKA NEW BOOKING (24 JAM) ---
+    const currentTime = new Date();
+    const createdAt = new Date(b.createdAt);
+    const diffHours = (currentTime - createdAt) / (1000 * 60 * 60); 
+    const isNewBooking = diffHours <= 24; // Jika kurang dari 24 jam, dianggap baru
+    // -----------------------------------
+
     // Desain Card persis kayak All Booking (Border Biru + Status)
     return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col justify-between min-h-[180px]">' +
       
@@ -147,7 +154,10 @@ function renderList() {
 
       '<div class="border-t-2 border-slate-500 mt-3 pt-2">' +
         '<div class="text-blue-400 text-[10px] font-semibold mb-0.5">Status</div>' +
-        '<div class="text-blue-500 font-bold text-xs uppercase">UPCOMING</div>' + 
+        // INLINE STYLE BIAR WARNA HIJAU LANGSUNG MUNCUL TANPA BUILD TAILWIND
+        '<div class="font-bold text-xs uppercase" style="color: ' + (isNewBooking ? '#34d399' : '#3b82f6') + ' !important;">' + 
+          (isNewBooking ? 'NEW BOOKING' : 'UPCOMING') + 
+        '</div>' + 
       '</div>' +
 
     '</div>';
