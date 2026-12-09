@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   const path = window.location.pathname;
   const isActive = (p) => (path === p || (p === '/' && path === '/index.html')) ? 'text-white bg-white/15' : 'text-gray-400 hover:text-white hover:bg-white/5';
 
@@ -27,7 +27,7 @@
 
         <nav class="hidden md:flex items-center gap-1 ml-6 bg-white/5 p-1 rounded-full border border-white/5">
           <a href="/" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/')}">Dashboard</a>
-          <a href="/calendar.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/calendar.html')}">Kalender</a>
+          <a href="/calendar.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/calendar.html')}">Availability Kalender</a>
           <a href="/upcoming.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/upcoming.html')}">Upcoming Guest</a>
           <a href="/checkin.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/checkin.html')}">All Booking</a>
           <a href="/properties.html" class="px-4 py-1.5 text-sm font-semibold rounded-full transition ${isActive('/properties.html')}">Property</a>
@@ -67,7 +67,7 @@
       </div>
       <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
         <a href="/" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/')}">Dashboard</a>
-        <a href="/calendar.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/calendar.html')}">Kalender</a>
+        <a href="/calendar.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/calendar.html')}">Availability Kalender</a>
         <a href="/upcoming.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/upcoming.html')}">Upcoming Guest</a>
         <a href="/checkin.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/checkin.html')}">All Booking</a>
         <a href="/properties.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/properties.html')}">Property</a>
