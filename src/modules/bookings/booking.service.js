@@ -80,10 +80,14 @@ async function create(data, user) {
 }
 
 async function list(filters, user) {
-  const where = {};
+  // PERBAIKAN: Default-nya langsung sembunyikan data 'cancelled' di level database
+  const where = { status: { not: 'cancelled' } };
+  
+  // Kalau frontend minta spesifik status tertentu, baru timpa
+  if (filters.status) where.status = filters.status; 
+  
   if (filters.unitId) where.unitId = Number(filters.unitId);
   if (filters.source) where.source = filters.source;
-  if (filters.status) where.status = filters.status;
   
   if (filters.from || filters.to) {
     where.AND = [];
@@ -100,7 +104,8 @@ async function list(filters, user) {
     where,
     include: { unit: { select: { id: true, name: true, propertyId: true } } },
     orderBy: { checkIn: 'desc' },
-    take: filters.limit ? Number(filters.limit) : 1000,
+    // PERBAIKAN: Naikkan batas maksimal jadi 5000 agar data lama tidak terpotong
+    take: filters.limit ? Number(filters.limit) : 5000,
   });
 }
 

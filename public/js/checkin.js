@@ -19,7 +19,6 @@ const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2
 
 document.getElementById('monthTitle').textContent = 'Jadwal Tahun ' + year;
 
-// FUNGSI BARU: Mengubah tanggal UTC dari database menjadi format YYYY-MM-DD waktu lokal (WIB)
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
@@ -29,7 +28,6 @@ function getLocalDateStr(dateStr) {
   return `${y}-${m}-${day}`;
 }
 
-// 1. LOAD FILTER DATA
 async function loadFilters() {
   try {
     const props = await apiFetch('/api/properties');
@@ -112,11 +110,9 @@ function renderList() {
   const summaryBadge = document.getElementById('summaryBadge');
 
   const list = allBookings.filter(function (b) {
-    // GUNAKAN getLocalDateStr AGAR TANGGAL TIDAK GESER
     const bStart = getLocalDateStr(b.checkIn);
     const bEnd = getLocalDateStr(b.checkOut);
     
-    // LOGIKA OVERLAP: Tanggal booking masuk ke dalam rentang filter
     const inDateRange = (bStart <= endFilter) && (bEnd >= startFilter);
     
     const matchProp = !filterProp || (b.unit && String(b.unit.propertyId) === filterProp);
@@ -140,7 +136,6 @@ function renderList() {
     const ci = formatDate(b.checkIn);
     const co = formatDate(b.checkOut);
     
-    // GUNAKAN getLocalDateStr UNTUK STATUS
     const ciStr = getLocalDateStr(b.checkIn);
     let statusText = 'BOOKED';
     if (b.status === 'checked_in') statusText = 'CHECK-IN';
@@ -173,9 +168,13 @@ function renderList() {
   }).join('');
 }
 
-// Fungsi Inisialisasi Flatpickr
+// Fungsi Inisialisasi Flatpickr yang DIPERBARUI
 function initDatePicker() {
   if (typeof flatpickr !== 'undefined') {
+    const currentYear = new Date().getFullYear();
+    const startOfYear = new Date(currentYear, 0, 1); // 1 Januari
+    const endOfYear = new Date(currentYear, 11, 31); // 31 Desember
+
     datePicker = flatpickr("#dateRangePicker", {
       mode: "range",
       dateFormat: "Y-m-d",
@@ -186,8 +185,20 @@ function initDatePicker() {
         renderList();
       }
     });
+
+    // Paksa set tanggal setelah inisialisasi (parameter true = trigger onChange)
+    datePicker.setDate([startOfYear, endOfYear], true); 
   }
 }
+
+window.resetDateFilter = function() {
+  if (datePicker) {
+    const currentYear = new Date().getFullYear();
+    const startOfYear = new Date(currentYear, 0, 1);
+    const endOfYear = new Date(currentYear, 11, 31);
+    datePicker.setDate([startOfYear, endOfYear], true); 
+  }
+};
 
 // Jalankan
 async function init() {
@@ -195,4 +206,4 @@ async function init() {
   initDatePicker();
   await loadBookings();
 }
-init();// Tes terminal berhasil
+init();
