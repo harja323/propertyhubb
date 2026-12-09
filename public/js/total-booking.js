@@ -1,4 +1,14 @@
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
+
+// FUNGSI BARU: Mengubah tanggal UTC ke format lokal YYYY-MM-DD (WIB)
+function getLocalDateStr(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
 const OTA_COLORS = {
   airbnb:  { bg: '#FF5A5F', label: 'Airbnb' },
@@ -12,8 +22,11 @@ let allBookings = [];
 let allProperties = [];
 let allUnits = [];
 
-// UBAH JUDUL JADI "SEMUA DATA BOOKING"
-document.getElementById('todayDate').textContent = 'Semua Data Booking';
+const now = new Date();
+const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+document.getElementById('todayDate').textContent = 'Bulan ' + monthNames[now.getMonth()] + ' ' + now.getFullYear();
 
 async function loadFilters() {
   try {
@@ -81,9 +94,13 @@ function renderList() {
   const container = document.getElementById('totalList');
   const summaryBadge = document.getElementById('summaryBadge');
 
-  // FILTER BULAN SUDAH DIHAPUS. SEKARANG NAMPILIN SEMUA DATA.
+  // FILTER: HANYA BULAN INI & GUNAKAN WIB
   const list = allBookings.filter(function (b) {
     if (b.status === 'cancelled') return false;
+    
+    // Cek Bulan WIB
+    const bCheckIn = getLocalDateStr(b.checkIn);
+    if (bCheckIn.slice(0, 7) !== currentMonth) return false; 
     
     if (filterProp) {
       const unit = allUnits.find(u => u.id === b.unitId);
@@ -100,7 +117,7 @@ function renderList() {
   summaryBadge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-indigo-500 mr-2"></span>Total: ' + list.length + ' booking';
 
   if (list.length === 0) {
-    container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 font-semibold">Tidak ada data booking.</div>';
+    container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 font-semibold">Tidak ada booking untuk bulan ini.</div>';
     return;
   }
 
@@ -115,7 +132,7 @@ function renderList() {
     let statusText = 'BOOKED';
     if (b.status === 'checked_in') statusText = 'STAY';
     else if (b.status === 'checked_out') statusText = 'CHECK OUT';
-    else if (b.checkIn.slice(0, 10) > new Date().toISOString().slice(0,10)) statusText = 'UPCOMING';
+    else if (getLocalDateStr(b.checkIn) > getLocalDateStr(now)) statusText = 'UPCOMING';
 
     return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col justify-between min-h-[180px]">' +
       

@@ -1,4 +1,4 @@
-function showCalendarError(msg) {
+﻿function showCalendarError(msg) {
   const el = document.getElementById('calendarError');
   if (el) { el.textContent = 'Error: ' + msg; el.classList.remove('hidden'); }
   console.error('[calendar]', msg);
