@@ -1,6 +1,6 @@
 ﻿if (!requireAuth()) throw new Error('Not logged in');
 
-// FUNGSI BARU: Mengubah tanggal UTC ke format lokal YYYY-MM-DD (WIB)
+// FUNGSI: Mengubah tanggal UTC ke format lokal YYYY-MM-DD (WIB)
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
@@ -51,6 +51,52 @@ async function loadDashboard() {
     globalBookings = bookingsRes.data || [];
     
     renderTodayAgenda(globalBookings);
+
+    // --- LOGIKA HITUNG KAMAR TERSEDIA HARI INI ---
+    try {
+      const unitsRes = await apiFetch('/api/units');
+      const allUnits = unitsRes.data || [];
+      
+      // Ambil data block/tutup manual (jika API-nya ada)
+      let allBlocks = [];
+      try {
+        const blocksRes = await apiFetch('/api/bookings/block');
+        allBlocks = blocksRes.data || [];
+      } catch (e) {
+        // Abaikan jika API block belum tersedia di backend
+      }
+
+      // Set untuk menyimpan ID unit yang terisi/tutup
+      const occupiedUnits = new Set();
+      
+      // Cek bookingan aktif hari ini
+      globalBookings.forEach(b => {
+        if (b.status === 'cancelled') return;
+        const ci = getLocalDateStr(b.checkIn);
+        const co = getLocalDateStr(b.checkOut);
+        if (todayStr >= ci && todayStr < co) {
+          occupiedUnits.add(b.unitId);
+        }
+      });
+
+      // Cek tanggal yang ditutup manual hari ini
+      allBlocks.forEach(bl => {
+        const start = getLocalDateStr(bl.startDate);
+        const end = getLocalDateStr(bl.endDate);
+        if (todayStr >= start && todayStr < end) {
+          occupiedUnits.add(bl.unitId);
+        }
+      });
+
+      // Hitung sisa unit yang kosong
+      const availableCount = allUnits.length - occupiedUnits.size;
+      document.getElementById('statAvailability').textContent = availableCount >= 0 ? availableCount : 0;
+      
+    } catch (e) {
+      console.error("Gagal hitung availability:", e);
+      document.getElementById('statAvailability').textContent = '-';
+    }
+    // --- SELESAI LOGIKA KAMAR TERSEDIA ---
 
     const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
     const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);

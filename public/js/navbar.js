@@ -1,6 +1,12 @@
 ﻿(function () {
   const path = window.location.pathname;
-  const isActive = (p) => (path === p || (p === '/' && path === '/index.html')) ? 'text-white bg-white/15' : 'text-gray-400 hover:text-white hover:bg-white/5';
+  
+  const isActive = (p) => {
+    const isMatch = path === p;
+    return isMatch 
+      ? 'bg-indigo-500/10 text-indigo-400 font-bold border-l-2 border-indigo-500' 
+      : 'text-slate-400 hover:text-white hover:bg-white/5 border-l-2 border-transparent';
+  };
 
   let user = null;
   try { user = JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) {}
@@ -11,24 +17,78 @@
   const email = user.email || '';
   const isAdmin = user.role === 'admin';
 
-  // HEADER
+  const menuItems = `
+    <a href="/" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+      Dashboard
+    </a>
+    <a href="/calendar.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/calendar.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+      Availability Kalender
+    </a>
+    <a href="/availability.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/availability.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      Today Availability
+    </a>
+    <a href="/checkin-today.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/checkin-today.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+      Check-In Today
+    </a>
+    <a href="/checkout-today.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/checkout-today.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+      Check-Out Today
+    </a>
+    <a href="/upcoming.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/upcoming.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      Upcoming Guest
+    </a>
+    <a href="/inhouse-today.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/inhouse-today.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+      Current Staying
+    </a>
+    <a href="/checkin.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/checkin.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+      All Booking
+    </a>
+    <a href="/total-booking.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/total-booking.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+      Total Booking
+    </a>
+    <a href="/properties.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/properties.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+      Property
+    </a>
+    <a href="/reports.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/reports.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+      Laporan
+    </a>
+    ${isAdmin ? `
+    <a href="/units.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/units.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+      Unit & iCal
+    </a>` : ''}
+    ${isAdmin ? `
+    <a href="/users.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/users.html')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      Manajemen Akses
+    </a>` : ''}
+  `;
+
   const headerHtml = `
-  <header class="bg-[#0F172A]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-30">
+  <header class="bg-[#0F172A]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-30 header-fade-in">
     <div class="w-full px-6 lg:px-10 py-3 flex items-center justify-between">
       <div class="flex items-center gap-4 flex-1 min-w-0">
-        
-        <!-- Tombol Hamburger -->
-        <button id="mobileMenuBtn" class="text-gray-300 hover:text-white p-2 -ml-2 rounded-lg hover:bg-white/5 transition shrink-0">
+        <button id="desktopToggleBtn" class="hidden text-gray-300 hover:text-white p-2 -ml-2 rounded-lg hover:bg-white/5 transition shrink-0" title="Tampilkan Menu">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
-        
-        <!-- LOGO -->
+        <button id="mobileMenuBtn" class="md:hidden text-gray-300 hover:text-white p-2 -ml-2 rounded-lg hover:bg-white/5 transition shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
         <a href="/" class="flex items-center gap-2 md:gap-4 shrink-0">
           <img src="/images/logo.png" alt="Logo" class="w-9 h-9 md:w-14 md:h-14 lg:w-16 lg:h-16 object-contain">
           <span class="font-extrabold text-xl tracking-tight text-white">PropertyHub</span>
         </a>
       </div>
-
       <div class="relative flex items-center shrink-0 ml-2">
         <button id="userMenuBtn" class="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-white/10 transition border border-transparent hover:border-white/10">
           <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-sm font-extrabold shadow-lg">${initial}</div>
@@ -48,41 +108,96 @@
   </header>
   `;
 
-  // MENU GESER (DRAWER) - Ditambahkan teks Design by GF di paling bawah
+  // DESKTOP SIDEBAR (Pake Trik Spacer Kiri Kanan)
+  const desktopSidebarHtml = `
+  <aside id="desktopSidebar" class="hidden md:flex flex-col fixed top-[73px] left-0 w-64 h-[calc(100vh-73px)] bg-[#0B1120] border-r border-white/5 z-20 custom-scrollbar">
+    
+    <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-6">
+      <div class="w-8 shrink-0"></div> <!-- Spacer Kiri (Invisible) -->
+      <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">Navigasi</span>
+      <button id="closeDesktopSidebarBtn" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0" title="Sembunyikan Menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+          <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
+      ${menuItems}
+    </div>
+    <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
+      Design by GF &copy; 2026
+    </div>
+  </aside>
+  `;
+
+  // MOBILE DRAWER (Pake Trik Spacer Kiri Kanan)
   const drawerHtml = `
-  <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300">
-    <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0F172A] border-r border-white/10 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
-      <div class="p-4 flex items-center justify-between border-b border-white/10">
-        <span class="font-extrabold text-lg text-white">Menu Utama</span>
-        <button id="closeMobileMenuBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+  <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300 md:hidden">
+    <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl custom-scrollbar">
+      
+      <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-6">
+        <div class="w-8 shrink-0"></div> <!-- Spacer Kiri (Invisible) -->
+        <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">Navigasi</span>
+        <button id="closeMobileMenuBtn" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+            <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+          </svg>
         </button>
       </div>
-      <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-        <a href="/" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/')}">Dashboard</a>
-        <a href="/calendar.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/calendar.html')}">Availability Kalender</a>
-        <a href="/upcoming.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/upcoming.html')}">Upcoming Guest</a>
-        <a href="/checkin.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/checkin.html')}">All Booking</a>
-        <a href="/properties.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/properties.html')}">Property</a>
-        <a href="/reports.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/reports.html')}">Laporan</a>
-        ${isAdmin ? `<a href="/units.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/units.html')}">Unit & iCal</a>` : ''}
-        ${isAdmin ? `<a href="/users.html" class="block px-4 py-3 text-sm font-bold rounded-xl transition ${isActive('/users.html')}">Manajemen Akses</a>` : ''}
-      </nav>
-      
-      <!-- TAMBAHAN FOOTER DI DALAM DRAWER -->
-      <div class="p-4 border-t border-white/10 text-center text-[10px] text-gray-500 font-semibold tracking-wider uppercase">
+
+      <div class="flex-1 overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
+        ${menuItems}
+      </div>
+      <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
         Design by GF &copy; 2026
       </div>
-      
     </div>
   </div>
   `;
 
+  // CSS TAMBAHAN
+  const styleHtml = `
+  <style>
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    @keyframes fadeInHeader {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .header-fade-in {
+      animation: fadeInHeader 0.4s ease-out forwards;
+    }
+
+    @media (min-width: 768px) {
+      body:not(.sidebar-closed) main { padding-left: 18rem !important; padding-right: 2rem !important; }
+      body:not(.sidebar-closed) #desktopSidebar { transform: translateX(0); }
+      body:not(.sidebar-closed) #desktopToggleBtn { display: none; } 
+      
+      body.sidebar-closed main { padding-left: 2rem !important; padding-right: 2rem !important; }
+      body.sidebar-closed #desktopSidebar { transform: translateX(-100%); }
+      body.sidebar-closed #desktopToggleBtn { display: flex; } 
+
+      body.mounted main { transition: padding-left 0.3s ease-in-out !important; }
+      body.mounted #desktopSidebar { transition: transform 0.3s ease-in-out !important; }
+    }
+  </style>
+  `;
+  document.head.insertAdjacentHTML('beforeend', styleHtml);
+
   const existingHeader = document.querySelector('header');
   if (existingHeader) { existingHeader.outerHTML = headerHtml; } else { document.body.insertAdjacentHTML('afterbegin', headerHtml); }
+  document.body.insertAdjacentHTML('beforeend', desktopSidebarHtml);
   document.body.insertAdjacentHTML('beforeend', drawerHtml);
 
-  // MODALS
+  // MODALS & TOAST
   const modalsHtml = `
   <div id="modalChangeEmail" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[110]">
     <div class="bg-[#1E293B] border border-white/10 rounded-3xl shadow-2xl w-full max-w-md p-8 relative overflow-hidden">
@@ -153,25 +268,17 @@
   `;
   document.body.insertAdjacentHTML('beforeend', modalsHtml);
 
-  // SISTEM TOAST NOTIFICATION
   const toastStyle = document.createElement('style');
   toastStyle.innerHTML = `
     #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-    .custom-toast { 
-      background: #1E293B; border: 1px solid rgba(255,255,255,0.1); border-left: 4px solid #10B981; 
-      color: #F8FAFC; padding: 16px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
-      display: flex; align-items: center; gap: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600;
-      transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); max-width: 350px;
-    }
+    .custom-toast { background: #1E293B; border: 1px solid rgba(255,255,255,0.1); border-left: 4px solid #10B981; color: #F8FAFC; padding: 16px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); max-width: 350px; }
     .custom-toast.show { transform: translateX(0); }
     .custom-toast.error { border-left-color: #EF4444; }
   `;
   document.head.appendChild(toastStyle);
-
   const toastContainer = document.createElement('div');
   toastContainer.id = 'toastContainer';
   document.body.appendChild(toastContainer);
-
   window.showToast = function(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = 'custom-toast ' + type;
@@ -179,13 +286,20 @@
     toast.innerHTML = `<span style="font-size:18px">${icon}</span> <div>${message.replace(/\n/g, '<br>')}</div>`;
     toastContainer.appendChild(toast);
     setTimeout(() => toast.classList.add('show'), 10);
-    setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4000);
   };
 
-  // LOGIKA INTERAKSI DRAWER
+  // LOGIKA TOGGLE
+  const desktopToggleBtn = document.getElementById('desktopToggleBtn');
+  const closeDesktopSidebarBtn = document.getElementById('closeDesktopSidebarBtn');
+  
+  if (desktopToggleBtn) {
+    desktopToggleBtn.addEventListener('click', function() { document.body.classList.toggle('sidebar-closed'); });
+  }
+  if (closeDesktopSidebarBtn) {
+    closeDesktopSidebarBtn.addEventListener('click', function() { document.body.classList.add('sidebar-closed'); });
+  }
+
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
   const mobileDrawer = document.getElementById('mobileDrawer');
@@ -193,24 +307,20 @@
 
   if (mobileMenuBtn) {
     mobileMenuBtn.addEventListener('click', function() {
-      mobileMenuOverlay.classList.remove('hidden');
-      void mobileMenuOverlay.offsetWidth; 
-      mobileMenuOverlay.classList.remove('opacity-0');
-      mobileDrawer.classList.remove('-translate-x-full');
+      mobileMenuOverlay.classList.remove('hidden'); void mobileMenuOverlay.offsetWidth; 
+      mobileMenuOverlay.classList.remove('opacity-0'); mobileDrawer.classList.remove('-translate-x-full');
     });
   }
   if (closeMobileMenuBtn) {
     closeMobileMenuBtn.addEventListener('click', function() {
-      mobileMenuOverlay.classList.add('opacity-0');
-      mobileDrawer.classList.add('-translate-x-full');
+      mobileMenuOverlay.classList.add('opacity-0'); mobileDrawer.classList.add('-translate-x-full');
       setTimeout(function() { mobileMenuOverlay.classList.add('hidden'); }, 300);
     });
   }
   if (mobileMenuOverlay) {
     mobileMenuOverlay.addEventListener('click', function(e) {
       if (e.target === mobileMenuOverlay) {
-        mobileMenuOverlay.classList.add('opacity-0');
-        mobileDrawer.classList.add('-translate-x-full');
+        mobileMenuOverlay.classList.add('opacity-0'); mobileDrawer.classList.add('-translate-x-full');
         setTimeout(function() { mobileMenuOverlay.classList.add('hidden'); }, 300);
       }
     });
@@ -219,10 +329,7 @@
   const userBtn = document.getElementById('userMenuBtn');
   const userDrop = document.getElementById('userDropdown');
   if (userBtn && userDrop) {
-    userBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      userDrop.classList.toggle('hidden');
-    });
+    userBtn.addEventListener('click', function (e) { e.stopPropagation(); userDrop.classList.toggle('hidden'); });
     document.addEventListener('click', function () { userDrop.classList.add('hidden'); });
   }
 
@@ -232,50 +339,21 @@
   window.closeChangePwd = function() { document.getElementById('modalChangePwd').classList.add('hidden'); document.getElementById('modalChangePwd').classList.remove('flex'); document.getElementById('formChangePwd').reset(); };
 
   document.getElementById('formChangeEmail').addEventListener('submit', async function(e) {
-    e.preventDefault(); 
-    const btn = this.querySelector('button[type="submit"]'); 
-    btn.disabled = true; 
-    btn.textContent = 'Menyimpan...';
+    e.preventDefault(); const btn = this.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Menyimpan...';
     try { 
       const res = await apiFetch('/api/auth/change-email', { method: 'POST', body: JSON.stringify({ newEmail: document.getElementById('newEmail').value, password: document.getElementById('emailPassword').value }) }); 
-      const currentUser = JSON.parse(localStorage.getItem('user') || '{}'); 
-      currentUser.email = res.data.email; 
-      localStorage.setItem('token', res.data.token); 
-      localStorage.setItem('user', JSON.stringify(currentUser)); 
-      showToast('Email berhasil diubah!', 'success'); 
-      closeChangeEmail(); 
-      setTimeout(() => window.location.reload(), 1000); 
-    } catch (err) { 
-      showToast('Gagal: ' + err.message, 'error'); 
-    } finally { 
-      btn.disabled = false; 
-      btn.textContent = 'Simpan'; 
-    }
+      const currentUser = JSON.parse(localStorage.getItem('user') || '{}'); currentUser.email = res.data.email; localStorage.setItem('token', res.data.token); localStorage.setItem('user', JSON.stringify(currentUser)); 
+      showToast('Email berhasil diubah!', 'success'); closeChangeEmail(); setTimeout(() => window.location.reload(), 1000); 
+    } catch (err) { showToast('Gagal: ' + err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Simpan'; }
   });
 
   document.getElementById('formChangePwd').addEventListener('submit', async function(e) {
-    e.preventDefault(); 
-    const btn = this.querySelector('button[type="submit"]'); 
-    btn.disabled = true; 
-    btn.textContent = 'Menyimpan...'; 
-    
-    if (document.getElementById('newPassword').value !== document.getElementById('confirmPassword').value) { 
-      showToast('Konfirmasi password tidak cocok!', 'error'); 
-      btn.disabled = false; 
-      btn.textContent = 'Simpan'; 
-      return; 
-    }
-    
+    e.preventDefault(); const btn = this.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Menyimpan...'; 
+    if (document.getElementById('newPassword').value !== document.getElementById('confirmPassword').value) { showToast('Konfirmasi password tidak cocok!', 'error'); btn.disabled = false; btn.textContent = 'Simpan'; return; }
     try { 
       await apiFetch('/api/auth/change-password', { method: 'POST', body: JSON.stringify({ oldPassword: document.getElementById('oldPassword').value, newPassword: document.getElementById('newPassword').value }) }); 
-      showToast('Password berhasil diubah!', 'success'); 
-      closeChangePwd(); 
-    } catch (err) { 
-      showToast('Gagal: ' + err.message, 'error'); 
-    } finally { 
-      btn.disabled = false; 
-      btn.textContent = 'Simpan'; 
-    }
+      showToast('Password berhasil diubah!', 'success'); closeChangePwd(); 
+    } catch (err) { showToast('Gagal: ' + err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Simpan'; }
   });
 
   window.togglePwd = function(inputId, btn) {
@@ -290,4 +368,9 @@
   };
 
   window.doLogout = function() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/login.html'; };
+
+  setTimeout(() => {
+    document.body.classList.add('mounted');
+  }, 50);
+
 })();

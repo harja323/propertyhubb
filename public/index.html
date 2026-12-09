@@ -28,47 +28,58 @@
 <p class="text-sm text-slate-500 mt-0.5" id="todayDate"></p>
 </div>
 
-<!-- 4 KARTU STATISTIK -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- 5 KARTU STATISTIK -->
+<!-- Grid diubah menjadi lg:grid-cols-5 agar muat 5 kotak sejajar di PC -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
 
-  <!-- CARD CHECK-IN (Klik -> checkin-today.html) -->
-  <div onclick="window.location.href='/checkin-today.html'" class="glass-card rounded-lg p-5 cursor-pointer hover:border-emerald-500/50">
+  <!-- CARD CHECK-IN -->
+  <div onclick="window.location.href='/checkin-today.html'" class="glass-card rounded-lg p-4 cursor-pointer hover:border-emerald-500/50">
     <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Check-in Today</span>
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Check-in Today</span>
       <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
     </div>
     <div class="text-3xl font-bold text-white tabular-nums" id="statCheckin">-</div>
-    <div class="text-xs text-slate-600 mt-1">Klik untuk lihat detail</div>
+    <div class="text-[10px] text-slate-600 mt-1 truncate">Klik detail</div>
   </div>
 
-  <!-- CARD CHECK-OUT (Klik -> checkout-today.html) -->
-  <div onclick="window.location.href='/checkout-today.html'" class="glass-card rounded-lg p-5 cursor-pointer hover:border-rose-500/50">
+  <!-- CARD CHECK-OUT -->
+  <div onclick="window.location.href='/checkout-today.html'" class="glass-card rounded-lg p-4 cursor-pointer hover:border-rose-500/50">
     <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Check-out Today</span>
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Check-out Today</span>
       <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
     </div>
     <div class="text-3xl font-bold text-white tabular-nums" id="statCheckout">-</div>
-    <div class="text-xs text-slate-600 mt-1">Klik untuk lihat detail</div>
+    <div class="text-[10px] text-slate-600 mt-1 truncate">Klik detail</div>
   </div>
 
-  <!-- CARD MENGINAP (Klik -> inhouse-today.html) -->
-  <div onclick="window.location.href='/inhouse-today.html'" class="glass-card rounded-lg p-5 cursor-pointer hover:border-amber-500/50">
+  <!-- CARD MENGINAP -->
+  <div onclick="window.location.href='/inhouse-today.html'" class="glass-card rounded-lg p-4 cursor-pointer hover:border-amber-500/50">
     <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Current Staying</span>
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Current Staying</span>
       <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
     </div>
     <div class="text-3xl font-bold text-white tabular-nums" id="statInHouse">-</div>
-    <div class="text-xs text-slate-600 mt-1">Klik untuk lihat detail</div>
+    <div class="text-[10px] text-slate-600 mt-1 truncate">Klik detail</div>
   </div>
 
-  <!-- CARD TOTAL BOOKING (Klik -> tetap pakai modal popup) -->
-  <div onclick="window.location.href='/total-booking.html'" class="glass-card rounded-lg p-5 cursor-pointer hover:border-indigo-500/50">
+  <!-- CARD TOTAL BOOKING -->
+  <div onclick="window.location.href='/total-booking.html'" class="glass-card rounded-lg p-4 cursor-pointer hover:border-indigo-500/50">
     <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Booking</span>
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Booking</span>
       <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
     </div>
     <div class="text-3xl font-bold text-white tabular-nums" id="statBookings">-</div>
-    <div class="text-xs text-slate-600 mt-1">Bulan ini</div>
+    <div class="text-[10px] text-slate-600 mt-1 truncate">Bulan ini</div>
+  </div>
+
+  <!-- CARD TODAY AVAILABILITY (KOTAK BARU) -->
+  <div onclick="window.location.href='/availability.html'" class="glass-card rounded-lg p-4 cursor-pointer hover:border-teal-500/50">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Today Availability</span>
+      <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="text-3xl font-bold text-white tabular-nums" id="statAvailability">-</div>
+    <div class="text-[10px] text-slate-600 mt-1 truncate">Kamar Kosong</div>
   </div>
 
 </div>
@@ -129,9 +140,9 @@
   </div>
 </div>
 
-<script src="/js/navbar.js?v=7"></script>
+<script src="/js/navbar.js?v=9"></script>
 <script src="/js/api.js"></script>
-<script src="/js/dashboard.js?v=2000"></script>
+<script src="/js/dashboard.js?v=3000"></script>
 
 <!-- TAMBAHAN PWA: DAFTARKAN SERVICE WORKER -->
 <script>
