@@ -195,4 +195,4 @@ async function init() {
   initDatePicker();
   await loadBookings();
 }
-init();
+init();// Tes terminal berhasil
