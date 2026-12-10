@@ -108,23 +108,10 @@
   </header>
   `;
 
-  // DESKTOP SIDEBAR (Pake Trik Spacer Kiri Kanan)
+  // 3. DESKTOP SIDEBAR (Tanpa Header)
   const desktopSidebarHtml = `
   <aside id="desktopSidebar" class="hidden md:flex flex-col fixed top-[73px] left-0 w-64 h-[calc(100vh-73px)] bg-[#0B1120] border-r border-white/5 z-20 custom-scrollbar">
-    
-    <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-6">
-      <div class="w-8 shrink-0"></div> <!-- Spacer Kiri (Invisible) -->
-      <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">Navigasi</span>
-      <button id="closeDesktopSidebarBtn" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0" title="Sembunyikan Menu">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
-          <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
-        </svg>
-      </button>
-    </div>
-
-    <div class="flex-1 overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
+    <div class="flex-1 overflow-y-auto pt-6 pb-4 space-y-1.5 custom-scrollbar">
       ${menuItems}
     </div>
     <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
@@ -133,14 +120,17 @@
   </aside>
   `;
 
-  // MOBILE DRAWER (Pake Trik Spacer Kiri Kanan)
+  // 4. MOBILE DRAWER (Logo + Tulisan di Kiri, Tombol Bulat di Kanan)
   const drawerHtml = `
   <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300 md:hidden">
     <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl custom-scrollbar">
       
-      <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-6">
-        <div class="w-8 shrink-0"></div> <!-- Spacer Kiri (Invisible) -->
-        <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">Navigasi</span>
+      <!-- Header Mobile Diganti Logo & Tulisan -->
+      <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-4">
+        <a href="/" class="flex items-center gap-2 shrink-0">
+          <img src="/images/logo.png" alt="Logo" class="w-8 h-8 object-contain">
+          <span class="font-extrabold text-lg tracking-tight text-white">PropertyHub</span>
+        </a>
         <button id="closeMobileMenuBtn" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
@@ -197,7 +187,7 @@
   document.body.insertAdjacentHTML('beforeend', desktopSidebarHtml);
   document.body.insertAdjacentHTML('beforeend', drawerHtml);
 
-  // MODALS & TOAST
+  // MODALS & TOAST (SAMA SEPERTI SEBELUMNYA)
   const modalsHtml = `
   <div id="modalChangeEmail" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[110]">
     <div class="bg-[#1E293B] border border-white/10 rounded-3xl shadow-2xl w-full max-w-md p-8 relative overflow-hidden">
