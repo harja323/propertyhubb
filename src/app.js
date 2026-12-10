@@ -1,4 +1,4 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
@@ -11,10 +11,21 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ==============================================================
-// PERBAIKAN: Paksa header UTF-8 untuk semua file statis
-// Biar browser di Railway nggak salah baca karakter (â€“)
+// 1. OTOMATIS REDIRECT .html KE URL BERSIH (TANPA .html)
+// ==============================================================
+app.use((req, res, next) => {
+  if (req.path.endsWith('.html')) {
+    const cleanPath = req.path.slice(0, -5); // Hapus 5 huruf (.html)
+    return res.redirect(301, cleanPath);
+  }
+  next();
+});
+
+// ==============================================================
+// 2. PERBAIKAN: Paksa header UTF-8 & Clean URL (extensions: ['html'])
 // ==============================================================
 app.use(express.static(path.join(__dirname, '../public'), {
+  extensions: ['html'], // <--- INI KUNCI BIAR URL TANPA .HTML JALAN
   setHeaders: function (res, filePath) {
     if (filePath.endsWith('.html')) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
