@@ -74,6 +74,7 @@
     </a>` : ''}
   `;
 
+  // 1. UBAH WARNA HUB DI HEADER
   const headerHtml = `
   <header class="bg-[#0F172A]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-30 header-fade-in">
     <div class="w-full px-6 lg:px-10 py-3 flex items-center justify-between">
@@ -86,7 +87,7 @@
         </button>
         <a href="/" class="flex items-center gap-2 md:gap-4 shrink-0">
           <img src="/images/logo.png" alt="Logo" class="w-9 h-9 md:w-14 md:h-14 lg:w-16 lg:h-16 object-contain">
-          <span class="font-extrabold text-xl tracking-tight text-white">PropertyHub</span>
+          <span class="font-extrabold text-xl tracking-tight text-white">Property<span class="text-cyan-400">Hub</span></span>
         </a>
       </div>
       <div class="relative flex items-center shrink-0 ml-2">
@@ -119,6 +120,7 @@
   </aside>
   `;
 
+  // 2. UBAH WARNA HUB DI MOBILE DRAWER
   const drawerHtml = `
   <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300 md:hidden">
     <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl custom-scrollbar">
@@ -126,7 +128,7 @@
       <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-4">
         <a href="/" class="flex items-center gap-2 shrink-0">
           <img src="/images/logo.png" alt="Logo" class="w-8 h-8 object-contain">
-          <span class="font-extrabold text-lg tracking-tight text-white">PropertyHub</span>
+          <span class="font-extrabold text-lg tracking-tight text-white">Property<span class="text-cyan-400">Hub</span></span>
         </a>
         <button id="closeMobileMenuBtn" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -351,7 +353,6 @@
     }
   };
 
-  // INI JUGA GUE UBAH BIAR REDIRECT NYA BERSIH
   window.doLogout = function() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/login'; };
 
   setTimeout(() => {
