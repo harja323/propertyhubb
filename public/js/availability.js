@@ -125,8 +125,6 @@ function renderList() {
     }
   }
 
-  // (Baris untuk mengubah teks todayDate SUDAH DIHAPUS)
-
   // 1. Filter Unit berdasarkan properti & unit
   let filteredUnits = allUnits;
   if (filterProp) filteredUnits = filteredUnits.filter(u => String(u.propertyId) === filterProp);
@@ -167,14 +165,14 @@ function renderList() {
     return;
   }
 
-  // 3. Tampilkan Kartu Unit
+  // 3. Tampilkan Kartu Unit (Garis dan Aksen Biru)
   container.innerHTML = availableUnits.map(function (u) {
-    return '<div class="bg-[#1E293B] border-2 border-emerald-500/50 rounded-xl shadow-lg p-5 flex flex-col justify-between min-h-[150px] relative overflow-hidden group hover:border-emerald-500 transition-colors">' +
+    return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-5 flex flex-col justify-between min-h-[150px] relative overflow-hidden group hover:border-blue-500 transition-colors">' +
       
-      '<div class="absolute top-0 right-0 w-16 h-16 bg-emerald-500/10 rounded-bl-full pointer-events-none"></div>' +
+      '<div class="absolute top-0 right-0 w-16 h-16 bg-blue-500/10 rounded-bl-full pointer-events-none"></div>' +
 
       '<div class="flex items-center gap-3 mb-3 relative z-10">' +
-        '<div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">' +
+        '<div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center flex-shrink-0">' +
           '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>' +
         '</div>' +
         '<div>' +
@@ -184,7 +182,7 @@ function renderList() {
       '</div>' +
 
       '<div class="flex items-center justify-start border-t border-slate-700 mt-2 pt-3 relative z-10">' +
-        '<span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded">Tersedia</span>' +
+        '<span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-1 rounded">Tersedia</span>' +
       '</div>' +
 
     '</div>';
