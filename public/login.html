@@ -156,11 +156,18 @@
   }
   .eye-btn:hover { color: #fff; }
 
-  /* AUTOFILL HACK */
-  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 30px #0b132b inset !important;
-    -webkit-text-fill-color: #F8FAFC !important;
-    transition: background-color 5000s ease-in-out 0s;
+  /* =========================================
+     TRIK MUTLAK HAPUS BACKGROUND AUTOFILL
+  ========================================= */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  input:-webkit-autofill:active {
+    /* Trik utama: memaksa background autofill jadi transparan */
+    -webkit-background-clip: text !important; 
+    -webkit-text-fill-color: #F8FAFC !important; /* Teks tetap putih */
+    transition: background-color 5000s ease-in-out 0s !important;
+    caret-color: #F8FAFC !important;
   }
 
   /* FORGOT PASSWORD */
@@ -214,7 +221,6 @@
   }
 
   @media (max-width: 768px) {
-    /* Body dikasih padding bawah extra biar konten gak nutupin footer */
     body { 
       display: block; 
       padding: 30px 20px 60px; 
@@ -226,7 +232,6 @@
     .bg-image { position: fixed; }
     .bg-image::after { background: rgba(3,7,18,0.85); } 
     
-    /* Konten utama kembali ke atas */
     .main-container {
       flex-direction: column; 
       gap: 30px;
@@ -258,13 +263,11 @@
       padding: 14px 14px 14px 45px;
     }
 
-    /* UBAHAN DI SINI: Lupa Password geser ke kanan di HP */
     .forgot-wrapper { 
-      justify-content: flex-end; /* Ubah dari center ke flex-end */
+      justify-content: flex-end;
       margin-bottom: 20px; 
     }
 
-    /* FOOTER DIKUNCI DI PALING BAWAH LAYAR */
     .footer-text { 
       position: fixed; 
       bottom: 20px; 

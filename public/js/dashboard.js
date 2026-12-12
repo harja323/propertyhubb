@@ -57,19 +57,14 @@ async function loadDashboard() {
       const unitsRes = await apiFetch('/api/units');
       const allUnits = unitsRes.data || [];
       
-      // Ambil data block/tutup manual (jika API-nya ada)
       let allBlocks = [];
       try {
         const blocksRes = await apiFetch('/api/bookings/block');
         allBlocks = blocksRes.data || [];
-      } catch (e) {
-        // Abaikan jika API block belum tersedia di backend
-      }
+      } catch (e) { }
 
-      // Set untuk menyimpan ID unit yang terisi/tutup
       const occupiedUnits = new Set();
       
-      // Cek bookingan aktif hari ini
       globalBookings.forEach(b => {
         if (b.status === 'cancelled') return;
         const ci = getLocalDateStr(b.checkIn);
@@ -79,7 +74,6 @@ async function loadDashboard() {
         }
       });
 
-      // Cek tanggal yang ditutup manual hari ini
       allBlocks.forEach(bl => {
         const start = getLocalDateStr(bl.startDate);
         const end = getLocalDateStr(bl.endDate);
@@ -88,7 +82,6 @@ async function loadDashboard() {
         }
       });
 
-      // Hitung sisa unit yang kosong
       const availableCount = allUnits.length - occupiedUnits.size;
       document.getElementById('statAvailability').textContent = availableCount >= 0 ? availableCount : 0;
       
@@ -98,6 +91,20 @@ async function loadDashboard() {
     }
     // --- SELESAI LOGIKA KAMAR TERSEDIA ---
 
+    // --- LOGIKA HITUNG UPCOMING GUEST (DISAMAKAN DENGAN HALAMAN UPCOMING) ---
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = getLocalDateStr(tomorrow);
+
+    const upcomingCount = globalBookings.filter(function(b) {
+      const bStart = getLocalDateStr(b.checkIn);
+      return bStart >= tomorrowStr && b.status !== 'cancelled';
+    }).length;
+    
+    document.getElementById('statUpcoming').textContent = upcomingCount;
+    // -------------------------------------------------------------------------
+
+    // LOGIKA UNTUK DAFTAR "KEDATANGAN BULAN DEPAN" DI BAWAH (TETAP SAMA)
     const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
     const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);
     const nextMonthStartStr = getLocalDateStr(nextMonthStart);
