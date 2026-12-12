@@ -6,6 +6,72 @@ let allBookings = [];
 let allBlocks = [];
 let datePicker = null;
 
+// --- VARIABEL PAGINATION ---
+let currentPage = 1;
+let itemsPerPage = 12; 
+
+function updateItemsPerPage() {
+  if (window.innerWidth <= 768) {
+    itemsPerPage = 5; 
+  } else {
+    itemsPerPage = 12; 
+  }
+}
+updateItemsPerPage();
+
+window.addEventListener('resize', function() {
+  const oldItemsPerPage = itemsPerPage;
+  updateItemsPerPage();
+  if (oldItemsPerPage !== itemsPerPage) {
+    currentPage = 1; 
+    renderList();
+  }
+});
+
+// =========================================
+// INJEKSI CSS SAKTI (DIPAKU MATI DI POJOK KANAN BAWAH)
+// =========================================
+if (!document.getElementById('pagination-css-fix')) {
+  const style = document.createElement('style');
+  style.id = 'pagination-css-fix';
+  style.innerHTML = `
+    main {
+      position: relative !important;
+      min-height: calc(100vh - 73px) !important;
+      min-height: calc(100dvh - 73px) !important; 
+      padding-bottom: 90px !important; 
+    }
+    
+    #paginationContainer {
+      position: absolute !important;
+      bottom: 20px !important; 
+      right: 40px !important;  
+      display: flex !important;
+      gap: 6px !important; 
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 9999 !important; 
+    }
+
+    #paginationContainer button {
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding-bottom: 70px !important; 
+      }
+      #paginationContainer {
+        right: 20px !important; 
+        bottom: 15px !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+// =========================================
+
 // Fungsi untuk mendapatkan format YYYY-MM-DD (WIB)
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
@@ -47,11 +113,15 @@ async function loadData() {
 
     // Event Listener untuk Filter
     propSelect.addEventListener('change', function() {
+      currentPage = 1;
       updateUnitOptions();
       renderList();
     });
     
-    document.getElementById('filterUnit').addEventListener('change', renderList);
+    document.getElementById('filterUnit').addEventListener('change', function() {
+      currentPage = 1;
+      renderList();
+    });
 
     // Inisialisasi Tanggal & Tampilkan
     initDatePicker();
@@ -86,6 +156,7 @@ function initDatePicker() {
       altFormat: "d/m/Y",
       locale: "id",
       onChange: function() {
+        currentPage = 1;
         renderList();
       }
     });
@@ -162,11 +233,21 @@ function renderList() {
 
   if (availableUnits.length === 0) {
     container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 font-semibold border border-[#334155] rounded-lg">Tidak ada kamar yang kosong pada tanggal tersebut.</div>';
+    renderPagination(1);
     return;
   }
 
+  // === LOGIKA PAGINATION ===
+  const totalPages = Math.ceil(availableUnits.length / itemsPerPage);
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedList = availableUnits.slice(startIndex, endIndex);
+
   // 3. Tampilkan Kartu Unit (Garis dan Aksen Biru)
-  container.innerHTML = availableUnits.map(function (u) {
+  container.innerHTML = paginatedList.map(function (u) {
     return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-5 flex flex-col justify-between min-h-[150px] relative overflow-hidden group hover:border-blue-500 transition-colors">' +
       
       '<div class="absolute top-0 right-0 w-16 h-16 bg-blue-500/10 rounded-bl-full pointer-events-none"></div>' +
@@ -187,7 +268,54 @@ function renderList() {
 
     '</div>';
   }).join('');
+
+  renderPagination(totalPages || 1);
 }
+
+// === FUNGSI PAGINATION ===
+function renderPagination(totalPages) {
+  const listContainer = document.getElementById('availabilityList');
+  let paginationContainer = document.getElementById('paginationContainer');
+
+  if (!paginationContainer) {
+    paginationContainer = document.createElement('div');
+    paginationContainer.id = 'paginationContainer';
+    listContainer.parentNode.insertBefore(paginationContainer, listContainer.nextSibling);
+  }
+
+  const pages = Math.max(1, totalPages); 
+  let html = '';
+
+  const prevDisabled = currentPage === 1;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-3 py-1.5 bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold text-xs rounded-lg hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>`;
+
+  const maxVisible = 3;
+  let startPage = Math.max(1, currentPage - 1);
+  let endPage = Math.min(pages, startPage + maxVisible - 1);
+
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    const isActive = currentPage === i;
+    const btnClass = isActive 
+      ? 'bg-blue-600 text-white border-blue-600' 
+      : 'bg-[#1E293B] border border-[#334155] text-slate-300 hover:bg-[#334155]';
+      
+    html += `<button type="button" onclick="changePage(${i})" class="w-8 h-8 flex items-center justify-center rounded-lg font-semibold text-xs transition ${btnClass}">${i}</button>`;
+  }
+
+  const nextDisabled = currentPage === pages;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-3 py-1.5 bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold text-xs rounded-lg hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>`;
+
+  paginationContainer.innerHTML = html;
+}
+
+window.changePage = function(page) {
+  currentPage = page;
+  renderList();
+};
 
 // Jalankan
 loadData();

@@ -95,23 +95,21 @@
 <body class="min-h-screen flex flex-col">
 <header></header>
 
-<!-- Main dibuat max-w-7xl agar lebih lebar di PC -->
-<main class="w-full max-w-7xl mx-auto px-6 py-12">
-<div class="text-center mb-10">
+<!-- max-w-7xl DIHAPUS AGAR FULL LAYAR -->
+<main class="w-full px-6 py-12">
+<!-- text-center DIGANTI text-left AGAR KE KIRI -->
+<div class="text-left mb-8 pl-4">
 <h1 class="text-4xl font-extrabold text-white tracking-tight mb-2">Laporan Booking</h1>
 <p class="text-gray-400 font-medium">Pilih rentang waktu untuk melihat total bookingan</p>
 </div>
 
-<!-- Kotak Form: max-w-2xl di HP, lg:max-w-5xl di PC -->
-<div class="glass-card rounded-3xl p-8 pt-10 w-full max-w-2xl lg:max-w-5xl mx-auto relative overflow-hidden">
+<!-- max-w-2xl & lg:max-w-5xl DIHAPUS AGAR FULL LAYAR -->
+<div class="glass-card rounded-3xl p-8 pt-10 w-full mx-auto relative overflow-hidden">
   
   <!-- TAMBAHAN: Garis Biru Atas -->
   <div class="h-2 w-full bg-indigo-500 absolute top-0 left-0"></div>
 
-  <!-- Tombol X di Pojok Kanan Atas -->
-  <button onclick="window.location.href='/'" class="absolute top-4 right-4 z-50 text-gray-400 hover:text-red-400 transition bg-white/5 hover:bg-red-500/10 p-2 rounded-xl cursor-pointer">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-  </button>
+  <!-- TOMBOL X SUDAH DIHAPUS DARI SINI -->
 
   <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl"></div>
 
