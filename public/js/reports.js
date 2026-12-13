@@ -10,15 +10,28 @@ async function loadFilters() {
   try {
     const propsRes = await apiFetch('/api/properties');
     const propSelect = document.getElementById('filterProperty');
-    (propsRes.data || []).forEach(function (p) {
+    
+    // 1. Simpan properti yang diizinkan (biasanya cuma "Noble Cove" buat Owner)
+    const allowedProps = propsRes.data || [];
+    const allowedPropIds = allowedProps.map(p => String(p.id));
+
+    allowedProps.forEach(function (p) {
       const opt = document.createElement('option');
       opt.value = p.id;
       opt.textContent = p.name;
       propSelect.appendChild(opt);
     });
 
+    // 2. Tarik semua unit dari API
     const unitsRes = await apiFetch('/api/units');
-    allUnits = unitsRes.data || [];
+    const allFetchedUnits = unitsRes.data || [];
+
+    // 3. KUNCI PERBAIKANNYA DI SINI: Filter unit di Frontend!
+    // Buang unit yang propertyId-nya nggak ada di allowedProps.
+    allUnits = allFetchedUnits.filter(function(u) {
+      return allowedPropIds.includes(String(u.propertyId));
+    });
+
     updateUnitOptions();
   } catch (err) {
     console.error('Gagal load filter:', err);
@@ -30,7 +43,10 @@ window.updateUnitOptions = function() {
   const unitSelect = document.getElementById('filterUnit');
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
   
+  // Karena allUnits udah difilter di atas, aman. 
+  // Mau pilih "Semua Properti" atau "Noble Cove", unit test gak bakal muncul.
   const filtered = propId ? allUnits.filter(function (u) { return String(u.propertyId) === propId; }) : allUnits;
+  
   filtered.forEach(function (u) {
     const opt = document.createElement('option');
     opt.value = u.id;
@@ -193,11 +209,10 @@ function startAutoRefresh() {
   if (autoRefreshInterval) clearInterval(autoRefreshInterval);
   
   autoRefreshInterval = setInterval(function() {
-    // Hanya refresh jika tab aktif (hemat resource)
     if (!document.hidden) {
       fetchReport();
     }
-  }, 30000); // 30 detik
+  }, 30000); 
 }
 
 // ==================

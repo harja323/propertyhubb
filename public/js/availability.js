@@ -90,6 +90,10 @@ async function loadData() {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
     const propSelect = document.getElementById('filterProperty');
+    
+    // SIMPAN ID PROPERTI YANG BOLEH DIAKSES
+    const allowedPropIds = allProperties.map(p => String(p.id));
+
     allProperties.forEach(function (p) {
       const opt = document.createElement('option');
       opt.value = p.id;
@@ -99,7 +103,12 @@ async function loadData() {
 
     // 2. Ambil data unit
     const units = await apiFetch('/api/units');
-    allUnits = units.data || [];
+    
+    // === SATPAM DATA LEAK: FILTER UNIT DISINI ===
+    // Hanya simpan unit yang propertinya ada di daftar allowedPropIds
+    allUnits = (units.data || []).filter(function(u) {
+      return allowedPropIds.includes(String(u.propertyId));
+    });
 
     // 3. Ambil data bookingan
     const bookings = await apiFetch('/api/bookings');
@@ -138,6 +147,7 @@ function updateUnitOptions() {
   const unitSelect = document.getElementById('filterUnit');
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
   
+  // Karena allUnits udah difilter di atas, aman. 
   const filtered = propId ? allUnits.filter(u => String(u.propertyId) === propId) : allUnits;
   filtered.forEach(function (u) {
     const opt = document.createElement('option');

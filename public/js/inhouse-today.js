@@ -88,6 +88,10 @@ async function loadFilters() {
   try {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
+    
+    // SATPAM DATA LEAK: Ambil ID properti yang boleh diakses
+    const allowedPropIds = allProperties.map(p => String(p.id));
+
     const selectProp = document.getElementById('filterProperty');
     allProperties.forEach(function (p) {
       const opt = document.createElement('option');
@@ -97,7 +101,11 @@ async function loadFilters() {
     });
 
     const units = await apiFetch('/api/units');
-    allUnits = units.data || [];
+    
+    // SATPAM DATA LEAK: Filter unit berdasarkan properti yang boleh diakses
+    allUnits = (units.data || []).filter(function(u) {
+      return allowedPropIds.includes(String(u.propertyId));
+    });
 
     // Event listener saat properti berubah (Reset page ke 1)
     selectProp.addEventListener('change', function() {
