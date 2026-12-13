@@ -52,10 +52,17 @@ async function loadDashboard() {
     
     renderTodayAgenda(globalBookings);
 
-    // --- LOGIKA HITUNG KAMAR TERSEDIA HARI INI ---
+    // --- LOGIKA HITUNG KAMAR TERSEDIA HARI INI (FIXED DATA LEAK) ---
     try {
+      // 1. Ambil properti yang boleh diakses (Satpam)
+      const propsRes = await apiFetch('/api/properties');
+      const allowedProps = propsRes.data || [];
+      const allowedPropIds = allowedProps.map(p => String(p.id));
+
+      // 2. Tarik semua unit lalu filter berdasarkan properti yang diizinkan
       const unitsRes = await apiFetch('/api/units');
-      const allUnits = unitsRes.data || [];
+      const allFetchedUnits = unitsRes.data || [];
+      const allowedUnits = allFetchedUnits.filter(u => allowedPropIds.includes(String(u.propertyId)));
       
       let allBlocks = [];
       try {
@@ -82,7 +89,8 @@ async function loadDashboard() {
         }
       });
 
-      const availableCount = allUnits.length - occupiedUnits.size;
+      // Hitung dari allowedUnits (bukan allUnits)
+      const availableCount = allowedUnits.length - occupiedUnits.size;
       document.getElementById('statAvailability').textContent = availableCount >= 0 ? availableCount : 0;
       
     } catch (e) {
