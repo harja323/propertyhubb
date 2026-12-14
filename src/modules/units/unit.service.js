@@ -1,3 +1,4 @@
+
 const prisma = require('../../config/prisma');
 
 async function create(propertyId, data) {
@@ -6,18 +7,27 @@ async function create(propertyId, data) {
     e.statusCode = 400;
     throw e;
   }
-  const property = await prisma.property.findUnique({ where: { id: propertyId } });
+
+  const property = await prisma.property.findUnique({
+    where: { id: propertyId }
+  });
+
   if (!property || property.status === 'deleted') {
     const e = new Error('Properti tidak ditemukan');
     e.statusCode = 404;
     throw e;
   }
-  const existing = await prisma.unit.findFirst({ where: { propertyId, name: data.name } });
+
+  const existing = await prisma.unit.findFirst({
+    where: { propertyId, name: data.name }
+  });
+
   if (existing) {
     const e = new Error('Nama unit sudah dipakai di properti ini');
     e.statusCode = 409;
     throw e;
   }
+
   return prisma.unit.create({
     data: {
       propertyId,
@@ -32,9 +42,24 @@ async function create(propertyId, data) {
   });
 }
 
-async function list(propertyId) {
-  const where = { status: { not: 'deleted' } };
-  if (propertyId) where.propertyId = propertyId;
+async function list(propertyId, user) {
+  const where = {
+    status: { not: 'deleted' },
+    property: {
+      is: {
+        status: { not: 'deleted' }
+      }
+    }
+  };
+
+  if (propertyId) {
+    where.propertyId = propertyId;
+  }
+
+  if (user && user.role !== 'admin') {
+    where.property.is.userId = user.id;
+  }
+
   return prisma.unit.findMany({
     where,
     include: { otaSources: true },
@@ -42,21 +67,35 @@ async function list(propertyId) {
   });
 }
 
-async function getById(id) {
+async function getById(id, user) {
   const unit = await prisma.unit.findUnique({
     where: { id },
-    include: { property: true, otaSources: true },
+    include: {
+      property: true,
+      otaSources: true
+    },
   });
-  if (!unit || unit.status === 'deleted') {
+
+  if (!unit || unit.status === 'deleted' ||
+      unit.property.status === 'deleted') {
     const e = new Error('Unit tidak ditemukan');
     e.statusCode = 404;
     throw e;
   }
+
+  if (user && user.role !== 'admin' &&
+      unit.property.userId !== user.id) {
+    const e = new Error('Anda tidak memiliki akses ke unit ini');
+    e.statusCode = 403;
+    throw e;
+  }
+
   return unit;
 }
 
-async function update(id, data) {
-  await getById(id);
+async function update(id, data, user) {
+  await getById(id, user);
+
   return prisma.unit.update({
     where: { id },
     data: {
@@ -71,9 +110,9 @@ async function update(id, data) {
   });
 }
 
-async function remove(id) {
-  await getById(id);
-  // HARD DELETE untuk unit
+async function remove(id, user) {
+  await getById(id, user);
+
   return prisma.unit.delete({
     where: { id },
   });

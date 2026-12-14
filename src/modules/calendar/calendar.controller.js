@@ -9,10 +9,10 @@ const OTA_COLORS = {
   manual:  { bg: '#9CA3AF', label: 'Manual' },
 };
 
-// FUNGSI BARU: Paksa tambah 7 jam (WIB) sebelum diubah ke format YYYY-MM-DD
 function toIsoDate(d) {
   if (!d) return null;
   const dt = d instanceof Date ? d : new Date(d);
+  // Paksa tambah 7 jam (WIB) biar tanggal gak mundur
   const wibTime = new Date(dt.getTime() + (7 * 60 * 60 * 1000));
   return wibTime.toISOString().slice(0, 10);
 }
@@ -20,20 +20,68 @@ function toIsoDate(d) {
 async function getCalendar(req, res, next) {
   try {
     const { unitId, propertyId, from, to } = req.query;
+
     const whereBooking = { status: { not: 'cancelled' } };
     const whereBlock = {};
 
+    // ==========================================
+    // SATPAM ANTI-BOCOR: Cek Hak Akses
+    // ==========================================
+    let allowedUnitIds = null;
+
+    if (req.user && req.user.role !== 'admin') {
+      // Cari semua unit yang propertinya milik si Owner ini
+      const userUnits = await prisma.unit.findMany({
+        where: { 
+          property: { userId: req.user.id },
+          status: { not: 'deleted' }
+        },
+        select: { id: true }
+      });
+      allowedUnitIds = userUnits.map(u => u.id);
+
+      // Kalau Owner ini nggak punya unit sama sekali, langsung return kosong!
+      if (allowedUnitIds.length === 0) {
+        return success(res, { events: [], total: 0 }, 'OK');
+      }
+    }
+
+    // Kalau ada filter Unit spesifik
     if (unitId) {
-      whereBooking.unitId = Number(unitId);
-      whereBlock.unitId = Number(unitId);
-    } else if (propertyId) {
+      const parsedUnitId = Number(unitId);
+      // Pastikan unit yang diminta beneran milik dia (kalau dia bukan admin)
+      if (allowedUnitIds && !allowedUnitIds.includes(parsedUnitId)) {
+        return success(res, { events: [], total: 0 }, 'OK');
+      }
+      whereBooking.unitId = parsedUnitId;
+      whereBlock.unitId = parsedUnitId;
+    } 
+    // Kalau filter Properti spesifik
+    else if (propertyId) {
       const units = await prisma.unit.findMany({
-        where: { propertyId: Number(propertyId), status: { not: 'deleted' } },
+        where: { 
+          propertyId: Number(propertyId), 
+          status: { not: 'deleted' },
+          // Pastikan properti ini milik dia (kalau dia bukan admin)
+          ...(allowedUnitIds ? { id: { in: allowedUnitIds } } : {})
+        },
         select: { id: true },
       });
       const ids = units.map(u => u.id);
+      
+      if (ids.length === 0) {
+         return success(res, { events: [], total: 0 }, 'OK');
+      }
       whereBooking.unitId = { in: ids };
       whereBlock.unitId = { in: ids };
+    } 
+    // Kalau nggak milih apa-apa (Semua Properti)
+    else {
+      if (allowedUnitIds) {
+        // Paksa filter cuma unit miliknya
+        whereBooking.unitId = { in: allowedUnitIds };
+        whereBlock.unitId = { in: allowedUnitIds };
+      }
     }
 
     if (from || to) {

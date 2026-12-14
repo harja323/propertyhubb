@@ -1,3 +1,4 @@
+
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["driverAdapters"]
@@ -8,6 +9,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ==========================================
+// USER
+// ==========================================
+
 model User {
   id                  Int       @id @default(autoincrement())
   email               String    @unique
@@ -16,17 +21,27 @@ model User {
   role                String    @default("staff")
   status              String    @default("active")
   mustChangePassword  Boolean   @default(true)
+
   resetToken          String?
   resetTokenExpiry    DateTime?
   lastLoginAt         DateTime?
+
+  // Keamanan login
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
-  properties          Property[] 
+  properties          Property[]
 
   @@index([email])
   @@index([role])
 }
+
+// ==========================================
+// PROPERTY
+// ==========================================
 
 model Property {
   id          Int       @id @default(autoincrement())
@@ -47,6 +62,10 @@ model Property {
 
   @@index([status])
 }
+
+// ==========================================
+// UNIT
+// ==========================================
 
 model Unit {
   id          Int       @id @default(autoincrement())
@@ -71,12 +90,16 @@ model Unit {
   @@index([status])
 }
 
+// ==========================================
+// OTA SOURCE
+// ==========================================
+
 model OtaSource {
   id              Int       @id @default(autoincrement())
   unitId          Int
   platform        String
   connectionType  String    @default("ical")
-  importUrl       String?   
+  importUrl       String?
   importEnabled   Boolean   @default(true)
   exportToken     String    @unique
   lastSyncedAt    DateTime?
@@ -92,6 +115,10 @@ model OtaSource {
   @@index([unitId])
   @@index([platform])
 }
+
+// ==========================================
+// BOOKING
+// ==========================================
 
 model Booking {
   id              Int       @id @default(autoincrement())
@@ -120,6 +147,10 @@ model Booking {
   @@index([externalUid])
 }
 
+// ==========================================
+// BLOCKED DATE
+// ==========================================
+
 model BlockedDate {
   id          Int       @id @default(autoincrement())
   unitId      Int
@@ -129,5 +160,6 @@ model BlockedDate {
   createdAt   DateTime  @default(now())
 
   unit        Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
   @@index([unitId, startDate, endDate])
 }
