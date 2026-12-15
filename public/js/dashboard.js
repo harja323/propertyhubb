@@ -130,55 +130,128 @@ async function loadDashboard() {
 
 function renderDonut(bySource) {
   const labels = [], data = [], colors = [];
-  let realTotal = 0; 
+  let realTotal = 0;
 
   Object.keys(OTA_COLORS).forEach(function (key) {
-    if (bySource[key]) { 
-      labels.push(OTA_COLORS[key].label); 
-      data.push(bySource[key]); 
-      colors.push(OTA_COLORS[key].bg); 
-      realTotal += bySource[key]; 
+    if (bySource[key]) {
+      labels.push(OTA_COLORS[key].label);
+      data.push(bySource[key]);
+      colors.push(OTA_COLORS[key].bg);
+      realTotal += bySource[key];
     }
   });
-  
-  if (data.length === 0) { 
-    labels.push('Belum ada'); 
-    data.push(1); 
-    colors.push('#374151'); 
+
+  if (data.length === 0) {
+    labels.push('Belum ada');
+    data.push(1);
+    colors.push('#374151');
   }
-  
+
+  // Cari OTA dengan booking terbanyak
+  let topLabel = '-';
+  let topCount = 0;
+  if (realTotal > 0) {
+    data.forEach(function (val, idx) {
+      if (val > topCount) {
+        topCount = val;
+        topLabel = labels[idx];
+      }
+    });
+  }
+
   const ctx = document.getElementById('otaChart').getContext('2d');
   if (chartOta) chartOta.destroy();
-  
-  const centerText = {
+
+    const centerText = {
     id: 'centerText',
     beforeDraw: function(chart) {
       const width = chart.width, height = chart.height, ctx = chart.ctx;
       ctx.restore();
-      const fontSize = (height / 114).toFixed(2);
-      ctx.font = "bold " + fontSize + "em 'Plus Jakarta Sans', sans-serif";
+
+      const minDim = Math.min(width, height);
+
+      if (realTotal === 0) {
+        const fontSize = Math.round(minDim * 0.09);
+        ctx.font = "bold " + fontSize + "px 'Plus Jakarta Sans', sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#94A3B8";
+        ctx.fillText("-", width / 2, height / 2);
+        ctx.save();
+        return;
+      }
+
+      const centerLabel = topLabel; // dinamis (Airbnb / Booking.com / Trip.com)
+      let fontSize = Math.round(minDim * 0.095);
+
+      // Lebar maksimal aman = diameter lubang donut (cutout 78%)
+      const holeWidth = minDim * 0.70;
+
+      // Kalau teks lebih lebar dari lubang (misal layar HP sempit), kecilkan dikit sampai muat
+      ctx.font = "bold " + fontSize + "px 'Plus Jakarta Sans', sans-serif";
+      while (ctx.measureText(centerLabel).width > holeWidth && fontSize > 10) {
+        fontSize--;
+        ctx.font = "bold " + fontSize + "px 'Plus Jakarta Sans', sans-serif";
+      }
+
+      const subFont = Math.max(9, Math.round(fontSize * 0.58));
+      const gap = Math.round(fontSize * 0.25);
+
+      // Posisi vertikal proporsional biar rapi di semua ukuran layar
+      const totalBlockHeight = fontSize + gap + subFont;
+      const mainY = height / 2 - totalBlockHeight / 2 + fontSize / 2;
+      const subY  = mainY + fontSize / 2 + gap + subFont / 2;
+
+      // Nama OTA
+      ctx.font = "bold " + fontSize + "px 'Plus Jakarta Sans', sans-serif";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#F8FAFC"; 
-      
-      const text = realTotal.toString(); 
-      const textX = Math.round((width - ctx.measureText(text).width) / 2);
-      const textY = height / 2;
-      
-      ctx.fillText(text, textX, textY);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#F8FAFC";
+      ctx.shadowColor = "rgba(15, 23, 42, 0.9)";
+      ctx.shadowBlur = 6;
+      ctx.fillText(centerLabel, width / 2, mainY);
+      ctx.shadowBlur = 0;
+
+      // Persentase
+      const topPct = Math.round((topCount / realTotal) * 100);
+      ctx.font = "600 " + subFont + "px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = "#94A3B8";
+      ctx.fillText(topPct + "% (" + topCount + ")", width / 2, subY);
+
       ctx.save();
     }
   };
 
   chartOta = new Chart(ctx, {
     type: 'doughnut',
-    data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 0, hoverOffset: 5 }] },
-    options: { cutout: '78%', maintainAspectRatio: false, plugins: { legend: { display: false } } },
+    data: {
+      labels: labels,
+      datasets: [{ data: data, backgroundColor: colors, borderWidth: 0, hoverOffset: 5 }]
+    },
+    options: {
+      cutout: '78%',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    },
     plugins: [centerText]
   });
-  
+
+  // Legend bawah: nama + jumlah + persentase
   document.getElementById('otaLegend').innerHTML = labels.map(function (l, i) {
-    const displayValue = l === 'Belum ada' ? 0 : data[i];
-    return '<div class="flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full" style="background:' + colors[i] + '"></div><span class="text-sm font-semibold text-gray-400">' + l + '</span></div><span class="text-sm font-bold text-white">' + displayValue + '</span></div>';
+    const isDummy = l === 'Belum ada';
+    const displayValue = isDummy ? 0 : data[i];
+    const pct = (!isDummy && realTotal > 0) ? Math.round((displayValue / realTotal) * 100) : 0;
+
+    return '<div class="flex items-center justify-between">' +
+      '<div class="flex items-center gap-3">' +
+        '<div class="w-3 h-3 rounded-full" style="background:' + colors[i] + '"></div>' +
+        '<span class="text-sm font-semibold text-gray-400">' + l + '</span>' +
+      '</div>' +
+      '<div class="flex items-center gap-1.5">' +
+        '<span class="text-sm font-bold text-white">' + displayValue + '</span>' +
+        '<span class="text-xs font-semibold text-slate-500">(' + pct + '%)</span>' +
+      '</div>' +
+    '</div>';
   }).join('');
 }
 
