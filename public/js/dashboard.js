@@ -338,20 +338,22 @@ function renderTrend(trend30) {
   });
 }
 
+
 function buildCardPager(currentPage, totalPages, pageFnName) {
-  return '<div class="flex justify-end items-center gap-1.5">' +
+  return '<div class="flex justify-end items-center gap-2">' +
     '<button type="button" aria-label="Halaman sebelumnya" onclick="' + pageFnName + '(' + (currentPage - 1) + ')" ' +
       (currentPage === 1 ? 'disabled' : '') +
-      ' class="w-7 h-7 flex items-center justify-center bg-[#0F172A] border border-[#334155] text-slate-300 rounded-lg hover:bg-[#334155] hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">' +
+      ' class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">' +
       '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>' +
     '</button>' +
     '<button type="button" aria-label="Halaman berikutnya" onclick="' + pageFnName + '(' + (currentPage + 1) + ')" ' +
       (currentPage === totalPages ? 'disabled' : '') +
-      ' class="w-7 h-7 flex items-center justify-center bg-[#0F172A] border border-[#334155] text-slate-300 rounded-lg hover:bg-[#334155] hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">' +
+      ' class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">' +
       '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>' +
     '</button>' +
   '</div>';
 }
+
 
 function renderTodayAgenda(bookings) {
   const div = document.getElementById('todayAgenda');
