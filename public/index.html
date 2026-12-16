@@ -5,33 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard - PropertyHub</title>
 
-<!-- TAMBAHAN PWA -->
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0F172A">
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/output.css">
 <script src="/js/chart.min.js"></script>
+
 <style>
-  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F172A; color: #E2E8F0; }
-  .glass-card { background-color: #1E293B; border: 1px solid #334155; transition: all 0.2s ease; }
-  .glass-card:hover { border-color: #475569; }
-  .stat-icon { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 0.75rem; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #0F172A;
+    color: #E2E8F0;
+  }
+
+  .glass-card {
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    transition: all 0.2s ease;
+  }
+
+  .glass-card:hover {
+    border-color: #475569;
+  }
+
+  .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+  }
+
+  .custom-scroll::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  .custom-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+  }
+
+  .custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+  }
+
+  .custom-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+  }
 </style>
 </head>
+
 <body class="min-h-screen flex flex-col">
 <header></header>
 
 <main class="flex-1 w-full px-6 lg:px-10 py-8">
+
 <div class="mb-6">
-<h1 class="text-2xl font-bold text-white tracking-tight">Overview Property</h1>
-<p class="text-sm text-slate-500 mt-0.5" id="todayDate"></p>
+  <h1 class="text-2xl font-bold text-white tracking-tight">Overview Property</h1>
+  <p class="text-sm text-slate-500 mt-0.5" id="todayDate"></p>
 </div>
 
 <!-- 6 KARTU STATISTIK -->
 <div class="grid grid-cols-2 lg:grid-cols-6 gap-2 sm:gap-3 mb-6">
 
-  <!-- CARD CHECK-IN -->
   <div onclick="window.location.href='/checkin-today.html'" class="glass-card rounded-lg p-3 sm:p-4 cursor-pointer hover:border-emerald-500/50">
     <div class="flex items-center justify-between mb-2 sm:mb-3">
       <span class="text-[9px] sm:text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate pr-1">Check-in Today</span>
@@ -41,7 +85,6 @@
     <div class="text-[9px] sm:text-[10px] text-slate-600 mt-1 truncate">Klik detail</div>
   </div>
 
-  <!-- CARD CHECK-OUT -->
   <div onclick="window.location.href='/checkout-today.html'" class="glass-card rounded-lg p-3 sm:p-4 cursor-pointer hover:border-rose-500/50">
     <div class="flex items-center justify-between mb-2 sm:mb-3">
       <span class="text-[9px] sm:text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate pr-1">Check-out Today</span>
@@ -51,7 +94,6 @@
     <div class="text-[9px] sm:text-[10px] text-slate-600 mt-1 truncate">Klik detail</div>
   </div>
 
-  <!-- CARD MENGINAP -->
   <div onclick="window.location.href='/inhouse-today.html'" class="glass-card rounded-lg p-3 sm:p-4 cursor-pointer hover:border-amber-500/50">
     <div class="flex items-center justify-between mb-2 sm:mb-3">
       <span class="text-[9px] sm:text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate pr-1">Current Staying</span>
@@ -61,7 +103,6 @@
     <div class="text-[9px] sm:text-[10px] text-slate-600 mt-1 truncate">Klik detail</div>
   </div>
 
-  <!-- CARD TOTAL BOOKING -->
   <div onclick="window.location.href='/total-booking.html'" class="glass-card rounded-lg p-3 sm:p-4 cursor-pointer hover:border-indigo-500/50">
     <div class="flex items-center justify-between mb-2 sm:mb-3">
       <span class="text-[9px] sm:text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate pr-1">Total Booking</span>
@@ -71,7 +112,6 @@
     <div class="text-[9px] sm:text-[10px] text-slate-600 mt-1 truncate">Bulan ini</div>
   </div>
 
-  <!-- CARD TODAY AVAILABILITY -->
   <div onclick="window.location.href='/availability.html'" class="glass-card rounded-lg p-3 sm:p-4 cursor-pointer hover:border-teal-500/50">
     <div class="flex items-center justify-between mb-2 sm:mb-3">
       <span class="text-[9px] sm:text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate pr-1">Today Available</span>
@@ -81,7 +121,6 @@
     <div class="text-[9px] sm:text-[10px] text-slate-600 mt-1 truncate">Kamar Kosong</div>
   </div>
 
-  <!-- CARD UPCOMING GUEST -->
   <div onclick="window.location.href='/upcoming.html'" class="glass-card rounded-lg p-3 sm:p-4 cursor-pointer hover:border-blue-500/50">
     <div class="flex items-center justify-between mb-2 sm:mb-3">
       <span class="text-[9px] sm:text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate pr-1">Upcoming Guest</span>
@@ -103,6 +142,7 @@
     <div class="h-44 relative"><canvas id="otaChart"></canvas></div>
     <div id="otaLegend" class="mt-5 space-y-2"></div>
   </div>
+
   <div class="glass-card rounded-lg p-5 lg:col-span-2">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-sm font-semibold text-white">Okupansi 30 Hari ke Depan</h2>
@@ -113,47 +153,64 @@
 </div>
 
 <!-- JADWAL & KEDATANGAN -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-  <div class="glass-card rounded-lg p-5">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-sm font-semibold text-white">Jadwal Hari Ini</h2>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+
+  <div class="glass-card rounded-lg p-5 flex flex-col h-[390px]">
+    <div class="flex items-center justify-between mb-3 shrink-0">
+      <h2 class="text-sm font-semibold text-white">Jadwal Hari Ini <span id="agendaPageInfo" class="text-xs font-normal text-slate-400"></span></h2>
       <span class="text-xs text-slate-500" id="todayDateBadge"></span>
     </div>
-    <div id="todayAgenda" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
+    <div id="todayAgenda" class="flex-1 overflow-y-auto space-y-2 pr-1 custom-scroll flex flex-col"></div>
+    <div id="todayAgendaFooter" class="pt-2 mt-2 border-t border-white/5 shrink-0"></div>
   </div>
-  <div class="glass-card rounded-lg p-5">
-    <div class="flex items-center justify-between mb-4 gap-3">
-      <h2 class="text-sm font-semibold text-white shrink-0">Kedatangan Bulan Depan</h2>
+
+  <div class="glass-card rounded-lg p-5 flex flex-col h-[390px]">
+    <div class="flex items-center justify-between mb-3 gap-3 shrink-0">
+      <h2 class="text-sm font-semibold text-white shrink-0">Kedatangan Bulan Depan <span id="nextMonthPageInfo" class="text-xs font-normal text-slate-400"></span></h2>
       <div class="relative flex-1 max-w-[200px]">
         <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
           <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         </div>
-        <input type="text" id="searchNextMonth" placeholder="Cari..." oninput="filterNextMonth()" class="w-full pl-8 pr-3 py-1.5 bg-[#0F172A] border border-[#334155] rounded text-xs font-medium text-white focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-600">
+        <input type="text" id="searchNextMonth" placeholder="Cari OTA..." oninput="filterNextMonth()" class="w-full pl-8 pr-3 py-1.5 bg-[#0F172A] border border-[#334155] rounded text-xs font-medium text-white focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-600">
       </div>
     </div>
-    <div id="recentBookings" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
+
+    <div id="recentBookings" class="flex-1 overflow-y-auto space-y-2 pr-1 custom-scroll flex flex-col"></div>
+    <div id="recentFooter" class="pt-2 mt-2 border-t border-white/5 shrink-0"></div>
   </div>
+
 </div>
 </main>
 
-<!-- MODAL UNTUK TOTAL BOOKING SAJA -->
-<div id="modalStat" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-[100]">
-  <div class="bg-[#1E293B] border border-[#334155] rounded-lg shadow-2xl w-full max-w-2xl p-5 relative flex flex-col max-h-[85vh]">
-    <div class="flex justify-between items-center mb-4 pb-3 border-b border-[#334155]">
+<!-- MODAL DETAIL (tidak dipanggil lagi dari JS, tapi dipertahankan biar aman) -->
+<div id="modalStat" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 lg:p-6 z-[100]">
+
+  <div class="bg-[#1E293B] border border-[#334155] rounded-xl shadow-2xl w-full max-w-[1440px] md:w-[90vw] p-4 sm:p-5 relative flex flex-col min-h-0"
+     style="width:90vw; max-height:88vh;">
+
+    <div class="flex justify-between items-center mb-3 pb-3 border-b border-[#334155] shrink-0">
       <h3 class="text-base font-semibold text-white" id="statModalTitle">Detail</h3>
+
       <button onclick="closeStatModal()" class="text-slate-500 hover:text-white transition p-1 rounded">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
       </button>
     </div>
-    <div id="statModalList" class="overflow-y-auto space-y-2 pr-1"></div>
+
+    <div id="modalTabs" class="hidden"></div>
+
+    <div id="statModalList" class="overflow-y-auto space-y-2 pr-1 custom-scroll min-h-0 flex-1"></div>
+
+    <div id="modalPagination" class="pt-3 mt-3 border-t border-white/5 shrink-0 flex justify-center items-center gap-1.5"></div>
+
   </div>
 </div>
 
 <script src="/js/navbar.js?v=9"></script>
 <script src="/js/api.js"></script>
-<script src="/js/dashboard.js?v=3006"></script>
+<script src="/js/dashboard.js?v=3033"></script>
 
-<!-- TAMBAHAN PWA: DAFTARKAN SERVICE WORKER -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -161,5 +218,6 @@
     });
   }
 </script>
+
 </body>
 </html>

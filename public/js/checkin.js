@@ -60,7 +60,7 @@ if (!document.getElementById('pagination-css-fix')) {
       bottom: 20px !important; 
       right: 40px !important;  
       display: flex !important;
-      gap: 6px !important; 
+      gap: 4px !important; 
       margin: 0 !important;
       padding: 0 !important;
       z-index: 9999 !important; 
@@ -271,9 +271,11 @@ function renderPagination(totalPages) {
   const pages = Math.max(1, totalPages); 
   let html = '';
 
+  // === PREV (ukuran diperkecil pakai inline style) ===
   const prevDisabled = currentPage === 1;
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-3 py-1.5 bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold text-xs rounded-lg hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} style="padding:4px 8px;font-size:10px;line-height:1;" class="bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold rounded-md hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>`;
 
+  // === NOMOR HALAMAN (ukuran diperkecil pakai inline style) ===
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -288,11 +290,12 @@ function renderPagination(totalPages) {
       ? 'bg-blue-600 text-white border-blue-600' 
       : 'bg-[#1E293B] border border-[#334155] text-slate-300 hover:bg-[#334155]';
       
-    html += `<button type="button" onclick="changePage(${i})" class="w-8 h-8 flex items-center justify-center rounded-lg font-semibold text-xs transition ${btnClass}">${i}</button>`;
+    html += `<button type="button" onclick="changePage(${i})" style="width:26px;height:26px;font-size:10px;" class="flex items-center justify-center rounded-md font-semibold transition ${btnClass}">${i}</button>`;
   }
 
+  // === NEXT (ukuran diperkecil pakai inline style) ===
   const nextDisabled = currentPage === pages;
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-3 py-1.5 bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold text-xs rounded-lg hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} style="padding:4px 8px;font-size:10px;line-height:1;" class="bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold rounded-md hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }
