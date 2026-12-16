@@ -1,3 +1,4 @@
+
 if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
@@ -17,18 +18,18 @@ const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2
 const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-document.getElementById('todayDate').textContent = 
+document.getElementById('todayDate').textContent =
   dayNames[now.getDay()] + ', ' + now.getDate() + ' ' + monthNames[now.getMonth()] + ' ' + now.getFullYear();
 
 // --- VARIABEL PAGINATION ---
 let currentPage = 1;
-let itemsPerPage = 12; 
+let itemsPerPage = 12;
 
 function updateItemsPerPage() {
   if (window.innerWidth <= 768) {
-    itemsPerPage = 5; 
+    itemsPerPage = 5;
   } else {
-    itemsPerPage = 12; 
+    itemsPerPage = 12;
   }
 }
 updateItemsPerPage();
@@ -37,7 +38,7 @@ window.addEventListener('resize', function() {
   const oldItemsPerPage = itemsPerPage;
   updateItemsPerPage();
   if (oldItemsPerPage !== itemsPerPage) {
-    currentPage = 1; 
+    currentPage = 1;
     renderList();
   }
 });
@@ -52,19 +53,19 @@ if (!document.getElementById('pagination-css-fix')) {
     main {
       position: relative !important;
       min-height: calc(100vh - 73px) !important;
-      min-height: calc(100dvh - 73px) !important; 
-      padding-bottom: 90px !important; 
+      min-height: calc(100dvh - 73px) !important;
+      padding-bottom: 90px !important;
     }
-    
+
     #paginationContainer {
       position: absolute !important;
-      bottom: 20px !important; 
-      right: 40px !important;  
+      bottom: 20px !important;
+      right: 40px !important;
       display: flex !important;
-      gap: 4px !important; 
+      gap: 4px !important;
       margin: 0 !important;
       padding: 0 !important;
-      z-index: 9999 !important; 
+      z-index: 9999 !important;
     }
 
     #paginationContainer button {
@@ -74,10 +75,10 @@ if (!document.getElementById('pagination-css-fix')) {
 
     @media (max-width: 768px) {
       main {
-        padding-bottom: 70px !important; 
+        padding-bottom: 70px !important;
       }
       #paginationContainer {
-        right: 20px !important; 
+        right: 20px !important;
         bottom: 15px !important;
       }
     }
@@ -90,7 +91,7 @@ async function loadFilters() {
   try {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
-    
+
     // SATPAM DATA LEAK: Simpan ID properti yang boleh diakses
     const allowedPropIds = allProperties.map(p => String(p.id));
 
@@ -103,7 +104,7 @@ async function loadFilters() {
     });
 
     const units = await apiFetch('/api/units');
-    
+
     // SATPAM DATA LEAK: Filter unit berdasarkan properti yang boleh diakses
     allUnits = (units.data || []).filter(function(u) {
       return allowedPropIds.includes(String(u.propertyId));
@@ -128,7 +129,7 @@ window.updateUnitOptions = function() {
   const propId = document.getElementById('filterProperty').value;
   const unitSelect = document.getElementById('filterUnit');
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
-  
+
   const filtered = propId ? allUnits.filter(function (u) { return String(u.propertyId) === propId; }) : allUnits;
   filtered.forEach(function (u) {
     const opt = document.createElement('option');
@@ -168,12 +169,12 @@ function renderList() {
   const list = allBookings.filter(function (b) {
     if (b.checkIn.slice(0, 10) !== todayStr) return false;
     if (b.status === 'cancelled') return false;
-    
+
     if (filterProp) {
       const unit = allUnits.find(u => u.id === b.unitId);
       if (!unit || String(unit.propertyId) !== filterProp) return false;
     }
-    
+
     if (filterUnit && String(b.unitId) !== filterUnit) return false;
 
     return true;
@@ -183,7 +184,7 @@ function renderList() {
   summaryBadge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>Total: ' + list.length + ' tamu';
 
   if (list.length === 0) {
-    container.innerHTML = 
+    container.innerHTML =
       '<div class="col-span-full bg-[#1E293B] border border-[#334155] rounded-lg p-16 text-center">' +
         '<svg class="w-16 h-16 mx-auto mb-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>' +
         '<p class="text-slate-400 font-semibold">Belum ada tamu yang check-in hari ini</p>' +
@@ -215,7 +216,7 @@ function renderList() {
     else if (b.status === 'checked_out') statusText = 'CHECKED OUT';
 
     return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col justify-between min-h-[180px]">' +
-      
+
       '<div class="flex items-center justify-between mb-3">' +
         '<div class="flex items-center gap-2">' +
           '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
@@ -253,14 +254,14 @@ function renderPagination(totalPages) {
     listContainer.parentNode.insertBefore(paginationContainer, listContainer.nextSibling);
   }
 
-  const pages = Math.max(1, totalPages); 
+  const pages = Math.max(1, totalPages);
   let html = '';
 
-  // === PREV (ukuran diperkecil pakai inline style) ===
+  // === PREV ===
   const prevDisabled = currentPage === 1;
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} style="padding:4px 8px;font-size:10px;line-height:1;" class="bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold rounded-md hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
 
-  // === NOMOR HALAMAN (ukuran diperkecil pakai inline style) ===
+  // === NOMOR HALAMAN ===
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -271,16 +272,17 @@ function renderPagination(totalPages) {
 
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
-    const btnClass = isActive 
-      ? 'bg-blue-600 text-white border-blue-600' 
-      : 'bg-[#1E293B] border border-[#334155] text-slate-300 hover:bg-[#334155]';
-      
-    html += `<button type="button" onclick="changePage(${i})" style="width:26px;height:26px;font-size:10px;" class="flex items-center justify-center rounded-md font-semibold transition ${btnClass}">${i}</button>`;
+
+    const btnClass = isActive
+      ? 'text-blue-400 font-bold'
+      : 'text-slate-400 hover:text-white';
+
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
   }
 
-  // === NEXT (ukuran diperkecil pakai inline style) ===
+  // === NEXT ===
   const nextDisabled = currentPage === pages;
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} style="padding:4px 8px;font-size:10px;line-height:1;" class="bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold rounded-md hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }

@@ -1,4 +1,5 @@
-﻿if (!requireAuth()) throw new Error('Not logged in');
+﻿
+if (!requireAuth()) throw new Error('Not logged in');
 
 // FUNGSI BARU: Mengubah tanggal UTC ke format lokal YYYY-MM-DD (WIB)
 function getLocalDateStr(dateStr) {
@@ -260,7 +261,7 @@ function renderPagination(totalPages) {
   let html = '';
 
   const prevDisabled = currentPage === 1;
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-3 py-1.5 bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold text-xs rounded-lg hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
 
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
@@ -273,14 +274,14 @@ function renderPagination(totalPages) {
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
     const btnClass = isActive 
-      ? 'bg-blue-600 text-white border-blue-600' 
-      : 'bg-[#1E293B] border border-[#334155] text-slate-300 hover:bg-[#334155]';
+      ? 'text-blue-400 font-bold' 
+      : 'text-slate-400 hover:text-white';
       
-    html += `<button type="button" onclick="changePage(${i})" class="w-8 h-8 flex items-center justify-center rounded-lg font-semibold text-xs transition ${btnClass}">${i}</button>`;
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
   }
 
   const nextDisabled = currentPage === pages;
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-3 py-1.5 bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold text-xs rounded-lg hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }

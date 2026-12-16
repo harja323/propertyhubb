@@ -1,4 +1,5 @@
-﻿if (!requireAuth()) throw new Error('Not logged in');
+﻿
+if (!requireAuth()) throw new Error('Not logged in');
 
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
@@ -249,6 +250,9 @@ function renderDonut(bySource) {
 function renderTrend(trend30) {
   const labels = trend30.map(function (t) { return t.date.slice(8); });
   const data = trend30.map(function (t) { return t.count; });
+
+  const maxValue = Math.max(0, ...data);
+
   const ctx = document.getElementById('trendChart').getContext('2d');
 
   let gradient = ctx.createLinearGradient(0, 0, 0, 400);
@@ -256,10 +260,81 @@ function renderTrend(trend30) {
   gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
 
   if (chartTrend) chartTrend.destroy();
+
   chartTrend = new Chart(ctx, {
     type: 'line',
-    data: { labels: labels, datasets: [{ label: 'Kamar Terisi', data: data, borderColor: '#6366F1', backgroundColor: gradient, fill: true, tension: 0.4, stepped: false, pointRadius: 0, borderWidth: 2 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Kamar Terisi',
+        data: data,
+        borderColor: '#6366F1',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.4,
+        stepped: false,
+        pointRadius: 0,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+
+      interaction: {
+        mode: 'nearest',
+        intersect: false
+      },
+
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: '#0F172A',
+          titleColor: '#94A3B8',
+          bodyColor: '#F8FAFC',
+          borderColor: '#334155',
+          borderWidth: 1,
+          padding: 12,
+          displayColors: false,
+          titleFont: {
+            size: 11,
+            weight: '600'
+          },
+          bodyFont: {
+            size: 12,
+            weight: '700'
+          },
+          callbacks: {
+            title: function(items) {
+              return 'Tanggal ' + items[0].label;
+            },
+            label: function(context) {
+              return 'Kamar Terisi: ' + context.parsed.y;
+            }
+          }
+        }
+      },
+
+      scales: {
+        y: {
+          beginAtZero: true,
+          min: 0,
+          max: Math.max(3, maxValue + 0.5),
+          ticks: {
+            stepSize: 1,
+            callback: function(value) {
+              return Number.isInteger(value) ? value : '';
+            }
+          }
+        },
+
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
   });
 }
 

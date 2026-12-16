@@ -1,4 +1,5 @@
-﻿if (!requireAuth()) throw new Error('Not logged in');
+﻿
+if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
   airbnb:  { bg: '#FF5A5F', label: 'Airbnb' },
@@ -21,28 +22,30 @@ document.getElementById('monthTitle').textContent = 'Jadwal Tahun ' + year;
 
 // --- VARIABEL PAGINATION ---
 let currentPage = 1;
-let itemsPerPage = 12; 
+let itemsPerPage = 12;
 
 function updateItemsPerPage() {
   if (window.innerWidth <= 768) {
-    itemsPerPage = 5; 
+    itemsPerPage = 5;
   } else {
-    itemsPerPage = 12; 
+    itemsPerPage = 12;
   }
 }
+
 updateItemsPerPage();
 
 window.addEventListener('resize', function() {
   const oldItemsPerPage = itemsPerPage;
   updateItemsPerPage();
+
   if (oldItemsPerPage !== itemsPerPage) {
-    currentPage = 1; 
+    currentPage = 1;
     renderList();
   }
 });
 
 // =========================================
-// INJEKSI CSS SAKTI (DIPAKU MATI DI POJOK KANAN BAWAH)
+// INJEKSI CSS PAGINATION
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
@@ -51,19 +54,19 @@ if (!document.getElementById('pagination-css-fix')) {
     main {
       position: relative !important;
       min-height: calc(100vh - 73px) !important;
-      min-height: calc(100dvh - 73px) !important; 
-      padding-bottom: 90px !important; 
+      min-height: calc(100dvh - 73px) !important;
+      padding-bottom: 90px !important;
     }
-    
+
     #paginationContainer {
       position: absolute !important;
-      bottom: 20px !important; 
-      right: 40px !important;  
+      bottom: 20px !important;
+      right: 40px !important;
       display: flex !important;
-      gap: 4px !important; 
+      gap: 4px !important;
       margin: 0 !important;
       padding: 0 !important;
-      z-index: 9999 !important; 
+      z-index: 9999 !important;
     }
 
     #paginationContainer button {
@@ -73,10 +76,11 @@ if (!document.getElementById('pagination-css-fix')) {
 
     @media (max-width: 768px) {
       main {
-        padding-bottom: 70px !important; 
+        padding-bottom: 70px !important;
       }
+
       #paginationContainer {
-        right: 20px !important; 
+        right: 20px !important;
         bottom: 15px !important;
       }
     }
@@ -98,8 +102,7 @@ async function loadFilters() {
   try {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
-    
-    // SATPAM DATA LEAK: Simpan ID properti yang boleh diakses
+
     const allowedPropIds = allProperties.map(p => String(p.id));
 
     const propSelect = document.getElementById('filterProperty');
@@ -111,8 +114,7 @@ async function loadFilters() {
     });
 
     const units = await apiFetch('/api/units');
-    
-    // SATPAM DATA LEAK: Filter unit berdasarkan properti yang boleh diakses
+
     allUnits = (units.data || []).filter(function(u) {
       return allowedPropIds.includes(String(u.propertyId));
     });
@@ -126,8 +128,13 @@ window.updateUnitFilter = function() {
   const propId = document.getElementById('filterProperty').value;
   const unitSelect = document.getElementById('filterUnit');
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
-  
-  const filtered = propId ? allUnits.filter(function (u) { return String(u.propertyId) === propId; }) : allUnits;
+
+  const filtered = propId
+    ? allUnits.filter(function (u) {
+        return String(u.propertyId) === propId;
+      })
+    : allUnits;
+
   filtered.forEach(function (u) {
     const opt = document.createElement('option');
     opt.value = u.id;
@@ -157,7 +164,11 @@ async function loadBookings() {
 function formatDate(dateStr) {
   if (!dateStr) return '-';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+  return d.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).replace(/\//g, '-');
 }
 
 function hitungMalam(checkIn, checkOut) {
@@ -170,12 +181,13 @@ function hitungMalam(checkIn, checkOut) {
 function renderList() {
   const filterProp = document.getElementById('filterProperty').value;
   const filterUnit = document.getElementById('filterUnit').value;
-  
+
   let startFilter = year + '-01-01';
   let endFilter = year + '-12-31';
 
   if (datePicker && datePicker.selectedDates.length > 0) {
     startFilter = datePicker.formatDate(datePicker.selectedDates[0], "Y-m-d");
+
     if (datePicker.selectedDates.length > 1) {
       endFilter = datePicker.formatDate(datePicker.selectedDates[1], "Y-m-d");
     } else {
@@ -189,16 +201,20 @@ function renderList() {
   const list = allBookings.filter(function (b) {
     const bStart = getLocalDateStr(b.checkIn);
     const bEnd = getLocalDateStr(b.checkOut);
-    
+
     const inDateRange = (bStart <= endFilter) && (bEnd >= startFilter);
-    
-    const matchProp = !filterProp || (b.unit && String(b.unit.propertyId) === filterProp);
-    const matchUnit = !filterUnit || String(b.unitId) === filterUnit;
+
+    const matchProp = !filterProp ||
+      (b.unit && String(b.unit.propertyId) === filterProp);
+
+    const matchUnit = !filterUnit ||
+      String(b.unitId) === filterUnit;
 
     return b.status !== 'cancelled' && inDateRange && matchProp && matchUnit;
   });
 
   list.sort((a, b) => new Date(a.checkIn) - new Date(b.checkIn));
+
   summaryBadge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>Total: ' + list.length + ' booking';
 
   if (list.length === 0) {
@@ -209,6 +225,7 @@ function renderList() {
 
   // === LOGIKA PAGINATION ===
   const totalPages = Math.ceil(list.length / itemsPerPage);
+
   if (currentPage > totalPages) currentPage = totalPages;
   if (currentPage < 1) currentPage = 1;
 
@@ -222,15 +239,16 @@ function renderList() {
     const nights = hitungMalam(b.checkIn, b.checkOut);
     const ci = formatDate(b.checkIn);
     const co = formatDate(b.checkOut);
-    
+
     const ciStr = getLocalDateStr(b.checkIn);
     let statusText = 'BOOKED';
+
     if (b.status === 'checked_in') statusText = 'CHECK-IN';
     else if (b.status === 'checked_out') statusText = 'CHECK-OUT';
     else if (ciStr > todayStr) statusText = 'NEW';
 
     return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col justify-between min-h-[180px]">' +
-      
+
       '<div class="flex items-center justify-between mb-3">' +
         '<div class="flex items-center gap-2">' +
           '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
@@ -265,17 +283,21 @@ function renderPagination(totalPages) {
   if (!paginationContainer) {
     paginationContainer = document.createElement('div');
     paginationContainer.id = 'paginationContainer';
-    listContainer.parentNode.insertBefore(paginationContainer, listContainer.nextSibling);
+    listContainer.parentNode.insertBefore(
+      paginationContainer,
+      listContainer.nextSibling
+    );
   }
 
-  const pages = Math.max(1, totalPages); 
+  const pages = Math.max(1, totalPages);
   let html = '';
 
-  // === PREV (ukuran diperkecil pakai inline style) ===
+  // PREV
   const prevDisabled = currentPage === 1;
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} style="padding:4px 8px;font-size:10px;line-height:1;" class="bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold rounded-md hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>`;
 
-  // === NOMOR HALAMAN (ukuran diperkecil pakai inline style) ===
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
+
+  // NOMOR HALAMAN
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -286,16 +308,18 @@ function renderPagination(totalPages) {
 
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
-    const btnClass = isActive 
-      ? 'bg-blue-600 text-white border-blue-600' 
-      : 'bg-[#1E293B] border border-[#334155] text-slate-300 hover:bg-[#334155]';
-      
-    html += `<button type="button" onclick="changePage(${i})" style="width:26px;height:26px;font-size:10px;" class="flex items-center justify-center rounded-md font-semibold transition ${btnClass}">${i}</button>`;
+
+    const btnClass = isActive
+      ? 'text-blue-400 font-bold'
+      : 'text-slate-400 hover:text-white';
+
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
   }
 
-  // === NEXT (ukuran diperkecil pakai inline style) ===
+  // NEXT
   const nextDisabled = currentPage === pages;
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} style="padding:4px 8px;font-size:10px;line-height:1;" class="bg-[#1E293B] border border-[#334155] text-slate-300 font-semibold rounded-md hover:bg-[#334155] transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>`;
+
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }
@@ -308,8 +332,8 @@ window.changePage = function(page) {
 function initDatePicker() {
   if (typeof flatpickr !== 'undefined') {
     const currentYear = new Date().getFullYear();
-    const startOfYear = new Date(currentYear, 0, 1); 
-    const endOfYear = new Date(currentYear, 11, 31); 
+    const startOfYear = new Date(currentYear, 0, 1);
+    const endOfYear = new Date(currentYear, 11, 31);
 
     datePicker = flatpickr("#dateRangePicker", {
       mode: "range",
@@ -318,12 +342,12 @@ function initDatePicker() {
       altFormat: "d/m/Y",
       locale: "id",
       onChange: function() {
-        currentPage = 1; // Reset ke halaman 1 kalau tanggal diganti
+        currentPage = 1;
         renderList();
       }
     });
 
-    datePicker.setDate([startOfYear, endOfYear], true); 
+    datePicker.setDate([startOfYear, endOfYear], true);
   }
 }
 
@@ -332,7 +356,8 @@ window.resetDateFilter = function() {
     const currentYear = new Date().getFullYear();
     const startOfYear = new Date(currentYear, 0, 1);
     const endOfYear = new Date(currentYear, 11, 31);
-    datePicker.setDate([startOfYear, endOfYear], true); 
+
+    datePicker.setDate([startOfYear, endOfYear], true);
   }
 };
 
@@ -342,4 +367,5 @@ async function init() {
   initDatePicker();
   await loadBookings();
 }
+
 init();
