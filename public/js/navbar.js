@@ -3,11 +3,11 @@
   const path = window.location.pathname;
 
   const isActive = (p) => {
-    const isMatch = path === p;
-    return isMatch
-      ? 'bg-indigo-500/10 text-indigo-400 font-bold border-l-2 border-indigo-500'
-      : 'text-slate-400 hover:text-white hover:bg-white/5 border-l-2 border-transparent';
-  };
+  const isMatch = path === p;
+  return isMatch
+    ? 'bg-cyan-400/10 text-cyan-400 font-bold border-l-[3px] border-cyan-400'
+    : 'text-slate-400 hover:text-cyan-300 hover:bg-white/5 border-l-[3px] border-transparent';
+};
 
   let user = null;
   try {
@@ -28,7 +28,7 @@
     : '/api/sync/owner/all';
 
   const syncButton = canSyncAll ? `
-    <button type="button" class="owner-sync-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg text-slate-400 hover:text-white hover:bg-white/5 border-l-2 border-transparent transition-all duration-200 text-left">
+    <button type="button" class="owner-sync-btn w-full flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200 text-left">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M5.64 15a7 7 0 0011.95 2M18.36 9A7 7 0 006.41 7"></path>
       </svg>
@@ -37,57 +37,57 @@
   ` : '';
 
   const menuItems = `
-    <a href="/" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/')}">
+    <a href="/" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
       Dashboard
     </a>
 
-    <a href="/calendar" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/calendar')}">
+    <a href="/calendar" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/calendar')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
       Availability Kalender
     </a>
 
-    <a href="/availability" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/availability')}">
+    <a href="/availability" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/availability')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
       Today Availability
     </a>
 
-    <a href="/checkin-today" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/checkin-today')}">
+    <a href="/checkin-today" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/checkin-today')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
       Check-In Today
     </a>
 
-    <a href="/checkout-today" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/checkout-today')}">
+    <a href="/checkout-today" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/checkout-today')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
       Check-Out Today
     </a>
 
-    <a href="/upcoming" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/upcoming')}">
+    <a href="/upcoming" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/upcoming')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
       Upcoming Guest
     </a>
 
-    <a href="/inhouse-today" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/inhouse-today')}">
+    <a href="/inhouse-today" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/inhouse-today')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
       Current Staying
     </a>
 
-    <a href="/checkin" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/checkin')}">
+    <a href="/checkin" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/checkin')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
       All Booking
     </a>
 
-    <a href="/total-booking" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/total-booking')}">
-      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2-2h-2a2 2 0 01-2-2z"></path></svg>
+    <a href="/total-booking" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/total-booking')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
       Total Booking
     </a>
 
-    <a href="/properties" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/properties')}">
+    <a href="/properties" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/properties')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
       Property
     </a>
 
-    <a href="/reports" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/reports')}">
+    <a href="/reports" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/reports')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707l.293 10a2 2 0 01-2 2z"></path></svg>
       Laporan
     </a>
@@ -95,13 +95,13 @@
     ${syncButton}
 
     ${isAdmin ? `
-    <a href="/units" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/units')}">
+    <a href="/units" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/units')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2m-14 0a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
       Unit & iCal
     </a>` : ''}
 
     ${isAdmin ? `
-    <a href="/users" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${isActive('/users')}">
+    <a href="/users" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/users')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
       Manajemen Akses
     </a>` : ''}
@@ -135,8 +135,8 @@
 
       <div class="flex items-center justify-self-end shrink-0 gap-2 md:gap-16">
         <div class="hidden md:flex items-center gap-8 text-sm font-bold text-slate-400 tabular-nums md:-translate-x-3 md:mr-6">
-              <span id="headerDate" class="whitespace-nowrap">-- -- ----</span>
-                <span id="headerClock" class="whitespace-nowrap">--:--:--</span>
+          <span id="headerDate" class="whitespace-nowrap">-- -- ----</span>
+          <span id="headerClock" class="whitespace-nowrap">--:--:--</span>
         </div>
 
         <div class="relative flex items-center shrink-0">
@@ -198,7 +198,7 @@
   </div>
   `;
 
-    const styleHtml = `
+  const styleHtml = `
   <style>
     .custom-scrollbar::-webkit-scrollbar { width: 4px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -330,7 +330,7 @@
             <div class="relative">
               <input type="password" id="newPassword" required minlength="6" class="w-full px-4 py-3 pr-12 bg-[#0F172A] border border-white/10 rounded-xl text-sm font-semibold text-white focus:ring-2 focus:ring-indigo-500 outline-none">
               <button type="button" onclick="togglePwd('newPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268-2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
               </button>
             </div>
           </div>
