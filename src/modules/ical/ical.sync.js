@@ -1,5 +1,9 @@
+
 const prisma = require('../../config/prisma');
 const { parseIcs } = require('./ical.parser');
+
+// Mencegah sync OTA yang sama berjalan bersamaan
+const activeSyncs = new Set();
 
 async function fetchIcs(url) {
   const controller = new AbortController();
@@ -13,7 +17,8 @@ async function fetchIcs(url) {
   }
 }
 
-async function syncOtaSource(otaSourceId) {
+// Mesin sync utama - logika lama dipertahankan
+async function runSyncOtaSource(otaSourceId) {
   const ota = await prisma.otaSource.findUnique({ where: { id: otaSourceId } });
   if (!ota) throw new Error('OTA tidak ditemukan');
   
@@ -213,6 +218,31 @@ async function syncOtaSource(otaSourceId) {
       },
     });
     throw new Error('Sync gagal: ' + err.message);
+  }
+}
+
+// Pengunci untuk semua pemanggil: Owner, Admin, cron, dan auto-sync
+async function syncOtaSource(otaSourceId) {
+  const id = Number(otaSourceId);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error('ID OTA tidak valid');
+  }
+
+  if (activeSyncs.has(id)) {
+    return {
+      ok: true,
+      skipped: true,
+      reason: 'Sync OTA ini sedang berjalan',
+    };
+  }
+
+  activeSyncs.add(id);
+
+  try {
+    return await runSyncOtaSource(id);
+  } finally {
+    activeSyncs.delete(id);
   }
 }
 

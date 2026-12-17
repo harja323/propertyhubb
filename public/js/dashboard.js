@@ -63,7 +63,7 @@ async function loadDashboard() {
 
       let allBlocks = [];
       try {
-        const blocksRes = await apiFetch('/api/bookings/block');
+        const blocksRes = await apiFetch('/api/blocks');
         allBlocks = blocksRes.data || [];
       } catch (e) { }
 

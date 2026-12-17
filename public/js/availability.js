@@ -116,7 +116,7 @@ async function loadData() {
 
     // 4. Ambil data blocked dates
     try {
-      const blocks = await apiFetch('/api/bookings/block');
+      const blocks = await apiFetch('/api/blocks');
       allBlocks = blocks.data || [];
     } catch(e) { allBlocks = []; }
 
