@@ -1,3 +1,4 @@
+
 const cron = require('node-cron');
 const prisma = require('../config/prisma');
 const { syncOtaSource } = require('../modules/ical/ical.sync');
@@ -25,22 +26,32 @@ async function runSyncBatch() {
   for (const ota of sources) {
     try {
       const r = await syncOtaSource(ota.id);
-      if (r.skipped) continue;
+
+      // Lewati hanya jika sync sedang berjalan atau memang dilewati
+      if (r.skipped === true && r.reason) continue;
+
       total += r.total || 0;
       inserted += r.inserted || 0;
       updated += r.updated || 0;
-      skipped += r.skippedCount || 0;
+      skipped += r.skipped || 0;
+
     } catch (err) {
       failed++;
-      logger.error('[cron] sync gagal ota=' + ota.id + ' (' + ota.platform + '): ' + err.message);
+      logger.error(
+        '[cron] sync gagal ota=' + ota.id +
+        ' (' + ota.platform + '): ' + err.message
+      );
     }
   }
 
   const duration = Date.now() - startTime;
+
   logger.info('[cron] selesai dalam ' + duration + 'ms: ' +
     sources.length + ' source, ' +
+    total + ' booking diproses, ' +
     inserted + ' baru, ' +
     updated + ' update, ' +
+    skipped + ' skip, ' +
     failed + ' gagal');
 }
 
@@ -51,6 +62,7 @@ function startCron() {
       logger.error('[cron] fatal: ' + err.message);
     });
   });
+
   logger.info('[cron] terjadwal: setiap 30 menit');
 }
 
