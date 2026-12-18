@@ -165,8 +165,8 @@
   `;
 
   const desktopSidebarHtml = `
-  <aside id="desktopSidebar" class="hidden md:flex flex-col fixed top-[73px] left-0 w-64 h-[calc(100vh-73px)] bg-[#0B1120] border-r border-white/5 z-20 custom-scrollbar">
-    <div class="flex-1 overflow-y-auto pt-6 pb-4 space-y-1.5 custom-scrollbar">
+  <aside id="desktopSidebar" class="hidden md:flex flex-col fixed top-[73px] left-0 w-64 h-[calc(100vh-73px)] bg-[#0B1120] border-r border-white/5 z-20 overflow-x-hidden overflow-y-auto custom-scrollbar">
+    <div class="flex-1 overflow-x-hidden overflow-y-auto pt-6 pb-4 space-y-1.5 custom-scrollbar">
       ${menuItems}
     </div>
     <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
@@ -177,7 +177,7 @@
 
   const drawerHtml = `
   <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300 md:hidden">
-    <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl custom-scrollbar">
+    <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl overflow-x-hidden custom-scrollbar">
       <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-4">
         <a href="/" class="flex items-center gap-2 shrink-0">
           <img src="/images/logo.png" alt="Logo" class="w-8 h-8 object-contain">
@@ -192,7 +192,7 @@
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
+      <div class="flex-1 overflow-x-hidden overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
         ${menuItems}
       </div>
       <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
