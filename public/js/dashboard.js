@@ -1,5 +1,4 @@
-﻿
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
 
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
@@ -354,6 +353,25 @@ function buildCardPager(currentPage, totalPages, pageFnName) {
   '</div>';
 }
 
+// 🔧 Fungsi cek ESTAFET: hanya untuk Check-out hari ini yang unitnya ada Check-in baru hari ini
+function isEstafetHariIni(b) {
+  const isCheckOutToday = getLocalDateStr(b.checkOut) === todayStr;
+  const isCheckInToday = getLocalDateStr(b.checkIn) === todayStr;
+
+  if (!isCheckOutToday) return false;
+  if (isCheckInToday) return false;
+  if (!b.unitId) return false;
+
+  return globalBookings.some(function(next) {
+    return (
+      String(next.id) !== String(b.id) &&
+      String(next.unitId) === String(b.unitId) &&
+      getLocalDateStr(next.checkIn) === todayStr &&
+      next.status !== 'cancelled'
+    );
+  });
+}
+
 
 function renderTodayAgenda(bookings) {
   const div = document.getElementById('todayAgenda');
@@ -401,14 +419,30 @@ function renderTodayAgenda(bookings) {
     const action = isCheckIn ? 'Check-in' : 'Check-out';
     const actionColor = isCheckIn ? 'text-green-400 bg-green-500/10' : 'text-red-400 bg-red-500/10';
 
+    const estafet = isEstafetHariIni(b);
+
     return '<div class="flex items-center gap-3 px-3 rounded-xl border border-white/5 bg-[#0F172A]" style="height:60px; flex-shrink:0;">' +
-      '<div class="w-12 h-8 rounded-lg flex items-center justify-center ' + actionColor + ' font-bold text-[10px] shrink-0">' + action + '</div>' +
-      '<div class="flex-1 min-w-0">' +
-        '<div class="flex justify-between items-center gap-2">' +
-          '<span class="text-xs sm:text-sm font-bold text-white truncate">Unit ' + unitName + '</span>' +
-          '<span class="text-[10px] font-extrabold uppercase tracking-wider shrink-0" style="color:' + color.bg + '">' + color.label + '</span>' +
+
+      // Badge Check-in / Check-out (sudah pas)
+      '<div class="px-2.5 py-1 rounded-md flex items-center justify-center ' + actionColor + ' font-bold text-[9px] leading-none shrink-0 whitespace-nowrap">' + action + '</div>' +
+
+      // 🔧 2 baris flex (bukan grid arbitrary) supaya sejajar sempurna
+      '<div class="flex-1 min-w-0 flex flex-col justify-center gap-1">' +
+
+        // Baris 1: Unit (kiri) + OTA (kanan)
+        '<div class="flex justify-between items-center gap-2 min-w-0">' +
+          '<span class="text-xs sm:text-sm font-bold text-white truncate leading-tight">Unit ' + unitName + '</span>' +
+          '<span class="text-[10px] font-extrabold uppercase tracking-wider shrink-0 leading-none" style="color:' + color.bg + ' !important;">' + color.label + '</span>' +
         '</div>' +
-        '<div class="text-[11px] font-semibold text-gray-400 truncate">' + guest + '</div>' +
+
+        // Baris 2: Tamu (kiri) + ESTAFET (kanan)
+        '<div class="flex justify-between items-center gap-2 min-w-0">' +
+          '<span class="text-[11px] font-semibold text-gray-400 truncate leading-tight">' + guest + '</span>' +
+          (estafet
+            ? '<span class="text-[9px] font-extrabold uppercase tracking-wider shrink-0 leading-none" style="color:#F43F5E !important;">ESTAFET</span>'
+            : '') +
+        '</div>' +
+
       '</div>' +
     '</div>';
   }).join('');
@@ -471,8 +505,6 @@ function renderRecent(bookings) {
       '</div>' +
     '</div>';
   }).join('');
-
-  // (Hal. X/Y) DIHAPUS — gak update pageInfoEl lagi
 
   if (totalPages > 1 && footer) {
     footer.innerHTML = buildCardPager(nextMonthCurrentPage, totalPages, 'nextMonthPage');
