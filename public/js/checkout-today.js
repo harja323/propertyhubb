@@ -1,4 +1,3 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
@@ -44,7 +43,7 @@ window.addEventListener('resize', function() {
 });
 
 // =========================================
-// INJEKSI CSS SAKTI (DIPAKU MATI DI POJOK KANAN BAWAH)
+// INJEKSI CSS SAKTI
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
@@ -73,6 +72,22 @@ if (!document.getElementById('pagination-css-fix')) {
       cursor: pointer !important;
     }
 
+    /* 🔧 FIX: semua card checkout tinggi & bentuknya identik */
+    #checkoutList {
+      align-items: start !important;
+    }
+    #checkoutList > .checkout-card {
+      box-sizing: border-box !important;
+      height: 192px !important;
+      min-height: 192px !important;
+      max-height: 192px !important;
+      overflow: hidden !important;
+      align-self: start !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+    }
+
     @media (max-width: 768px) {
       main {
         padding-bottom: 70px !important;
@@ -92,7 +107,6 @@ async function loadFilters() {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
 
-    // SATPAM DATA LEAK: Simpan ID properti yang boleh diakses
     const allowedPropIds = allProperties.map(p => String(p.id));
 
     const selectProp = document.getElementById('filterProperty');
@@ -105,12 +119,10 @@ async function loadFilters() {
 
     const units = await apiFetch('/api/units');
 
-    // SATPAM DATA LEAK: Filter unit berdasarkan properti yang boleh diakses
     allUnits = (units.data || []).filter(function(u) {
       return allowedPropIds.includes(String(u.propertyId));
     });
 
-    // Reset halaman saat filter berubah
     selectProp.addEventListener('change', function() {
       currentPage = 1;
       updateUnitOptions();
@@ -160,19 +172,39 @@ function hitungMalam(checkIn, checkOut) {
   return diff > 0 ? diff : 0;
 }
 
+// =========================================
+// CEK BOOKING ESTAFET
+// =========================================
+function isEstafet(booking) {
+  const checkoutDate = String(booking.checkOut || '').slice(0, 10);
+
+  if (!booking.unitId || !checkoutDate) return false;
+
+  return allBookings.some(function(next) {
+    return (
+      String(next.id) !== String(booking.id) &&
+      String(next.unitId) === String(booking.unitId) &&
+      String(next.checkIn || '').slice(0, 10) === checkoutDate &&
+      next.status !== 'cancelled'
+    );
+  });
+}
+
+// =========================================
+// RENDER LIST
+// =========================================
 function renderList() {
   const filterProp = document.getElementById('filterProperty').value;
   const filterUnit = document.getElementById('filterUnit').value;
   const container = document.getElementById('checkoutList');
   const summaryBadge = document.getElementById('summaryBadge');
 
-  // FILTER KHUSUS CHECK OUT HARI INI
   const list = allBookings.filter(function (b) {
-    if (b.checkOut.slice(0, 10) !== todayStr) return false;
+    if (String(b.checkOut || '').slice(0, 10) !== todayStr) return false;
     if (b.status === 'cancelled') return false;
 
     if (filterProp) {
-      const unit = allUnits.find(u => u.id === b.unitId);
+      const unit = allUnits.find(u => String(u.id) === String(b.unitId));
       if (!unit || String(unit.propertyId) !== filterProp) return false;
     }
 
@@ -195,7 +227,6 @@ function renderList() {
     return;
   }
 
-  // === LOGIKA PAGINATION ===
   const totalPages = Math.ceil(list.length / itemsPerPage);
   if (currentPage > totalPages) currentPage = totalPages;
   if (currentPage < 1) currentPage = 1;
@@ -215,9 +246,13 @@ function renderList() {
     let statusText = 'CHECK OUT';
     if (b.status === 'checked_out') statusText = 'CHECKED OUT';
 
-    return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col justify-between min-h-[180px]">' +
+    const estafet = isEstafet(b);
 
-      '<div class="flex items-center justify-between mb-3">' +
+    return '<div class="checkout-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-3 flex flex-col overflow-hidden" ' +
+      'style="box-sizing:border-box; height:192px; min-height:192px; max-height:192px; justify-content:flex-start;">' +
+
+      // HEADER
+      '<div class="flex items-center justify-between" style="margin-bottom:8px;">' +
         '<div class="flex items-center gap-2">' +
           '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
           '<span class="font-extrabold text-sm tracking-wide" style="color: ' + color.bg + ' !important;">' + color.label + '</span>' +
@@ -225,16 +260,21 @@ function renderList() {
         '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm">' + unitName + '</div>' +
       '</div>' +
 
-      '<div class="flex flex-col gap-1.5 mt-1">' +
+      // BODY DETAIL
+      '<div class="flex flex-col gap-1">' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Guest</span><span class="font-bold text-white truncate max-w-[110px]">' + guest + '</span></div>' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Night</span><span class="font-bold text-white">' + nights + ' malam</span></div>' +
         '<div class="flex justify-between text-xs"><span style="color: #10B981 !important; font-weight: bold;">Check In</span><span style="color: #10B981 !important; font-weight: bold;">' + ci + '</span></div>' +
         '<div class="flex justify-between text-xs"><span style="color: #F43F5E !important; font-weight: bold;">Check Out</span><span style="color: #F43F5E !important; font-weight: bold;">' + co + '</span></div>' +
       '</div>' +
 
-      '<div class="border-t-2 border-slate-500 mt-3 pt-2">' +
-        '<div class="text-blue-400 text-[10px] font-semibold mb-0.5">Status</div>' +
-        '<div class="text-blue-500 font-bold text-xs uppercase">' + statusText + '</div>' +
+      // FOOTER STATUS + ESTAFET (margin-top:auto mendorong footer rapi ke bawah)
+      '<div style="margin-top:auto; border-top:2px solid #64748B; padding-top:6px;">' +
+        '<div class="text-blue-400 text-[10px] font-semibold" style="margin-bottom:2px;">Status</div>' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; height:18px; min-height:18px; line-height:18px; box-sizing:border-box; flex-wrap:nowrap;">' +
+          '<span class="text-blue-500 font-bold text-xs uppercase">' + statusText + '</span>' +
+          '<span style="color:#F43F5E; font-weight:bold; font-size:10px; white-space:nowrap; visibility:' + (estafet ? 'visible' : 'hidden') + ';">ESTAFET</span>' +
+        '</div>' +
       '</div>' +
 
     '</div>';
@@ -257,11 +297,9 @@ function renderPagination(totalPages) {
   const pages = Math.max(1, totalPages);
   let html = '';
 
-  // === PREV ===
   const prevDisabled = currentPage === 1;
   html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
 
-  // === NOMOR HALAMAN ===
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -272,15 +310,10 @@ function renderPagination(totalPages) {
 
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
-
-    const btnClass = isActive
-      ? 'text-blue-400 font-bold'
-      : 'text-slate-400 hover:text-white';
-
+    const btnClass = isActive ? 'text-blue-400 font-bold' : 'text-slate-400 hover:text-white';
     html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
   }
 
-  // === NEXT ===
   const nextDisabled = currentPage === pages;
   html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
 

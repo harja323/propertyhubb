@@ -17,6 +17,36 @@ function escapeHTML(str) {
   );
 }
 
+// 🔧 FIX: ukuran kartu properti — tengah antara asli (220px) dan versi kecil (168px)
+if (!document.getElementById('property-card-fix')) {
+  const style = document.createElement('style');
+  style.id = 'property-card-fix';
+  style.innerHTML = `
+    #propertyList {
+      align-items: start !important;
+    }
+    #propertyList > .property-card {
+      box-sizing: border-box !important;
+      height: 204px !important;
+      min-height: 204px !important;
+      max-height: 204px !important;
+      overflow: hidden !important;
+      align-self: start !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+    }
+    @media (max-width: 768px) {
+      #propertyList > .property-card {
+        height: 204px !important;
+        min-height: 204px !important;
+        max-height: 204px !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 async function loadProperties() {
   try {
     const res = await apiFetch('/api/properties');
@@ -38,9 +68,11 @@ function renderGrid() {
   container.innerHTML = allProps.map(p => {
     const actionButtons = (currentUser && currentUser.role === 'admin') 
       ? `
-        <div class="flex justify-end gap-2 mt-4 pt-4 border-t-2 border-slate-500">
-          <button onclick="editProp(${p.id})" class="px-3 py-1.5 text-xs font-bold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded border border-indigo-500/30 transition">✏️ Edit</button>
-          <button onclick="deleteProp(${p.id})" class="px-3 py-1.5 text-xs font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded border border-red-500/30 transition">🗑️ Hapus</button>
+        <div style="margin-top:auto; padding-top:8px; border-top:2px solid #64748B;">
+          <div class="flex justify-end gap-2">
+            <button onclick="editProp(${p.id})" class="px-2.5 py-1 text-[10px] font-bold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded border border-indigo-500/30 transition">✏️ Edit</button>
+            <button onclick="deleteProp(${p.id})" class="px-2.5 py-1 text-[10px] font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded border border-red-500/30 transition">🗑️ Hapus</button>
+          </div>
         </div>
       ` : '';
 
@@ -50,39 +82,42 @@ function renderGrid() {
     const safeEmail = p.email ? escapeHTML(p.email) : '';
     const safePhone = p.phone ? escapeHTML(p.phone) : '';
 
+    // 🔧 FIX: tinggi 204px, padding p-4, jarak baris lega (mb-1.5 / gap-1.5)
     return `
-      <div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-5 flex flex-col justify-between min-h-[220px]">
-        <div>
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center flex-shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-            </div>
-            <h3 class="font-bold text-lg text-white truncate">${safeName}</h3>
+      <div class="property-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col overflow-hidden" 
+           style="box-sizing:border-box; height:204px; min-height:204px; max-height:204px; justify-content:flex-start;">
+        
+        <div class="flex items-center gap-2.5" style="margin-bottom:10px;">
+          <div class="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
           </div>
-          
-          <div class="text-sm text-gray-300 mb-2 flex items-center gap-2">
+          <h3 class="font-bold text-base text-white truncate" title="${safeName}">${safeName}</h3>
+        </div>
+        
+        <div class="flex flex-col gap-1.5 min-w-0">
+          <div class="text-xs text-gray-300 flex items-center gap-2 min-w-0">
             <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-            <span class="font-bold text-indigo-400">${safeOwner}</span>
+            <span class="font-bold text-indigo-400 truncate" title="${safeOwner}">${safeOwner}</span>
           </div>
 
-          <div class="text-sm font-medium text-gray-300 mb-2 flex items-start gap-2">
-            <svg class="w-4 h-4 text-gray-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-            <span>${safeAddress}</span>
+          <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <span class="truncate" title="${safeAddress}">${safeAddress}</span>
           </div>
 
           ${safeEmail ? `
-          <div class="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+          <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
             <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-            <span>${safeEmail}</span>
+            <span class="truncate" title="${safeEmail}">${safeEmail}</span>
           </div>` : ''}
 
           ${safePhone ? `
-          <div class="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+          <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
             <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-            <span>${safePhone}</span>
+            <span class="truncate" title="${safePhone}">${safePhone}</span>
           </div>` : ''}
-
         </div>
+
         ${actionButtons}
       </div>
     `;
@@ -195,7 +230,7 @@ document.getElementById('formProp').addEventListener('submit', async function (e
     showToast('Gagal: Ada nama unit yang sama. Silakan bedakan namanya!', 'error');
     btn.disabled = false;
     btn.textContent = originalText;
-    return; // Hentikan proses simpan
+    return;
   }
   // -------------------------------------
 
@@ -217,7 +252,6 @@ document.getElementById('formProp').addEventListener('submit', async function (e
     closeModal();
     loadProperties();
   } catch (err) {
-    // Nangkep error unique constraint dari Prisma biar tampilannya cakep
     if (err.message.includes('Unique constraint')) {
       showToast('Gagal: Nama unit tidak boleh ada yang sama!', 'error');
     } else {

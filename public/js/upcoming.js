@@ -1,4 +1,3 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
@@ -37,6 +36,9 @@ window.addEventListener('resize', function() {
   }
 });
 
+// =========================================
+// INJEKSI CSS SAKTI + FIX BOX UPCOMING
+// =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
   style.id = 'pagination-css-fix';
@@ -64,6 +66,22 @@ if (!document.getElementById('pagination-css-fix')) {
       cursor: pointer !important;
     }
 
+    /* 🔧 FIX: samakan ukuran & kunci tinggi box upcoming dengan check-out (192px) */
+    #upcomingList {
+      align-items: start !important;
+    }
+    #upcomingList > .upcoming-card {
+      box-sizing: border-box !important;
+      height: 192px !important;
+      min-height: 192px !important;
+      max-height: 192px !important;
+      overflow: hidden !important;
+      align-self: start !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+    }
+
     @media (max-width: 768px) {
       main {
         padding-bottom: 70px !important;
@@ -73,10 +91,17 @@ if (!document.getElementById('pagination-css-fix')) {
         right: 20px !important;
         bottom: 15px !important;
       }
+
+      #upcomingList > .upcoming-card {
+        height: 192px !important;
+        min-height: 192px !important;
+        max-height: 192px !important;
+      }
     }
   `;
   document.head.appendChild(style);
 }
+// =========================================
 
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
@@ -236,9 +261,12 @@ function renderList() {
     const diffHours = (currentTime - createdAt) / (1000 * 60 * 60);
     const isNewBooking = diffHours <= 24;
 
-    return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col justify-between min-h-[180px]">' +
+    // 🔧 FIX: struktur & jarak 100% sama dengan Check-out Today (192px)
+    return '<div class="upcoming-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-3 flex flex-col overflow-hidden" ' +
+      'style="box-sizing:border-box; height:192px; min-height:192px; max-height:192px; justify-content:flex-start;">' +
 
-      '<div class="flex items-center justify-between mb-3">' +
+      // HEADER (margin-bottom 8px, sama persis)
+      '<div class="flex items-center justify-between" style="margin-bottom:8px;">' +
         '<div class="flex items-center gap-2">' +
           '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
           '<span class="font-extrabold text-sm tracking-wide" style="color: ' + color.bg + ' !important;">' + color.label + '</span>' +
@@ -246,17 +274,21 @@ function renderList() {
         '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm">' + unitName + '</div>' +
       '</div>' +
 
-      '<div class="flex flex-col gap-1.5 mt-1">' +
+      // BODY DETAIL (gap-1, sama persis)
+      '<div class="flex flex-col gap-1">' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Guest</span><span class="font-bold text-white truncate max-w-[110px]">' + guest + '</span></div>' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Night</span><span class="font-bold text-white">' + nights + ' malam</span></div>' +
         '<div class="flex justify-between text-xs"><span style="color: #10B981 !important; font-weight: bold;">Check In</span><span style="color: #10B981 !important; font-weight: bold;">' + ci + '</span></div>' +
         '<div class="flex justify-between text-xs"><span style="color: #F43F5E !important; font-weight: bold;">Check Out</span><span style="color: #F43F5E !important; font-weight: bold;">' + co + '</span></div>' +
       '</div>' +
 
-      '<div class="border-t-2 border-slate-500 mt-3 pt-2">' +
-        '<div class="text-blue-400 text-[10px] font-semibold mb-0.5">Status</div>' +
-        '<div class="font-bold text-xs uppercase" style="color: ' + (isNewBooking ? '#34d399' : '#3b82f6') + ' !important;">' +
-          (isNewBooking ? 'NEW BOOKING' : 'UPCOMING') +
+      // FOOTER STATUS (padding-top 6px, margin-bottom 2px, tinggi baris 18px — sama persis)
+      '<div style="margin-top:auto; border-top:2px solid #64748B; padding-top:6px;">' +
+        '<div class="text-blue-400 text-[10px] font-semibold" style="margin-bottom:2px;">Status</div>' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; height:18px; min-height:18px; line-height:18px; box-sizing:border-box; flex-wrap:nowrap;">' +
+          '<span class="font-bold text-xs uppercase" style="color: ' + (isNewBooking ? '#34d399' : '#3b82f6') + ' !important;">' +
+            (isNewBooking ? 'NEW BOOKING' : 'UPCOMING') +
+          '</span>' +
         '</div>' +
       '</div>' +
 
