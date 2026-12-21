@@ -1,4 +1,3 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 const currentUser = getUser();
 
@@ -10,6 +9,30 @@ if (currentUser && currentUser.role !== 'admin') {
 
 let allProps = [];
 let isDeletingProperty = false;
+
+// --- VARIABEL PAGINATION (TAMBAHAN) ---
+let currentPage = 1;
+let itemsPerPage = 12;
+
+function updateItemsPerPage() {
+  if (window.innerWidth <= 768) {
+    itemsPerPage = 5;
+  } else {
+    itemsPerPage = 12;
+  }
+}
+updateItemsPerPage();
+
+window.addEventListener('resize', function () {
+  const oldItemsPerPage = itemsPerPage;
+  updateItemsPerPage();
+
+  if (oldItemsPerPage !== itemsPerPage) {
+    currentPage = 1;
+    renderGrid();
+  }
+});
+// ----------------------------------------
 
 // Fungsi keamanan: Mencegah XSS
 function escapeHTML(str) {
@@ -27,7 +50,7 @@ function escapeHTML(str) {
 }
 
 // =====================================================
-// VISUAL FIX: PROPERTY CARD
+// VISUAL FIX: PROPERTY CARD + PAGINATION
 // Warna disamakan dengan Availability
 // Ukuran dan layout asli tetap dipertahankan (204px)
 // =====================================================
@@ -35,6 +58,27 @@ if (!document.getElementById('property-card-fix')) {
   const style = document.createElement('style');
   style.id = 'property-card-fix';
   style.innerHTML = `
+    main {
+      position: relative !important;
+      padding-bottom: 90px !important;
+    }
+
+    #paginationContainer {
+      position: absolute !important;
+      bottom: 20px !important;
+      right: 40px !important;
+      display: flex !important;
+      gap: 4px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 9999 !important;
+    }
+
+    #paginationContainer button {
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
     #propertyList {
       align-items: start !important;
     }
@@ -84,10 +128,14 @@ if (!document.getElementById('property-card-fix')) {
     }
 
     @media (max-width: 768px) {
-      #propertyList > .property-card {
-        height: 204px !important;
-        min-height: 204px !important;
-        max-height: 204px !important;
+      main {
+        padding-bottom: 70px !important;
+      }
+
+      #paginationContainer {
+        right: 20px !important;
+        bottom: 15px !important;
+        z-index: 0 !important;
       }
     }
   `;
@@ -109,11 +157,24 @@ function renderGrid() {
   const container = document.getElementById('propertyList');
 
   if (allProps.length === 0) {
+    currentPage = 1;
     container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 border border-[#334155] rounded-lg font-semibold">Belum ada properti.</div>';
+    renderPagination(1);
     return;
   }
 
-  container.innerHTML = allProps.map(p => {
+  // === LOGIKA PAGINATION (TAMBAHAN) ===
+  const totalPages = Math.ceil(allProps.length / itemsPerPage);
+
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedProps = allProps.slice(startIndex, endIndex);
+  // ====================================
+
+  container.innerHTML = paginatedProps.map(p => {
     const actionButtons = (currentUser && currentUser.role === 'admin')
       ? `
         <div style="margin-top:auto; padding-top:8px; border-top:2px solid #64748B;">
@@ -169,7 +230,56 @@ function renderGrid() {
       </div>
     `;
   }).join('');
+
+  renderPagination(totalPages || 1);
 }
+
+// === FUNGSI PAGINATION (TAMBAHAN) ===
+function renderPagination(totalPages) {
+  const listContainer = document.getElementById('propertyList');
+  let paginationContainer = document.getElementById('paginationContainer');
+
+  if (!paginationContainer) {
+    paginationContainer = document.createElement('div');
+    paginationContainer.id = 'paginationContainer';
+    listContainer.parentNode.insertBefore(paginationContainer, listContainer.nextSibling);
+  }
+
+  const pages = Math.max(1, totalPages);
+  let html = '';
+
+  // PREV
+  const prevDisabled = currentPage === 1;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
+
+  // NOMOR HALAMAN
+  const maxVisible = 3;
+  let startPage = Math.max(1, currentPage - 1);
+  let endPage = Math.min(pages, startPage + maxVisible - 1);
+
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    const isActive = currentPage === i;
+    const btnClass = isActive ? 'text-blue-400 font-bold' : 'text-slate-400 hover:text-white';
+
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
+  }
+
+  // NEXT
+  const nextDisabled = currentPage === pages;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
+
+  paginationContainer.innerHTML = html;
+}
+
+window.changePage = function (page) {
+  currentPage = page;
+  renderGrid();
+};
+// ====================================
 
 // FUNGSI MENAMBAH BARIS UNIT (Fix anti-scroll-jump di HP)
 window.addUnitInput = function(name = '', id = '') {
@@ -573,6 +683,9 @@ document.getElementById('formProp').addEventListener('submit', async function (e
         body: JSON.stringify(body)
       });
     }
+
+    // Kalau baru tambah, balik ke halaman 1 supaya item baru kelihatan
+    if (!id) currentPage = 1;
 
     closeModal();
     await loadProperties();

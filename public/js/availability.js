@@ -60,11 +60,13 @@ if (!document.getElementById('pagination-css-fix')) {
 
     @media (max-width: 768px) {
       main {
-        padding-bottom: 70px !important; 
+        padding-bottom: 70px !important;
       }
+
       #paginationContainer {
-        right: 20px !important; 
+        right: 20px !important;
         bottom: 15px !important;
+        z-index: 0 !important;
       }
     }
   `;

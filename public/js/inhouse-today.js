@@ -88,6 +88,7 @@ if (!document.getElementById('pagination-css-fix')) {
       #paginationContainer {
         right: 20px !important;
         bottom: 15px !important;
+        z-index: 0 !important;
       }
 
       #inhouseList > .inhouse-card {

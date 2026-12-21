@@ -1,13 +1,12 @@
-﻿
-(function () {
+﻿(function () {
   const path = window.location.pathname;
 
   const isActive = (p) => {
-  const isMatch = path === p;
-  return isMatch
-    ? 'bg-cyan-400/10 text-cyan-400 font-bold border-l-[3px] border-cyan-400'
-    : 'text-slate-400 hover:text-cyan-300 hover:bg-white/5 border-l-[3px] border-transparent';
-};
+    const isMatch = path === p || path === p + '/';
+    return isMatch
+      ? 'bg-cyan-400/10 text-cyan-400 font-bold border-l-[3px] border-cyan-400'
+      : 'text-slate-400 hover:text-cyan-300 hover:bg-white/5 border-l-[3px] border-transparent';
+  };
 
   let user = null;
   try {
@@ -77,14 +76,12 @@
       All Booking
     </a>
 
-    
-<a href="/total-booking" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/total-booking')}">
-  <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-  </svg>
-  Total Booking
-</a>
-
+    <a href="/total-booking" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/total-booking')}">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+      </svg>
+      Total Booking
+    </a>
 
     <a href="/properties" class="flex items-center gap-3 px-4 py-3 mx-2 text-sm font-medium rounded-lg transition-all duration-200 ${isActive('/properties')}">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -175,9 +172,11 @@
   </aside>
   `;
 
-  const drawerHtml = `
+      const drawerHtml = `
   <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300 md:hidden">
-    <div id="mobileDrawer" class="fixed top-0 left-0 w-64 h-full bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl overflow-x-hidden custom-scrollbar">
+    <div id="mobileDrawer"
+         style="top:0;bottom:0;height:auto;max-height:none;padding-bottom:env(safe-area-inset-bottom,0px);"
+         class="fixed left-0 w-64 bg-[#0B1120] border-r border-white/5 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl overflow-hidden custom-scrollbar">
       <div class="flex items-center justify-between h-16 border-b border-white/5 shrink-0 px-4">
         <a href="/" class="flex items-center gap-2 shrink-0">
           <img src="/images/logo.png" alt="Logo" class="w-8 h-8 object-contain">
@@ -185,17 +184,15 @@
         </a>
         <button id="closeMobileMenuBtn" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
-            <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
         </button>
       </div>
 
-      <div class="flex-1 overflow-x-hidden overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
+      <div class="flex-1 min-h-0 overflow-x-hidden overflow-y-auto py-4 space-y-1.5 custom-scrollbar">
         ${menuItems}
       </div>
-      <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
+      <div class="px-4 pt-3 pb-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
         Design by GF &copy; 2026
       </div>
     </div>
@@ -204,6 +201,8 @@
 
   const styleHtml = `
   <style>
+  body { min-height: 100dvh !important; }
+    body main { min-height: 0 !important; flex: 1 1 auto !important; }
     .custom-scrollbar::-webkit-scrollbar { width: 4px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -232,17 +231,28 @@
         display: inline-block !important;
       }
 
-      body:not(.sidebar-closed) main { padding-left: 18rem !important; padding-right: 2rem !important; }
-      body:not(.sidebar-closed) #desktopSidebar { transform: translateX(0); }
-      body:not(.sidebar-closed) #desktopToggleBtn { display: none; }
+  body:not(.sidebar-closed) main { padding-left: 18rem !important; padding-right: 2rem !important; }
+  body:not(.sidebar-closed) #desktopSidebar { transform: translateX(0); }
+  body:not(.sidebar-closed) #desktopToggleBtn { display: none; }
 
-      body.sidebar-closed main { padding-left: 2rem !important; padding-right: 2rem !important; }
-      body.sidebar-closed #desktopSidebar { transform: translateX(-100%); }
-      body.sidebar-closed #desktopToggleBtn { display: flex; }
+  body.sidebar-closed main { padding-left: 2rem !important; padding-right: 2rem !important; }
+  body.sidebar-closed #desktopSidebar { transform: translateX(-100%); }
+  body.sidebar-closed #desktopToggleBtn { display: flex; }
 
-      body.mounted main { transition: padding-left 0.3s ease-in-out !important; }
-      body.mounted #desktopSidebar { transition: transform 0.3s ease-in-out !important; }
-    }
+  body.mounted main { transition: padding-left 0.3s ease-in-out !important; }
+  body.mounted #desktopSidebar { transition: transform 0.3s ease-in-out !important; }
+
+  /* Posisi footer PC */
+  body:not(.sidebar-closed) footer {
+    margin-left: 16rem !important;
+    width: calc(100% - 16rem) !important;
+  }
+
+  body.sidebar-closed footer {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
   </style>
   `;
 
@@ -518,17 +528,10 @@
   });
 
   const desktopToggleBtn = document.getElementById('desktopToggleBtn');
-  const closeDesktopSidebarBtn = document.getElementById('closeDesktopSidebarBtn');
 
   if (desktopToggleBtn) {
     desktopToggleBtn.addEventListener('click', function() {
       document.body.classList.toggle('sidebar-closed');
-    });
-  }
-
-  if (closeDesktopSidebarBtn) {
-    closeDesktopSidebarBtn.addEventListener('click', function() {
-      document.body.classList.add('sidebar-closed');
     });
   }
 
@@ -538,34 +541,47 @@
   const closeMobileMenuBtn = document.getElementById('closeMobileMenuBtn');
 
   if (mobileMenuBtn && mobileMenuOverlay && mobileDrawer) {
-    mobileMenuBtn.addEventListener('click', function() {
+
+    function openMobileMenu() {
+      document.body.style.overflow = 'hidden';
+
       mobileMenuOverlay.classList.remove('hidden');
       void mobileMenuOverlay.offsetWidth;
       mobileMenuOverlay.classList.remove('opacity-0');
       mobileDrawer.classList.remove('-translate-x-full');
-    });
-  }
+    }
 
-  if (closeMobileMenuBtn && mobileMenuOverlay && mobileDrawer) {
-    closeMobileMenuBtn.addEventListener('click', function() {
+    function closeMobileMenu() {
       mobileMenuOverlay.classList.add('opacity-0');
       mobileDrawer.classList.add('-translate-x-full');
+
+      document.body.style.overflow = '';
 
       setTimeout(function() {
         mobileMenuOverlay.classList.add('hidden');
       }, 300);
-    });
-  }
+    }
 
-  if (mobileMenuOverlay && mobileDrawer) {
+    mobileMenuBtn.addEventListener('click', openMobileMenu);
+
+    if (closeMobileMenuBtn) {
+      closeMobileMenuBtn.addEventListener('click', closeMobileMenu);
+    }
+
+    // Klik di area gelap (overlay) → tutup drawer
     mobileMenuOverlay.addEventListener('click', function(e) {
       if (e.target === mobileMenuOverlay) {
-        mobileMenuOverlay.classList.add('opacity-0');
-        mobileDrawer.classList.add('-translate-x-full');
+        closeMobileMenu();
+      }
+    });
 
-        setTimeout(function() {
-          mobileMenuOverlay.classList.add('hidden');
-        }, 300);
+    // ESC → tutup drawer (hanya jika sedang terbuka)
+    document.addEventListener('keydown', function(e) {
+      if (
+        e.key === 'Escape' &&
+        !mobileMenuOverlay.classList.contains('hidden')
+      ) {
+        closeMobileMenu();
       }
     });
   }
