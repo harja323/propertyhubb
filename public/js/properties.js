@@ -9,12 +9,20 @@ if (currentUser && currentUser.role !== 'admin') {
 }
 
 let allProps = [];
+let isDeletingProperty = false;
 
 // Fungsi keamanan: Mencegah XSS
 function escapeHTML(str) {
-  if (!str) return '';
-  return str.replace(/[&<>'"]/g,
-    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+  if (str === null || str === undefined) return '';
+
+  return String(str).replace(/[&<>'"]/g,
+    tag => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      "'": '&#39;',
+      '"': '&quot;'
+    }[tag])
   );
 }
 
@@ -41,8 +49,6 @@ if (!document.getElementById('property-card-fix')) {
       display: flex !important;
       flex-direction: column !important;
       justify-content: flex-start !important;
-
-      /* Warna sama dengan Availability */
       position: relative !important;
       isolation: isolate !important;
       background: #1E293B !important;
@@ -53,7 +59,6 @@ if (!document.getElementById('property-card-fix')) {
       transition: border-color 0.25s ease !important;
     }
 
-    /* Lengkungan biru sama dengan Availability */
     #propertyList > .property-card::before {
       content: "";
       position: absolute;
@@ -67,13 +72,11 @@ if (!document.getElementById('property-card-fix')) {
       z-index: 0;
     }
 
-    /* Memastikan isi kartu tetap di atas dekorasi */
     #propertyList > .property-card > * {
       position: relative;
       z-index: 1;
     }
 
-    /* Hover mengikuti warna biru Availability */
     #propertyList > .property-card:hover {
       border-color: #3B82F6 !important;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
@@ -104,6 +107,7 @@ async function loadProperties() {
 
 function renderGrid() {
   const container = document.getElementById('propertyList');
+
   if (allProps.length === 0) {
     container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 border border-[#334155] rounded-lg font-semibold">Belum ada properti.</div>';
     return;
@@ -114,8 +118,8 @@ function renderGrid() {
       ? `
         <div style="margin-top:auto; padding-top:8px; border-top:2px solid #64748B;">
           <div class="flex justify-end gap-2">
-            <button onclick="editProp(${p.id})" class="px-2.5 py-1 text-[10px] font-bold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded border border-indigo-500/30 transition">✏️ Edit</button>
-            <button onclick="deleteProp(${p.id})" class="px-2.5 py-1 text-[10px] font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded border border-red-500/30 transition">🗑️ Hapus</button>
+            <button onclick="editProp(${Number(p.id)})" class="px-2.5 py-1 text-[10px] font-bold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded border border-indigo-500/30 transition">✏️ Edit</button>
+            <button onclick="deleteProp(${Number(p.id)})" class="px-2.5 py-1 text-[10px] font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded border border-red-500/30 transition">🗑️ Hapus</button>
           </div>
         </div>
       ` : '';
@@ -156,7 +160,7 @@ function renderGrid() {
 
           ${safePhone ? `
           <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a2 2 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
             <span class="truncate" title="${safePhone}">${safePhone}</span>
           </div>` : ''}
         </div>
@@ -178,18 +182,24 @@ window.addUnitInput = function(name = '', id = '') {
 
   div.innerHTML = `
     <input type="hidden" class="unit-id-input" value="${safeId}">
-    <input type="text" class="unit-name-input w-full px-4 py-2 bg-[#0F172A] border border-[#475569] rounded-md text-white text-sm focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Contoh: Kamar Mawar" value="${safeName}">
+    <input type="text" class="unit-name-input w-full px-4 py-2 bg-[#0F172A] border border-[#475569] rounded-md text-white text-sm focus:ring-1 focus:ring-indigo-500 outline-none" value="${safeName}">
     <button type="button" onclick="this.parentElement.remove()" class="p-2 text-red-400 hover:bg-red-500/10 rounded transition">❌</button>
   `;
 
   container.appendChild(div);
 
   container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+
   const newInput = div.querySelector('.unit-name-input');
   newInput.focus({ preventScroll: true });
 };
 
 window.openModal = function () {
+  if (!currentUser || currentUser.role !== 'admin') {
+    showToast('Anda tidak memiliki izin menambah properti.', 'error');
+    return;
+  }
+
   document.getElementById('formProp').reset();
   document.getElementById('propId').value = '';
   document.getElementById('unitInputsContainer').innerHTML = '';
@@ -209,6 +219,11 @@ document.getElementById('modalProp').addEventListener('click', function(e) {
 });
 
 window.editProp = function (id) {
+  if (!currentUser || currentUser.role !== 'admin') {
+    showToast('Anda tidak memiliki izin mengedit properti.', 'error');
+    return;
+  }
+
   const p = allProps.find(x => x.id === id);
   if (!p) return;
 
@@ -221,6 +236,7 @@ window.editProp = function (id) {
 
   const container = document.getElementById('unitInputsContainer');
   container.innerHTML = '';
+
   if (p.units && p.units.length > 0) {
     p.units.forEach(u => addUnitInput(u.name, u.id));
   }
@@ -230,23 +246,276 @@ window.editProp = function (id) {
   document.getElementById('modalProp').classList.add('flex');
 };
 
+
+// =====================================================
+// MODAL KONFIRMASI HAPUS PROPERTI
+// PERBAIKAN UKURAN MODAL
+// =====================================================
+function confirmDeleteProperty(propertyName) {
+  return new Promise((resolve) => {
+    const existingModal = document.getElementById('deletePropertyModal');
+    if (existingModal) existingModal.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'deletePropertyModal';
+
+    Object.assign(modal.style, {
+      position: 'fixed',
+      inset: '0',
+      zIndex: '9999',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxSizing: 'border-box',
+      width: '100%',
+      minHeight: '100vh',
+      padding: '16px',
+      background: 'rgba(2, 6, 23, 0.78)',
+      backdropFilter: 'blur(6px)',
+      WebkitBackdropFilter: 'blur(6px)'
+    });
+
+    modal.innerHTML = `
+      <div id="deletePropertyDialog">
+        <div style="
+          display:flex;
+          align-items:flex-start;
+          gap:14px;
+        ">
+          <div style="
+            width:44px;
+            height:44px;
+            min-width:44px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:12px;
+            border:1px solid rgba(239,68,68,0.22);
+            background:rgba(239,68,68,0.10);
+            color:#F87171;
+          ">
+            <svg style="width:23px;height:23px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v3.75m0 3h.008v.008H12v-.008zM10.29 3.86l-7.1 12.3A2 2 0 004.92 19h14.16a2 2 0 001.73-2.84l-7.1-12.3a2 2 0 00-3.46 0z"></path>
+            </svg>
+          </div>
+
+          <div style="flex:1;min-width:0;">
+            <h3 style="
+              margin:0;
+              color:#FFFFFF;
+              font-size:18px;
+              line-height:1.4;
+              font-weight:700;
+            ">Hapus Property?</h3>
+
+            <p style="
+              margin:9px 0 0;
+              color:#CBD5E1;
+              font-size:13px;
+              line-height:1.6;
+            ">
+              Apakah kamu yakin ingin menghapus property
+              <span id="deletePropertyName" style="font-weight:700;color:#FFFFFF;"></span>?
+            </p>
+
+            <div style="
+              margin-top:15px;
+              padding:16px 12px 11px;
+              border-radius:9px;
+              border:1px solid rgba(239,68,68,0.18);
+              background:rgba(239,68,68,0.07);
+            ">
+              <p style="
+                margin:0;
+                color:#FCA5A5;
+                font-size:12px;
+                line-height:1.6;
+              ">
+                Semua data unit di dalam property ini juga akan dihapus.
+                Tindakan ini tidak dapat dibatalkan.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div style="
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          margin-top:18px;
+          padding-top:17px;
+          border-top:1px solid #334155;
+        ">
+          <button
+            type="button"
+            id="cancelDeleteProperty"
+            style="
+              border:1px solid #475569;
+              background:#253449;
+              color:#E2E8F0;
+              border-radius:8px;
+              padding:10px 18px;
+              font-size:13px;
+              font-weight:600;
+              cursor:pointer;
+              transition:background 0.2s ease;
+            ">
+            Batal
+          </button>
+
+          <button
+            type="button"
+            id="confirmDeleteProperty"
+            style="
+              border:1px solid rgba(248,113,113,0.35);
+              background:#DC2626;
+              color:#FFFFFF;
+              border-radius:8px;
+              padding:10px 18px;
+              font-size:13px;
+              font-weight:700;
+              cursor:pointer;
+              transition:background 0.2s ease;
+            ">
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    `;
+
+    const dialog = modal.querySelector('#deletePropertyDialog');
+
+    Object.assign(dialog.style, {
+      display: 'block',
+      position: 'relative',
+      boxSizing: 'border-box',
+      width: '100%',
+      maxWidth: '448px',
+      minWidth: '0',
+      height: 'auto',
+      maxHeight: 'calc(100vh - 32px)',
+      overflowY: 'auto',
+      padding: '8px 20px',
+      borderRadius: '12px',
+      border: '1px solid #334155',
+      background: '#1E293B',
+      boxShadow: '0 20px 40px rgba(0,0,0,0.35)'
+    });
+
+    document.body.appendChild(modal);
+
+    const nameElement = modal.querySelector('#deletePropertyName');
+    nameElement.textContent = propertyName || 'ini';
+
+    const cancelButton = modal.querySelector('#cancelDeleteProperty');
+    const confirmButton = modal.querySelector('#confirmDeleteProperty');
+
+    let isClosed = false;
+
+    const closeModal = (confirmed) => {
+      if (isClosed) return;
+      isClosed = true;
+
+      document.removeEventListener('keydown', handleEscape);
+      modal.remove();
+      resolve(confirmed);
+    };
+
+    cancelButton.addEventListener('mouseenter', () => {
+      cancelButton.style.background = '#334155';
+    });
+
+    cancelButton.addEventListener('mouseleave', () => {
+      cancelButton.style.background = '#253449';
+    });
+
+    confirmButton.addEventListener('mouseenter', () => {
+      confirmButton.style.background = '#B91C1C';
+    });
+
+    confirmButton.addEventListener('mouseleave', () => {
+      confirmButton.style.background = '#DC2626';
+    });
+
+    cancelButton.addEventListener('click', () => {
+      closeModal(false);
+    });
+
+    confirmButton.addEventListener('click', () => {
+      closeModal(true);
+    });
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal(false);
+    });
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        closeModal(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+
+    cancelButton.focus();
+  });
+}
+
+// =====================================================
+// HAPUS PROPERTI
+// Pengaman hak akses dan klik berulang
+// =====================================================
 window.deleteProp = async function (id) {
-  if (!confirm('Yakin ingin menghapus properti ini? (Data unit di dalamnya juga akan dihapus)')) return;
+  if (!currentUser || currentUser.role !== 'admin') {
+    showToast('Anda tidak memiliki izin menghapus properti.', 'error');
+    return;
+  }
+
+  if (isDeletingProperty) return;
+
+  const property = allProps.find(p => String(p.id) === String(id));
+  if (!property) return;
+
+  isDeletingProperty = true;
+
   try {
-    await apiFetch('/api/properties/' + id, { method: 'DELETE' });
-    loadProperties();
+    const confirmed = await confirmDeleteProperty(property.name);
+
+    if (!confirmed) return;
+
+    await apiFetch('/api/properties/' + encodeURIComponent(id), {
+      method: 'DELETE'
+    });
+
+    await loadProperties();
+
+    showToast('Properti berhasil dihapus.', 'success');
+
   } catch (err) {
+    console.error('Gagal menghapus properti:', err);
     showToast('Gagal hapus: ' + err.message, 'error');
+
+  } finally {
+    isDeletingProperty = false;
   }
 };
 
 // Submit Form
 document.getElementById('formProp').addEventListener('submit', async function (e) {
   e.preventDefault();
+
+  if (!currentUser || currentUser.role !== 'admin') {
+    showToast('Anda tidak memiliki izin menyimpan properti.', 'error');
+    return;
+  }
+
   const id = document.getElementById('propId').value;
   const btn = this.querySelector('button[type="submit"]');
 
+  if (!btn || btn.disabled) return;
+
   const originalText = btn.textContent;
+
   btn.disabled = true;
   btn.textContent = 'Menyimpan...';
 
@@ -257,6 +526,7 @@ document.getElementById('formProp').addEventListener('submit', async function (e
   unitRows.forEach(row => {
     const unitId = row.querySelector('.unit-id-input').value;
     const unitName = row.querySelector('.unit-name-input').value.trim();
+
     if (unitName !== '') {
       units.push({
         id: unitId ? Number(unitId) : null,
@@ -265,9 +535,15 @@ document.getElementById('formProp').addEventListener('submit', async function (e
     }
   });
 
-  // --- VALIDASI ANTI-DOBEL NAMA UNIT ---
-  const unitNames = units.map(u => u.name.toLowerCase());
-  const hasDuplicate = unitNames.some((name, index) => unitNames.indexOf(name) !== index);
+  // =====================================================
+  // VALIDASI ANTI-DOBEL NAMA UNIT
+  // Mengabaikan perbedaan huruf besar/kecil dan spasi
+  // =====================================================
+  const unitNames = units.map(u =>
+    u.name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('id')
+  );
+
+  const hasDuplicate = new Set(unitNames).size !== unitNames.length;
 
   if (hasDuplicate) {
     showToast('Gagal: Ada nama unit yang sama. Silakan bedakan namanya!', 'error');
@@ -275,31 +551,46 @@ document.getElementById('formProp').addEventListener('submit', async function (e
     btn.textContent = originalText;
     return;
   }
-  // -------------------------------------
 
   const body = {
-    name: document.getElementById('propName').value,
-    ownerName: document.getElementById('propOwnerName').value,
-    address: document.getElementById('propAddress').value,
-    email: document.getElementById('propEmail').value,
-    phone: document.getElementById('propPhone').value,
+    name: document.getElementById('propName').value.trim(),
+    ownerName: document.getElementById('propOwnerName').value.trim(),
+    address: document.getElementById('propAddress').value.trim(),
+    email: document.getElementById('propEmail').value.trim(),
+    phone: document.getElementById('propPhone').value.trim(),
     units: units
   };
 
   try {
     if (id) {
-      await apiFetch('/api/properties/' + id, { method: 'PATCH', body: JSON.stringify(body) });
+      await apiFetch('/api/properties/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        body: JSON.stringify(body)
+      });
     } else {
-      await apiFetch('/api/properties', { method: 'POST', body: JSON.stringify(body) });
+      await apiFetch('/api/properties', {
+        method: 'POST',
+        body: JSON.stringify(body)
+      });
     }
+
     closeModal();
-    loadProperties();
+    await loadProperties();
+
+    showToast(
+      id ? 'Properti berhasil diperbarui.' : 'Properti berhasil ditambahkan.',
+      'success'
+    );
+
   } catch (err) {
-    if (err.message.includes('Unique constraint')) {
+    console.error('Gagal menyimpan properti:', err);
+
+    if (err.message && err.message.includes('Unique constraint')) {
       showToast('Gagal: Nama unit tidak boleh ada yang sama!', 'error');
     } else {
       showToast('Gagal simpan: ' + err.message, 'error');
     }
+
   } finally {
     btn.disabled = false;
     btn.textContent = originalText;

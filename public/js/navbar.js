@@ -169,7 +169,7 @@
     <div class="flex-1 overflow-x-hidden overflow-y-auto pt-6 pb-4 space-y-1.5 custom-scrollbar">
       ${menuItems}
     </div>
-    <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider uppercase shrink-0">
+    <div class="p-4 border-t border-white/5 text-center text-[10px] text-slate-600 font-semibold tracking-wider shrink-0" style="text-transform: none;">
       Design by GF &copy; 2026
     </div>
   </aside>
@@ -356,7 +356,7 @@
     </div>
   </div>
 
-  <footer class="w-full text-center py-6 mt-auto border-t border-white/5 text-xs text-gray-500 font-semibold tracking-wider uppercase">Design by GF &copy; 2026</footer>
+  <footer class="w-full text-center py-6 mt-auto border-t border-white/5 text-xs text-gray-500 font-semibold tracking-wider">&copy; 2026 PropertyHub. Semua hak dilindungi.</footer>
   `;
 
   document.body.insertAdjacentHTML('beforeend', modalsHtml);
