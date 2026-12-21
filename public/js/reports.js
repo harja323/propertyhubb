@@ -4,14 +4,13 @@ let allUnits = [];
 let autoRefreshInterval = null;
 
 // ==================
-// LOAD FILTERS (PROPERTI & UNIT)
+// LOAD FILTERS
 // ==================
 async function loadFilters() {
   try {
     const propsRes = await apiFetch('/api/properties');
     const propSelect = document.getElementById('filterProperty');
-    
-    // 1. Simpan properti yang diizinkan (biasanya cuma "Noble Cove" buat Owner)
+
     const allowedProps = propsRes.data || [];
     const allowedPropIds = allowedProps.map(p => String(p.id));
 
@@ -22,39 +21,254 @@ async function loadFilters() {
       propSelect.appendChild(opt);
     });
 
-    // 2. Tarik semua unit dari API
     const unitsRes = await apiFetch('/api/units');
     const allFetchedUnits = unitsRes.data || [];
 
-    // 3. KUNCI PERBAIKANNYA DI SINI: Filter unit di Frontend!
-    // Buang unit yang propertyId-nya nggak ada di allowedProps.
-    allUnits = allFetchedUnits.filter(function(u) {
+    allUnits = allFetchedUnits.filter(function (u) {
       return allowedPropIds.includes(String(u.propertyId));
     });
 
-    updateUnitOptions();
+    updateUnitOptions(false);
   } catch (err) {
     console.error('Gagal load filter:', err);
   }
 }
 
-window.updateUnitOptions = function() {
+// ==================
+// DROPDOWN UNIT (POPUP: PINNED + SCROLL 2 ITEM)
+// ==================
+function createUnitDropdown() {
+  if (document.getElementById('unitPickerDropdown')) return;
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'unitPickerDropdown';
+
+  dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    width: auto;
+    max-width: none;
+    background-color: #1E293B;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 99999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-sizing: border-box;
+    color: #F1F5F9;
+    overscroll-behavior: contain;
+  `;
+
+  const title = document.createElement('div');
+  title.textContent = 'Pilih Unit';
+  title.style.cssText = `
+    color: #F1F5F9;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px;
+    background-color: #1E293B;
+  `;
+
+  // PINNED: "Semua Unit" selalu terlihat di atas
+  const pinned = document.createElement('div');
+  pinned.id = 'unitPickerPinned';
+  pinned.style.cssText = `
+    background-color: #1E293B;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  `;
+
+  // SCROLL: unit-unit (2 item terlihat)
+  const list = document.createElement('div');
+  list.id = 'unitPickerList';
+
+  list.style.cssText = `
+    max-height: 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: #1E293B;
+  `;
+
+  // Sembunyikan scrollbar, tetapi scroll tetap aktif.
+  list.style.scrollbarWidth = 'none';
+  list.style.msOverflowStyle = 'none';
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #unitPickerList::-webkit-scrollbar {
+      display: none;
+      width: 0;
+    }
+  `;
+  document.head.appendChild(style);
+
+  dropdown.appendChild(title);
+  dropdown.appendChild(pinned);
+  dropdown.appendChild(list);
+  document.body.appendChild(dropdown);
+
+  document.addEventListener('click', function (event) {
+    const propertySelect = document.getElementById('filterProperty');
+
+    if (
+      !dropdown.contains(event.target) &&
+      !propertySelect.contains(event.target)
+    ) {
+      closeUnitDropdown();
+    }
+  });
+
+  window.addEventListener('resize', closeUnitDropdown);
+}
+
+// ==================
+// CLOSE DROPDOWN
+// ==================
+function closeUnitDropdown() {
+  const dropdown = document.getElementById('unitPickerDropdown');
+
+  if (dropdown) {
+    dropdown.style.display = 'none';
+  }
+}
+
+// ==================
+// OPEN DROPDOWN
+// ==================
+function openUnitDropdown(units) {
+  createUnitDropdown();
+
+  const dropdown = document.getElementById('unitPickerDropdown');
+  const list = document.getElementById('unitPickerList');
+  const pinned = document.getElementById('unitPickerPinned');
+  const unitSelect = document.getElementById('filterUnit');
+
+  // Posisi tepat di bawah kolom Unit.
+  const rect = unitSelect.getBoundingClientRect();
+  const dropdownWidth = unitSelect.getBoundingClientRect().width;
+
+  let left = rect.left;
+  let top = rect.bottom + 8;
+
+  if (left + dropdownWidth > window.innerWidth - 10) {
+    left = window.innerWidth - dropdownWidth - 10;
+  }
+
+  left = Math.max(10, left);
+
+  // Jaga dropdown agar tetap terlihat di layar.
+  // +2: satu baris pinned + satu baris title.
+  const estimatedHeight = Math.min(300, 60 + (units.length + 2) * 48);
+
+  if (top + estimatedHeight > window.innerHeight - 10) {
+    top = window.innerHeight - estimatedHeight - 10;
+  }
+
+  top = Math.max(10, top);
+
+  // Lebar popup = lebar kolom Unit.
+  dropdown.style.width = dropdownWidth + 'px';
+  dropdown.style.left = left + 'px';
+  dropdown.style.top = top + 'px';
+
+  pinned.innerHTML = '';
+  list.innerHTML = '';
+
+  function addOptionTo(container, label, value) {
+    const isSelected = unitSelect.value === value;
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = (isSelected ? '▸ ' : '') + label;
+    button.setAttribute('aria-selected', String(isSelected));
+
+    button.style.cssText = `
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: #F1F5F9;
+      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      font-size: 13px;
+      font-weight: ${isSelected ? '700' : '500'};
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    `;
+
+    button.addEventListener('mouseenter', function () {
+      button.style.backgroundColor = '#334155';
+    });
+
+    button.addEventListener('mouseleave', function () {
+      button.style.backgroundColor =
+        unitSelect.value === value ? '#334155' : '#1E293B';
+    });
+
+    button.addEventListener('click', function () {
+      unitSelect.value = value;
+      closeUnitDropdown();
+      fetchReport();
+    });
+
+    container.appendChild(button);
+  }
+
+  // PINNED: "Semua Unit"
+  addOptionTo(pinned, 'Semua Unit', '');
+
+  // SCROLL: unit-unit
+  units.forEach(function (u) {
+    addOptionTo(list, 'Unit ' + u.name, String(u.id));
+  });
+
+  dropdown.style.display = 'block';
+}
+
+// ==================
+// UPDATE UNIT OPTIONS
+// ==================
+window.updateUnitOptions = function (showDropdown = true) {
   const propId = document.getElementById('filterProperty').value;
   const unitSelect = document.getElementById('filterUnit');
+
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
-  
-  // Karena allUnits udah difilter di atas, aman. 
-  // Mau pilih "Semua Properti" atau "Noble Cove", unit test gak bakal muncul.
-  const filtered = propId ? allUnits.filter(function (u) { return String(u.propertyId) === propId; }) : allUnits;
-  
+
+  const filtered = propId
+    ? allUnits.filter(function (u) {
+        return String(u.propertyId) === propId;
+      })
+    : allUnits;
+
   filtered.forEach(function (u) {
     const opt = document.createElement('option');
     opt.value = u.id;
     opt.textContent = 'Unit ' + u.name;
     unitSelect.appendChild(opt);
   });
-  
-  fetchReport(); // AUTO-CALCULATE
+
+  unitSelect.value = '';
+
+  if (showDropdown && propId) {
+    openUnitDropdown(filtered);
+  } else {
+    closeUnitDropdown();
+    fetchReport();
+  }
 };
 
 // ==================
@@ -74,15 +288,16 @@ document.getElementById('rangeYear').value = currentYear;
 const yyyy = now.getFullYear();
 const mm = String(now.getMonth() + 1).padStart(2, '0');
 const dd = String(now.getDate()).padStart(2, '0');
+
 document.getElementById('customStartDate').value = `${yyyy}-${mm}-01`;
 document.getElementById('customEndDate').value = `${yyyy}-${mm}-${dd}`;
 
 // ==================
 // TOGGLE JENIS LAPORAN
 // ==================
-window.toggleReportType = function() {
+window.toggleReportType = function () {
   const type = document.getElementById('reportType').value;
-  
+
   document.getElementById('inputMonthly').classList.add('hidden');
   document.getElementById('inputMonthly').classList.remove('grid');
   document.getElementById('inputYearly').classList.add('hidden');
@@ -103,52 +318,58 @@ window.toggleReportType = function() {
     document.getElementById('inputCustom').classList.remove('hidden');
     document.getElementById('inputCustom').classList.add('grid');
   }
-  
-  fetchReport(); // AUTO-CALCULATE
+
+  fetchReport();
 };
 
 // ==================
 // FETCH REPORT
 // ==================
-window.fetchReport = async function() {
+window.fetchReport = async function () {
   const type = document.getElementById('reportType').value;
+  const propId = document.getElementById('filterProperty').value;
   const unitId = document.getElementById('filterUnit').value;
   const ota = document.getElementById('filterOta').value;
   const resultEl = document.getElementById('reportResult');
   const nightsEl = document.getElementById('reportNights');
-  
+
   let startDate, endDate;
 
   if (type === 'monthly') {
     const m = Number(document.getElementById('monthSingle').value);
     const y = Number(document.getElementById('yearSingle').value);
+
     startDate = new Date(Date.UTC(y, m - 1, 1));
-    endDate = new Date(Date.UTC(y, m, 0)); 
+    endDate = new Date(Date.UTC(y, m, 0));
+
   } else if (type === 'yearly') {
     const y = Number(document.getElementById('yearOnly').value);
+
     startDate = new Date(Date.UTC(y, 0, 1));
-    endDate = new Date(Date.UTC(y, 11, 31)); 
+    endDate = new Date(Date.UTC(y, 11, 31));
+
   } else if (type === 'range') {
     const mStart = Number(document.getElementById('rangeStartMonth').value);
     const mEnd = Number(document.getElementById('rangeEndMonth').value);
     const y = Number(document.getElementById('rangeYear').value);
-    
+
     if (mStart > mEnd) {
       showToast('Bulan mulai tidak boleh lebih besar dari bulan akhir!', 'error');
       return;
     }
+
     startDate = new Date(Date.UTC(y, mStart - 1, 1));
-    endDate = new Date(Date.UTC(y, mEnd, 0)); 
+    endDate = new Date(Date.UTC(y, mEnd, 0));
+
   } else if (type === 'custom') {
     const startVal = document.getElementById('customStartDate').value;
     const endVal = document.getElementById('customEndDate').value;
-    
-    if (!startVal || !endVal) {
-      return; // Skip silently, user masih isi
-    }
+
+    if (!startVal || !endVal) return;
+
     startDate = new Date(startVal);
     endDate = new Date(endVal);
-    
+
     if (startDate > endDate) {
       showToast('Tanggal mulai tidak boleh melebihi tanggal akhir!', 'error');
       return;
@@ -160,22 +381,27 @@ window.fetchReport = async function() {
 
   try {
     let url = '/api/dashboard/report?startDate=' + startStr + '&endDate=' + endStr;
-    if (unitId) url += '&unitId=' + unitId;
+
+    if (unitId) {
+      url += '&unitId=' + unitId;
+    } else if (propId) {
+      url += '&propertyId=' + propId;
+    }
+
     if (ota) url += '&ota=' + ota;
 
     const res = await apiFetch(url);
-    
-    // Update angka dengan animasi singkat
+
     resultEl.style.opacity = '0.5';
     nightsEl.style.opacity = '0.5';
-    
-    setTimeout(function() {
+
+    setTimeout(function () {
       resultEl.textContent = res.data.total;
       nightsEl.textContent = res.data.totalNights;
       resultEl.style.opacity = '1';
       nightsEl.style.opacity = '1';
     }, 150);
-    
+
   } catch (err) {
     console.error('fetchReport:', err);
     resultEl.textContent = 'Error';
@@ -188,14 +414,21 @@ window.fetchReport = async function() {
 // ==================
 function bindAutoCalculate() {
   const filterIds = [
-    'filterProperty', 'filterUnit', 'filterOta',
-    'monthSingle', 'yearSingle', 'yearOnly',
-    'rangeStartMonth', 'rangeEndMonth', 'rangeYear',
-    'customStartDate', 'customEndDate'
+    'filterUnit',
+    'filterOta',
+    'monthSingle',
+    'yearSingle',
+    'yearOnly',
+    'rangeStartMonth',
+    'rangeEndMonth',
+    'rangeYear',
+    'customStartDate',
+    'customEndDate'
   ];
-  
-  filterIds.forEach(function(id) {
+
+  filterIds.forEach(function (id) {
     const el = document.getElementById(id);
+
     if (el) {
       el.addEventListener('change', fetchReport);
     }
@@ -206,13 +439,15 @@ function bindAutoCalculate() {
 // AUTO-REFRESH TIAP 30 DETIK
 // ==================
 function startAutoRefresh() {
-  if (autoRefreshInterval) clearInterval(autoRefreshInterval);
-  
-  autoRefreshInterval = setInterval(function() {
+  if (autoRefreshInterval) {
+    clearInterval(autoRefreshInterval);
+  }
+
+  autoRefreshInterval = setInterval(function () {
     if (!document.hidden) {
       fetchReport();
     }
-  }, 30000); 
+  }, 30000);
 }
 
 // ==================

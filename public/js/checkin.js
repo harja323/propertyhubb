@@ -145,7 +145,205 @@ async function loadFilters() {
   }
 }
 
-window.updateUnitFilter = function() {
+// =========================================
+// DROPDOWN UNIT (POPUP: PINNED + SCROLL 2 ITEM)
+// =========================================
+function createUnitDropdown() {
+  if (document.getElementById('unitPickerDropdown')) return;
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'unitPickerDropdown';
+
+    dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    width: auto;
+    max-width: none;
+    background-color: #1E293B;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 99999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-sizing: border-box;
+    color: #F1F5F9;
+    overscroll-behavior: contain;
+  `;
+
+  const title = document.createElement('div');
+  title.textContent = 'Pilih Unit';
+  title.style.cssText = `
+    color: #F1F5F9;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px;
+    background-color: #1E293B;
+  `;
+
+  // PINNED: "Semua Unit" selalu terlihat di atas
+  const pinned = document.createElement('div');
+  pinned.id = 'unitPickerPinned';
+  pinned.style.cssText = `
+    background-color: #1E293B;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  `;
+
+  // SCROLL: unit-unit (2 item terlihat)
+  const list = document.createElement('div');
+  list.id = 'unitPickerList';
+
+    list.style.cssText = `
+    max-height: 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: #1E293B;
+  `;
+
+  // Sembunyikan scrollbar, scroll tetap aktif.
+  list.style.scrollbarWidth = 'none';
+  list.style.msOverflowStyle = 'none';
+
+  const scrollbarStyle = document.createElement('style');
+  scrollbarStyle.textContent = `
+    #unitPickerList::-webkit-scrollbar {
+      display: none;
+      width: 0;
+    }
+  `;
+  document.head.appendChild(scrollbarStyle);
+
+  dropdown.appendChild(title);
+  dropdown.appendChild(pinned);
+  dropdown.appendChild(list);
+  document.body.appendChild(dropdown);
+
+  document.addEventListener('click', function (event) {
+    const propertySelect = document.getElementById('filterProperty');
+
+    if (
+      !dropdown.contains(event.target) &&
+      !propertySelect.contains(event.target)
+    ) {
+      closeUnitDropdown();
+    }
+  });
+
+  window.addEventListener('resize', closeUnitDropdown);
+}
+
+function closeUnitDropdown() {
+  const dropdown = document.getElementById('unitPickerDropdown');
+
+  if (dropdown) {
+    dropdown.style.display = 'none';
+  }
+}
+
+function openUnitDropdown(units) {
+  createUnitDropdown();
+
+  const dropdown = document.getElementById('unitPickerDropdown');
+  const list = document.getElementById('unitPickerList');
+  const pinned = document.getElementById('unitPickerPinned');
+  const unitSelect = document.getElementById('filterUnit');
+
+  // Posisi tepat di bawah kolom Unit.
+  const rect = unitSelect.getBoundingClientRect();
+  const dropdownWidth = unitSelect.getBoundingClientRect().width;
+
+  let left = rect.left;
+  let top = rect.bottom + 8;
+
+  if (left + dropdownWidth > window.innerWidth - 10) {
+    left = window.innerWidth - dropdownWidth - 10;
+  }
+
+  left = Math.max(10, left);
+
+  // Jaga dropdown tetap terlihat di layar.
+  const estimatedHeight = Math.min(300, 60 + (units.length + 2) * 48);
+
+  if (top + estimatedHeight > window.innerHeight - 10) {
+    top = window.innerHeight - estimatedHeight - 10;
+  }
+
+  top = Math.max(10, top);
+
+  // Lebar popup = lebar kolom Unit.
+  dropdown.style.width = dropdownWidth + 'px';
+  dropdown.style.left = left + 'px';
+  dropdown.style.top = top + 'px';
+
+  pinned.innerHTML = '';
+  list.innerHTML = '';
+
+  function addOptionTo(container, label, value) {
+    const isSelected = unitSelect.value === value;
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = (isSelected ? '▸ ' : '') + label;
+    button.setAttribute('aria-selected', String(isSelected));
+
+    button.style.cssText = `
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: #F1F5F9;
+      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      font-size: 13px;
+      font-weight: ${isSelected ? '700' : '500'};
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    `;
+
+    button.addEventListener('mouseenter', function () {
+      button.style.backgroundColor = '#334155';
+    });
+
+    button.addEventListener('mouseleave', function () {
+      button.style.backgroundColor =
+        unitSelect.value === value ? '#334155' : '#1E293B';
+    });
+
+    button.addEventListener('click', function () {
+      unitSelect.value = value;
+      closeUnitDropdown();
+      filterBookings();
+    });
+
+    container.appendChild(button);
+  }
+
+  // PINNED: "Semua Unit"
+  addOptionTo(pinned, 'Semua Unit', '');
+
+  // SCROLL: unit-unit
+  units.forEach(function (u) {
+    addOptionTo(list, 'Unit ' + u.name, String(u.id));
+  });
+
+  dropdown.style.display = 'block';
+}
+
+window.updateUnitFilter = function(showDropdown = true) {
   const propId = document.getElementById('filterProperty').value;
   const unitSelect = document.getElementById('filterUnit');
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
@@ -162,6 +360,14 @@ window.updateUnitFilter = function() {
     opt.textContent = 'Unit ' + u.name;
     unitSelect.appendChild(opt);
   });
+
+  unitSelect.value = '';
+
+  if (showDropdown && propId) {
+    openUnitDropdown(filtered);
+  } else {
+    closeUnitDropdown();
+  }
 
   currentPage = 1;
   filterBookings();

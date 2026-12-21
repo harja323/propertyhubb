@@ -74,20 +74,42 @@ async function getStats(req, res, next) {
 
 async function getCustomReport(req, res, next) {
   try {
-    const { startDate, endDate, unitId, ota } = req.query;
-    if (!startDate || !endDate) { const e = new Error('Tanggal mulai dan akhir wajib diisi'); e.statusCode = 400; throw e; }
+    const { startDate, endDate, unitId, propertyId, ota } = req.query;
+
+    if (!startDate || !endDate) {
+      const e = new Error('Tanggal mulai dan akhir wajib diisi');
+      e.statusCode = 400;
+      throw e;
+    }
     
     const start = new Date(startDate);
     const end = new Date(endDate);
     end.setDate(end.getDate() + 1); 
 
-    const whereClause = { status: { not: "cancelled" }, checkOut: { gte: start, lt: end } };
-    if (unitId) { whereClause.unitId = Number(unitId); }
-    if (ota) { whereClause.source = ota; }
+    const whereClause = {
+      status: { not: "cancelled" },
+      checkOut: { gte: start, lt: end }
+    };
+
+    // Filter unit / properti
+    // Prioritas: unit spesifik > properti (kalau keduanya dikirim, unit menang)
+    if (unitId) {
+      whereClause.unitId = Number(unitId);
+    } else if (propertyId) {
+      whereClause.unit = { propertyId: Number(propertyId) };
+    }
+
+    if (ota) {
+      whereClause.source = ota;
+    }
 
     // SATPAM LAPORAN
+    // Kalau non-admin, pastiin cuma bisa liat properti miliknya
     if (req.user.role !== 'admin') {
-      whereClause.unit = { property: { userId: req.user.id } };
+      whereClause.unit = {
+        ...(whereClause.unit || {}),
+        property: { userId: req.user.id }
+      };
     }
 
     const bookings = await prisma.booking.findMany({
