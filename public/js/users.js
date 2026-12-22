@@ -1,139 +1,6 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 
 const user = getUser();
-
-// ==============================
-// CUSTOM TOAST NOTIFICATION
-// ==============================
-
-function showToast(message, type = 'success') {
-  let container = document.getElementById('toastContainer');
-
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'toastContainer';
-    container.className = 'fixed top-5 right-5 z-[9999] flex flex-col gap-3';
-    document.body.appendChild(container);
-  }
-
-  const toast = document.createElement('div');
-
-  const styles = {
-    success: {
-      icon: '✓',
-      color: '#22c55e',
-      title: 'Berhasil'
-    },
-    error: {
-      icon: '!',
-      color: '#ef4444',
-      title: 'Terjadi Kesalahan'
-    },
-    info: {
-      icon: 'i',
-      color: '#3b82f6',
-      title: 'Informasi'
-    }
-  };
-
-  const config = styles[type] || styles.info;
-
-  toast.style.cssText = `
-    display:flex;
-    align-items:center;
-    gap:12px;
-    min-width:300px;
-    max-width:380px;
-    padding:16px;
-    background:#111827;
-    border:1px solid #374151;
-    border-left:4px solid ${config.color};
-    border-radius:12px;
-    color:white;
-    box-shadow:0 12px 35px rgba(0,0,0,.35);
-    animation:toastSlideIn .3s ease;
-  `;
-
-  const icon = document.createElement('div');
-  icon.textContent = config.icon;
-  icon.style.cssText = `
-    width:30px;
-    height:30px;
-    flex-shrink:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:50%;
-    background:${config.color}22;
-    color:${config.color};
-    font-weight:800;
-    font-size:17px;
-  `;
-
-  const content = document.createElement('div');
-  content.style.cssText = 'flex:1;min-width:0;';
-
-  const title = document.createElement('div');
-  title.textContent = config.title;
-  title.style.cssText = 'font-size:13px;font-weight:700;margin-bottom:3px;';
-
-  const description = document.createElement('div');
-  description.textContent = message;
-  description.style.cssText = 'font-size:12px;color:#9ca3af;line-height:1.5;';
-
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.textContent = '×';
-  close.style.cssText = `
-    color:#9ca3af;
-    font-size:21px;
-    padding:0 3px;
-    cursor:pointer;
-    background:transparent;
-    border:0;
-  `;
-
-  content.append(title, description);
-  toast.append(icon, content, close);
-  container.appendChild(toast);
-
-  let timer = setTimeout(removeToast, 3500);
-
-  function removeToast() {
-    clearTimeout(timer);
-
-    if (!toast.isConnected) return;
-
-    toast.style.animation = 'toastSlideOut .2s ease forwards';
-    setTimeout(() => toast.remove(), 200);
-  }
-
-  close.addEventListener('click', removeToast);
-}
-
-// ==============================
-// TOAST ANIMATION
-// ==============================
-
-(function () {
-  if (document.getElementById('toastAnimationStyle')) return;
-
-  const style = document.createElement('style');
-  style.id = 'toastAnimationStyle';
-  style.textContent = `
-    @keyframes toastSlideIn {
-      from { opacity:0; transform:translateX(25px); }
-      to { opacity:1; transform:translateX(0); }
-    }
-
-    @keyframes toastSlideOut {
-      to { opacity:0; transform:translateX(25px); }
-    }
-  `;
-
-  document.head.appendChild(style);
-})();
 
 // ==============================
 // ADMIN ACCESS
@@ -152,6 +19,257 @@ if (user?.role !== 'admin') {
 
 let allUsers = [];
 let allProperties = [];
+
+// ==============================
+// HAPUS PLACEHOLDER MODAL USER
+// ==============================
+
+function clearUserModalPlaceholders() {
+  ['userName', 'userEmail', 'userPassword'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.removeAttribute('placeholder');
+  });
+}
+clearUserModalPlaceholders();
+
+// ==============================
+// PAGINATION USER
+// ==============================
+
+let userPage = 1;
+let userPerPage = 10;
+
+function updateUserPerPage() {
+  userPerPage = window.innerWidth <= 768 ? 5 : 10;
+}
+updateUserPerPage();
+
+window.addEventListener('resize', function() {
+  const oldPerPage = userPerPage;
+  updateUserPerPage();
+  if (oldPerPage !== userPerPage) {
+    userPage = 1;
+    renderTable();
+  }
+});
+
+// Inject CSS pagination + autofill gelap + modal konfirmasi
+if (!document.getElementById('user-pagination-css')) {
+  const style = document.createElement('style');
+  style.id = 'user-pagination-css';
+  style.innerHTML = `
+    main {
+      position: relative !important;
+      padding-bottom: 85px !important;
+    }
+
+    #userPaginationContainer {
+      position: absolute !important;
+      bottom: 15px !important;
+      right: 40px !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      gap: 4px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 40 !important;
+    }
+
+    #userPaginationContainer button {
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
+    /* Paksa input modal tetap gelap, termasuk saat autofill Chrome/Edge */
+    #modalUser input,
+    #modalUser select,
+    #modalUser textarea {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #475569 !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+    }
+
+    #modalUser input:-webkit-autofill,
+    #modalUser input:-webkit-autofill:hover,
+    #modalUser input:-webkit-autofill:focus,
+    #modalUser input:-webkit-autofill:active,
+    #modalUser select:-webkit-autofill,
+    #modalUser textarea:-webkit-autofill,
+    #modalUser input:autofill,
+    #modalUser select:autofill,
+    #modalUser textarea:autofill,
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    input:autofill {
+      -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+      box-shadow: 0 0 0 1000px #0F172A inset !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+      border-color: #475569 !important;
+      transition: background-color 99999s ease-in-out 0s !important;
+    }
+
+    @keyframes confirmFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes confirmPopIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding-bottom: 70px !important;
+      }
+
+      #userPaginationContainer {
+        right: 20px !important;
+        bottom: 15px !important;
+        z-index: 40 !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// ==============================
+// CUSTOM CONFIRM MODAL (DARK)
+// ==============================
+
+function customConfirm(message, options = {}) {
+  return new Promise(function(resolve) {
+    const title = options.title || 'Konfirmasi';
+    const confirmText = options.confirmText || 'Ya, Lanjutkan';
+    const cancelText = options.cancelText || 'Batal';
+    const confirmColor = options.confirmColor || '#ef4444';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'customConfirmOverlay';
+    overlay.style.cssText = `
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: confirmFadeIn 0.18s ease;
+    `;
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      width: 100%;
+      max-width: 380px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 22px;
+      box-sizing: border-box;
+      animation: confirmPopIn 0.2s ease;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #F8FAFC;
+    `;
+
+    modal.innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div style="
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
+          background: ${confirmColor}1f;
+          color: ${confirmColor};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          font-weight: 800;
+          font-size: 18px;
+        ">!</div>
+        <div style="font-size: 16px; font-weight: 800; color: #F8FAFC;">
+          ${title}
+        </div>
+      </div>
+
+      <div style="
+        font-size: 13px;
+        line-height: 1.6;
+        color: #94A3B8;
+        margin-bottom: 20px;
+        word-break: break-word;
+      ">
+        ${message}
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" id="confirmCancelBtn" style="
+          padding: 10px 16px;
+          border-radius: 10px;
+          border: 1px solid #475569;
+          background: transparent;
+          color: #CBD5E1;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        ">${cancelText}</button>
+
+        <button type="button" id="confirmOkBtn" style="
+          padding: 10px 16px;
+          border-radius: 10px;
+          border: none;
+          background: ${confirmColor};
+          color: #FFFFFF;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        ">${confirmText}</button>
+      </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    const cancelBtn = modal.querySelector('#confirmCancelBtn');
+    const okBtn = modal.querySelector('#confirmOkBtn');
+
+    function cleanup(result) {
+      document.removeEventListener('keydown', onKeyDown);
+      overlay.remove();
+      resolve(result);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') cleanup(false);
+      if (e.key === 'Enter') cleanup(true);
+    }
+
+    cancelBtn.addEventListener('click', function() { cleanup(false); });
+    okBtn.addEventListener('click', function() { cleanup(true); });
+
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) cleanup(false);
+    });
+
+    document.addEventListener('keydown', onKeyDown);
+
+    setTimeout(function() {
+      okBtn.focus();
+    }, 30);
+  });
+}
 
 // ==============================
 // LOAD DATA
@@ -175,7 +293,7 @@ async function loadData() {
 }
 
 // ==============================
-// RENDER USER TABLE
+// RENDER USER TABLE (dengan pagination)
 // ==============================
 
 function renderTable() {
@@ -183,10 +301,19 @@ function renderTable() {
 
   if (allUsers.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-400 font-semibold">Belum ada data staff.</td></tr>';
+    renderUserPagination(1);
     return;
   }
 
-  tbody.innerHTML = allUsers.map(function (u) {
+  const totalPages = Math.max(1, Math.ceil(allUsers.length / userPerPage));
+
+  if (userPage > totalPages) userPage = totalPages;
+  if (userPage < 1) userPage = 1;
+
+  const start = (userPage - 1) * userPerPage;
+  const pageUsers = allUsers.slice(start, start + userPerPage);
+
+  tbody.innerHTML = pageUsers.map(function (u) {
     const isActive = u.status === 'active';
 
     const statusBadge = isActive
@@ -214,7 +341,76 @@ function renderTable() {
       '</td>' +
     '</tr>';
   }).join('');
+
+  renderUserPagination(totalPages);
 }
+
+// ==============================
+// RENDER PAGINATION USER
+// ==============================
+
+function renderUserPagination(totalPages) {
+  const mainEl = document.querySelector('main') || document.body;
+  let container = document.getElementById('userPaginationContainer');
+
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'userPaginationContainer';
+    mainEl.appendChild(container);
+  } else if (container.parentNode !== mainEl) {
+    mainEl.appendChild(container);
+  }
+
+  const pages = Math.max(1, Number(totalPages) || 1);
+  let html = '';
+
+  const btnBase =
+    'background:transparent; border:none; font-family:inherit; font-size:12px; ' +
+    'line-height:1; padding:4px 6px; cursor:pointer;';
+
+  // PREV
+  const prevDisabled = userPage <= 1;
+  html += '<button type="button" onclick="changeUserPage(' + (userPage - 1) + ')" ' +
+    (prevDisabled ? 'disabled' : '') +
+    ' style="' + btnBase +
+    'color:' + (prevDisabled ? '#64748b' : '#94a3b8') + '; ' +
+    'opacity:' + (prevDisabled ? '0.4' : '1') + '; ' +
+    'cursor:' + (prevDisabled ? 'not-allowed' : 'pointer') + ';">Prev</button>';
+
+  // NOMOR HALAMAN (maks 3)
+  const maxVisible = 3;
+  let startPage = Math.max(1, userPage - 1);
+  let endPage = Math.min(pages, startPage + maxVisible - 1);
+
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    const isActive = userPage === i;
+    html += '<button type="button" onclick="changeUserPage(' + i + ')" ' +
+      'style="' + btnBase +
+      'min-width:22px; text-align:center; ' +
+      'color:' + (isActive ? '#60a5fa' : '#94a3b8') + '; ' +
+      'font-weight:' + (isActive ? '700' : '600') + ';">' + i + '</button>';
+  }
+
+  // NEXT
+  const nextDisabled = userPage >= pages;
+  html += '<button type="button" onclick="changeUserPage(' + (userPage + 1) + ')" ' +
+    (nextDisabled ? 'disabled' : '') +
+    ' style="' + btnBase +
+    'color:' + (nextDisabled ? '#64748b' : '#94a3b8') + '; ' +
+    'opacity:' + (nextDisabled ? '0.4' : '1') + '; ' +
+    'cursor:' + (nextDisabled ? 'not-allowed' : 'pointer') + ';">Next</button>';
+
+  container.innerHTML = html;
+}
+
+window.changeUserPage = function(page) {
+  userPage = page;
+  renderTable();
+};
 
 // ==============================
 // PROPERTY CHECKBOXES
@@ -270,6 +466,8 @@ window.openAddUser = function () {
     return showToast('Akses ditolak.', 'error');
   }
 
+  clearUserModalPlaceholders();
+
   document.getElementById('formUser').reset();
   document.getElementById('editUserId').value = '';
   document.getElementById('userEmail').disabled = false;
@@ -302,6 +500,8 @@ window.openEditUser = function (id) {
   if (getUser()?.role !== 'admin') {
     return showToast('Akses ditolak.', 'error');
   }
+
+  clearUserModalPlaceholders();
 
   const u = allUsers.find(function (x) {
     return Number(x.id) === Number(id);
@@ -348,7 +548,7 @@ window.closeUserModal = function () {
 };
 
 // ==============================
-// DELETE USER
+// DELETE USER (pakai custom confirm)
 // ==============================
 
 window.deleteUser = async function (id) {
@@ -356,7 +556,23 @@ window.deleteUser = async function (id) {
     return showToast('Akses ditolak.', 'error');
   }
 
-  if (!confirm('Yakin ingin menghapus staff ini secara permanen?')) return;
+  const target = allUsers.find(function (u) {
+    return Number(u.id) === Number(id);
+  });
+
+  const nameLabel = target?.fullName ? ' (' + target.fullName + ')' : '';
+
+  const ok = await customConfirm(
+    'Yakin ingin menghapus user' + nameLabel + ' secara permanen? Tindakan ini tidak bisa dibatalkan.',
+    {
+      title: 'Hapus User',
+      confirmText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      confirmColor: '#ef4444'
+    }
+  );
+
+  if (!ok) return;
 
   try {
     await apiFetch('/api/users/' + id, {

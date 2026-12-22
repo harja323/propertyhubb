@@ -135,7 +135,7 @@ if (!document.getElementById('property-card-fix')) {
       #paginationContainer {
         right: 20px !important;
         bottom: 15px !important;
-        z-index: 0 !important;
+        z-index: 40 !important;
       }
     }
   `;

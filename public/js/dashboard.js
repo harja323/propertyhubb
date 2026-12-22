@@ -1,5 +1,31 @@
 ﻿if (!requireAuth()) throw new Error('Not logged in');
 
+// =========================================
+// HIDE SCROLLBAR GLOBAL (KONSISTEN DGN HALAMAN LAIN)
+// Pakai overflow-x: clip -> sticky header PC tetap jalan
+// =========================================
+if (!document.getElementById('hide-scrollbar-css')) {
+  const style = document.createElement('style');
+  style.id = 'hide-scrollbar-css';
+  style.innerHTML = `
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html, body {
+      overflow-x: clip !important;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);

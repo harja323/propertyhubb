@@ -1,4 +1,3 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 
 let allUnits = [];
@@ -31,12 +30,28 @@ window.addEventListener('resize', function() {
 });
 
 // =========================================
-// INJEKSI CSS PAGINATION
+// INJEKSI CSS PAGINATION + HIDE SCROLLBAR
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
   style.id = 'pagination-css-fix';
   style.innerHTML = `
+    /* Hilangkan garis scrollbar global */
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html, body {
+      overflow-x: clip !important;
+    }
+
     main {
       position: relative !important;
       min-height: calc(100vh - 73px) !important;
@@ -68,7 +83,7 @@ if (!document.getElementById('pagination-css-fix')) {
       #paginationContainer {
         right: 20px !important;
         bottom: 15px !important;
-        z-index: 0 !important;
+        z-index: 40 !important;
       }
     }
 
@@ -158,7 +173,6 @@ function createPropertyDropdown() {
   dropdown.appendChild(list);
   document.body.appendChild(dropdown);
 
-  // Klik di luar hanya menutup Property Dropdown.
   document.addEventListener('click', function(event) {
     const propertyTrigger = document.getElementById('filterPropertyTrigger');
 
@@ -274,10 +288,8 @@ function openPropertyDropdown() {
     container.appendChild(button);
   }
 
-  // Semua Property selalu terlihat di bagian atas.
   addOptionTo(pinned, 'Semua Property', '');
 
-  // Daftar Property yang bisa di-scroll.
   allProperties.forEach(function(p) {
     addOptionTo(list, p.name, String(p.id));
   });
@@ -297,7 +309,6 @@ function openPropertyDropdown() {
 
 // =========================================
 // PROPERTY TRIGGER
-// POSISI MENGIKUTI SELECT ASLI
 // =========================================
 function enhancePropertySelect() {
   const select = document.getElementById('filterProperty');
@@ -309,7 +320,6 @@ function enhancePropertySelect() {
   trigger.id = 'filterPropertyTrigger';
   trigger.className = select.className;
 
-  // Pertahankan ukuran dan styling asli kolom.
   trigger.style.cssText = select.style.cssText;
 
   const computed = window.getComputedStyle(select);
@@ -340,8 +350,6 @@ function enhancePropertySelect() {
   trigger.appendChild(label);
 
   select.parentNode.insertBefore(trigger, select);
-
-  // Select asli tetap dipakai oleh logika filter.
   select.style.display = 'none';
 
   updatePropertyTriggerLabel();
@@ -383,21 +391,17 @@ async function loadData() {
       propSelect.appendChild(opt);
     });
 
-    // 2. Ambil data unit
     const units = await apiFetch('/api/units');
 
     allUnits = (units.data || []).filter(function(u) {
       return allowedPropIds.includes(String(u.propertyId));
     });
 
-    // Isi pilihan Unit awal dengan semua unit.
     currentUnitOptions = allUnits;
 
-    // 3. Ambil data booking
     const bookings = await apiFetch('/api/bookings');
     allBookings = bookings.data || [];
 
-    // 4. Ambil blocked dates
     try {
       const blocks = await apiFetch('/api/blocks');
       allBlocks = blocks.data || [];
@@ -417,8 +421,6 @@ async function loadData() {
 
     const unitSelect = document.getElementById('filterUnit');
 
-    // Cegah dropdown native browser.
-    // Kolom Unit tetap pada posisi dan ukuran aslinya.
     unitSelect.addEventListener('pointerdown', function(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -450,7 +452,6 @@ async function loadData() {
 
 // =========================================
 // DROPDOWN UNIT
-// TANPA JUDUL PILIH UNIT
 // =========================================
 function createUnitDropdown() {
   if (document.getElementById('unitPickerDropdown')) return;
@@ -510,8 +511,6 @@ function createUnitDropdown() {
   dropdown.appendChild(list);
   document.body.appendChild(dropdown);
 
-  // Klik di luar menutup Unit Dropdown,
-  // tetapi klik di Property Dropdown tidak ikut menutupnya.
   document.addEventListener('click', function(event) {
     const propertyTrigger = document.getElementById('filterPropertyTrigger');
     const propertyDropdown = document.getElementById('propertyPickerDropdown');
@@ -608,10 +607,8 @@ function openUnitDropdown(units) {
     container.appendChild(button);
   }
 
-  // Semua Unit selalu terlihat di atas.
   addOptionTo(pinned, 'Semua Unit', '');
 
-  // Daftar unit yang bisa di-scroll.
   units.forEach(function(u) {
     addOptionTo(list, 'Unit ' + u.name, String(u.id));
   });

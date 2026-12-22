@@ -1,4 +1,3 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 
 const user = getUser();
@@ -11,6 +10,282 @@ document.getElementById('userName').textContent =
 let allUnits = [];
 let allProps = [];
 let currentUnit = null;
+
+// --- PAGINATION UNIT ---
+let unitPage = 1;
+let unitPerPage = 10;
+
+function updateUnitPerPage() {
+  unitPerPage = window.innerWidth <= 768 ? 5 : 10;
+}
+
+updateUnitPerPage();
+
+window.addEventListener('resize', function () {
+  const oldPerPage = unitPerPage;
+  updateUnitPerPage();
+  if (oldPerPage !== unitPerPage) {
+    unitPage = 1;
+    renderTable();
+  }
+});
+// --- END PAGINATION ---
+
+// =========================================
+// HAPUS PLACEHOLDER MODAL UNIT
+// =========================================
+function clearUnitModalPlaceholders() {
+  ['unitName', 'unitType', 'unitRoomCount'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.removeAttribute('placeholder');
+  });
+}
+clearUnitModalPlaceholders();
+
+// =========================================
+// CUSTOM CONFIRM (DARK MODAL)
+// =========================================
+function customConfirm(message, options = {}) {
+  return new Promise(function (resolve) {
+    const title = options.title || 'Konfirmasi';
+    const confirmText = options.confirmText || 'Ya, Lanjutkan';
+    const cancelText = options.cancelText || 'Batal';
+    const confirmColor = options.confirmColor || '#ef4444';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'customConfirmOverlay';
+    overlay.style.cssText = `
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: confirmFadeIn 0.18s ease;
+    `;
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      width: 100%;
+      max-width: 380px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 22px;
+      box-sizing: border-box;
+      animation: confirmPopIn 0.2s ease;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #F8FAFC;
+    `;
+
+    modal.innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div style="
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
+          background: ${confirmColor}1f;
+          color: ${confirmColor};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          font-weight: 800;
+          font-size: 18px;
+        ">!</div>
+        <div style="font-size: 16px; font-weight: 800; color: #F8FAFC;">
+          ${title}
+        </div>
+      </div>
+
+      <div style="
+        font-size: 13px;
+        line-height: 1.6;
+        color: #94A3B8;
+        margin-bottom: 20px;
+        word-break: break-word;
+      ">
+        ${message}
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" id="confirmCancelBtn" style="
+          padding: 10px 16px;
+          border-radius: 10px;
+          border: 1px solid #475569;
+          background: transparent;
+          color: #CBD5E1;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        ">${cancelText}</button>
+
+        <button type="button" id="confirmOkBtn" style="
+          padding: 10px 16px;
+          border-radius: 10px;
+          border: none;
+          background: ${confirmColor};
+          color: #FFFFFF;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        ">${confirmText}</button>
+      </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    const cancelBtn = modal.querySelector('#confirmCancelBtn');
+    const okBtn = modal.querySelector('#confirmOkBtn');
+
+    function cleanup(result) {
+      document.removeEventListener('keydown', onKeyDown);
+      overlay.remove();
+      resolve(result);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') cleanup(false);
+      if (e.key === 'Enter') cleanup(true);
+    }
+
+    cancelBtn.addEventListener('click', function () { cleanup(false); });
+    okBtn.addEventListener('click', function () { cleanup(true); });
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) cleanup(false);
+    });
+
+    document.addEventListener('keydown', onKeyDown);
+
+    setTimeout(function () { okBtn.focus(); }, 30);
+  });
+}
+
+// =========================================
+// CSS PAGINATION + HILANGKAN GARIS SCROLL
+// + HILANGKAN GLOW TOMBOL TAMBAH UNIT
+// + AUTOFILL GELAP
+// + ANIMASI CONFIRM
+// =========================================
+if (!document.getElementById('unit-pagination-css')) {
+  const style = document.createElement('style');
+  style.id = 'unit-pagination-css';
+  style.innerHTML = `
+    /* Hilangkan garis scrollbar di semua elemen (Chrome/Edge/Safari) */
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    /* Firefox & IE/Edge lama */
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html, body {
+      overflow-x: clip !important;
+    }
+
+    main {
+      position: relative !important;
+      min-height: calc(100vh - 73px) !important;
+      min-height: calc(100dvh - 73px) !important;
+      padding-bottom: 85px !important;
+    }
+
+    #unitPaginationContainer {
+      position: absolute !important;
+      bottom: 15px !important;
+      right: 40px !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      gap: 4px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 50 !important;
+    }
+
+    /* Hilangkan efek putih / glow / shadow di tombol + Tambah Unit */
+    [onclick="openAddUnit()"],
+    [onclick="openAddUnit()"]:hover,
+    [onclick="openAddUnit()"]:focus,
+    [onclick="openAddUnit()"]:active,
+    [onclick="openAddUnit()"] * {
+      box-shadow: none !important;
+      filter: none !important;
+      text-shadow: none !important;
+      --tw-shadow: 0 0 #0000 !important;
+      --tw-shadow-colored: 0 0 #0000 !important;
+      --tw-ring-shadow: 0 0 #0000 !important;
+    }
+
+    /* Paksa input modal tetap gelap */
+    #modalAddUnit input,
+    #modalAddUnit select,
+    #modalAddUnit textarea,
+    #modalIcal input,
+    #modalIcal select,
+    #modalIcal textarea {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #475569 !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+    }
+
+    /* Autofill tetap gelap (Chrome/Edge/Safari) */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    select:-webkit-autofill,
+    textarea:-webkit-autofill,
+    input:autofill,
+    select:autofill,
+    textarea:autofill {
+      -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+      box-shadow: 0 0 0 1000px #0F172A inset !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+      border-color: #475569 !important;
+      transition: background-color 99999s ease-in-out 0s !important;
+    }
+
+    @keyframes confirmFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes confirmPopIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding-bottom: 70px !important;
+      }
+      #unitPaginationContainer {
+        right: 20px !important;
+        bottom: 15px !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
 
 const API_HOST = window.location.origin;
 
@@ -169,14 +444,24 @@ async function loadData() {
 
 function renderTable() {
   const tbody = document.getElementById('unitTableBody');
+  if (!tbody) return;
 
   if (allUnits.length === 0) {
     tbody.innerHTML =
       '<tr><td colspan="4" class="text-center py-8 text-gray-400 font-semibold">Belum ada unit.</td></tr>';
+    renderUnitPagination(1);
     return;
   }
 
-  tbody.innerHTML = allUnits.map(function (u) {
+  const totalPages = Math.max(1, Math.ceil(allUnits.length / unitPerPage));
+
+  if (unitPage > totalPages) unitPage = totalPages;
+  if (unitPage < 1) unitPage = 1;
+
+  const start = (unitPage - 1) * unitPerPage;
+  const pageUnits = allUnits.slice(start, start + unitPerPage);
+
+  tbody.innerHTML = pageUnits.map(function (u) {
     const ota = u.otaSources || [];
 
     const hasAirbnb = ota.find(function (o) {
@@ -234,10 +519,96 @@ function renderTable() {
       '</div></td></tr>';
 
   }).join('');
+
+  renderUnitPagination(totalPages);
 }
 
+function renderUnitPagination(totalPages) {
+  const mainEl = document.querySelector('main') || document.body;
+  let container = document.getElementById('unitPaginationContainer');
+
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'unitPaginationContainer';
+    mainEl.appendChild(container);
+  } else if (container.parentNode !== mainEl) {
+    mainEl.appendChild(container);
+  }
+
+  const pages = Math.max(1, Number(totalPages) || 1);
+  let html = '';
+
+  const btnBase =
+    'background:transparent; border:none; font-family:inherit; font-size:12px; ' +
+    'line-height:1; padding:4px 6px; cursor:pointer;';
+
+  // PREV
+  const prevDisabled = unitPage <= 1;
+  html += '<button type="button" onclick="changeUnitPage(' + (unitPage - 1) + ')" ' +
+    (prevDisabled ? 'disabled' : '') +
+    ' style="' + btnBase +
+    'color:' + (prevDisabled ? '#64748b' : '#94a3b8') + '; ' +
+    'opacity:' + (prevDisabled ? '0.4' : '1') + '; ' +
+    'cursor:' + (prevDisabled ? 'not-allowed' : 'pointer') + ';">Prev</button>';
+
+  // NOMOR HALAMAN (maks 3)
+  const maxVisible = 3;
+  let startPage = Math.max(1, unitPage - 1);
+  let endPage = Math.min(pages, startPage + maxVisible - 1);
+
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    const isActive = unitPage === i;
+    html += '<button type="button" onclick="changeUnitPage(' + i + ')" ' +
+      'style="' + btnBase +
+      'min-width:22px; text-align:center; ' +
+      'color:' + (isActive ? '#60a5fa' : '#94a3b8') + '; ' +
+      'font-weight:' + (isActive ? '700' : '600') + ';">' + i + '</button>';
+  }
+
+  // NEXT
+  const nextDisabled = unitPage >= pages;
+  html += '<button type="button" onclick="changeUnitPage(' + (unitPage + 1) + ')" ' +
+    (nextDisabled ? 'disabled' : '') +
+    ' style="' + btnBase +
+    'color:' + (nextDisabled ? '#64748b' : '#94a3b8') + '; ' +
+    'opacity:' + (nextDisabled ? '0.4' : '1') + '; ' +
+    'cursor:' + (nextDisabled ? 'not-allowed' : 'pointer') + ';">Next</button>';
+
+  container.innerHTML = html;
+}
+
+window.changeUnitPage = function (page) {
+  unitPage = page;
+  renderTable();
+};
+
+// =========================================
+// DELETE UNIT (pakai konfirmasi custom)
+// =========================================
 window.deleteUnit = async function (id) {
   if (!isAdmin) return;
+
+  const target = allUnits.find(function (x) {
+    return Number(x.id) === Number(id);
+  });
+
+  const nameLabel = target && target.name ? ' (' + target.name + ')' : '';
+
+  const ok = await customConfirm(
+    'Yakin ingin menghapus unit' + nameLabel + ' secara permanen? Tindakan ini tidak bisa dibatalkan.',
+    {
+      title: 'Hapus Unit',
+      confirmText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      confirmColor: '#ef4444'
+    }
+  );
+
+  if (!ok) return;
 
   try {
     await apiFetch('/api/units/' + id, {
@@ -245,6 +616,7 @@ window.deleteUnit = async function (id) {
     });
 
     loadData();
+    showToast('Unit berhasil dihapus.', 'success');
 
   } catch (err) {
     showToast('Gagal hapus unit: ' + err.message, 'error');
@@ -253,6 +625,8 @@ window.deleteUnit = async function (id) {
 
 window.openAddUnit = function () {
   if (!isAdmin) return;
+
+  clearUnitModalPlaceholders();
 
   document.getElementById('formAddUnit').reset();
   document.getElementById('editUnitId').value = '';
@@ -263,6 +637,8 @@ window.openAddUnit = function () {
 
 window.openEditUnit = function (id) {
   if (!isAdmin) return;
+
+  clearUnitModalPlaceholders();
 
   const u = allUnits.find(function (x) {
     return x.id === id;

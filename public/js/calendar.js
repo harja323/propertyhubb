@@ -1,5 +1,4 @@
-﻿
-function showCalendarError(msg) {
+﻿function showCalendarError(msg) {
   const el = document.getElementById('calendarError');
   if (el) { el.textContent = 'Error: ' + msg; el.classList.remove('hidden'); }
   console.error('[calendar]', msg);
@@ -7,6 +6,30 @@ function showCalendarError(msg) {
 
 if (typeof FullCalendar === 'undefined') { showCalendarError('Library gagal dimuat'); throw new Error('FC not loaded'); }
 if (!requireAuth()) throw new Error('Not logged in');
+
+// =========================================
+// SEMBUNYIKAN SCROLLBAR GLOBAL (KONSISTEN)
+// =========================================
+if (!document.getElementById('hide-scrollbar-css')) {
+  const style = document.createElement('style');
+  style.id = 'hide-scrollbar-css';
+  style.innerHTML = `
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    html, body {
+      overflow-x: clip !important;
+    }
+  `;
+  document.head.appendChild(style);
+}
+// =========================================
 
 const OTA_COLORS = {
   airbnb:  { bg: '#FF5A5F', light: '#FFEEEF', label: 'Airbnb' },
@@ -257,21 +280,21 @@ function enhancePropertySelect() {
   btn.appendChild(arrow);
 
   btn.addEventListener('click', function(e) {
-  e.stopPropagation();
+    e.stopPropagation();
 
-  const dropdown = document.getElementById('propertyPickerDropdown');
+    const dropdown = document.getElementById('propertyPickerDropdown');
 
-  if (dropdown && dropdown.style.display === 'block') {
-    closePropertyDropdown();
-    return;
-  }
+    if (dropdown && dropdown.style.display === 'block') {
+      closePropertyDropdown();
+      return;
+    }
 
-  closeUnitDropdown();
+    closeUnitDropdown();
 
-  if (currentProperties.length > 0) {
-    openPropertyDropdown(currentProperties);
-  }
-});
+    if (currentProperties.length > 0) {
+      openPropertyDropdown(currentProperties);
+    }
+  });
 
   parent.appendChild(btn);
   updatePropertyTriggerLabel();

@@ -172,7 +172,7 @@
   </aside>
   `;
 
-      const drawerHtml = `
+  const drawerHtml = `
   <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300 md:hidden">
     <div id="mobileDrawer"
          style="top:0;bottom:0;height:auto;max-height:none;padding-bottom:env(safe-area-inset-bottom,0px);"
@@ -201,12 +201,19 @@
 
   const styleHtml = `
   <style>
-  body { min-height: 100dvh !important; }
+    body { min-height: 100dvh !important; }
     body main { min-height: 0 !important; flex: 1 1 auto !important; }
-    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Sembunyikan scrollbar sidebar/drawer secara total */
+    .custom-scrollbar::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .custom-scrollbar {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
 
     @keyframes fadeInHeader {
       from { opacity: 0; transform: translateY(-5px); }
@@ -231,28 +238,28 @@
         display: inline-block !important;
       }
 
-  body:not(.sidebar-closed) main { padding-left: 18rem !important; padding-right: 2rem !important; }
-  body:not(.sidebar-closed) #desktopSidebar { transform: translateX(0); }
-  body:not(.sidebar-closed) #desktopToggleBtn { display: none; }
+      body:not(.sidebar-closed) main { padding-left: 18rem !important; padding-right: 2rem !important; }
+      body:not(.sidebar-closed) #desktopSidebar { transform: translateX(0); }
+      body:not(.sidebar-closed) #desktopToggleBtn { display: none; }
 
-  body.sidebar-closed main { padding-left: 2rem !important; padding-right: 2rem !important; }
-  body.sidebar-closed #desktopSidebar { transform: translateX(-100%); }
-  body.sidebar-closed #desktopToggleBtn { display: flex; }
+      body.sidebar-closed main { padding-left: 2rem !important; padding-right: 2rem !important; }
+      body.sidebar-closed #desktopSidebar { transform: translateX(-100%); }
+      body.sidebar-closed #desktopToggleBtn { display: flex; }
 
-  body.mounted main { transition: padding-left 0.3s ease-in-out !important; }
-  body.mounted #desktopSidebar { transition: transform 0.3s ease-in-out !important; }
+      body.mounted main { transition: padding-left 0.3s ease-in-out !important; }
+      body.mounted #desktopSidebar { transition: transform 0.3s ease-in-out !important; }
 
-  /* Posisi footer PC */
-  body:not(.sidebar-closed) footer {
-    margin-left: 16rem !important;
-    width: calc(100% - 16rem) !important;
-  }
+      /* Posisi footer PC */
+      body:not(.sidebar-closed) footer {
+        margin-left: 16rem !important;
+        width: calc(100% - 16rem) !important;
+      }
 
-  body.sidebar-closed footer {
-    margin-left: 0 !important;
-    width: 100% !important;
-  }
-}
+      body.sidebar-closed footer {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+    }
   </style>
   `;
 

@@ -1,4 +1,3 @@
-
 if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
@@ -42,6 +41,22 @@ if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
   style.id = 'pagination-css-fix';
   style.innerHTML = `
+    /* Hilangkan garis scrollbar global */
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html, body {
+      overflow-x: clip !important;
+    }
+
     main {
       position: relative !important;
       min-height: calc(100vh - 73px) !important;
@@ -89,7 +104,7 @@ if (!document.getElementById('pagination-css-fix')) {
       #paginationContainer {
         right: 20px !important;
         bottom: 15px !important;
-        z-index: 0 !important;
+        z-index: 40 !important;
       }
 
       #inhouseList > .inhouse-card {
@@ -791,12 +806,12 @@ function renderList() {
       'style="box-sizing:border-box; height:192px; min-height:192px; max-height:192px; justify-content:flex-start;">' +
 
       // HEADER
-      '<div class="flex items-center justify-between" style="margin-bottom:8px;">' +
-        '<div class="flex items-center gap-2">' +
-          '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
-          '<span class="font-extrabold text-sm tracking-wide" style="color: ' + color.bg + ' !important;">' + color.label + '</span>' +
+      '<div class="flex items-center justify-between" style="margin-bottom:8px; gap:6px;">' +
+        '<div class="flex items-center gap-2 min-w-0">' +
+          '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px] shrink-0" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
+          '<span class="font-extrabold text-sm tracking-wide truncate" style="color: ' + color.bg + ' !important;">' + color.label + '</span>' +
         '</div>' +
-        '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm">' + unitName + '</div>' +
+        '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm truncate max-w-[120px]">' + unitName + '</div>' +
       '</div>' +
 
       // BODY DETAIL

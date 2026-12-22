@@ -182,6 +182,17 @@
       gap: 1.5rem !important;
     }
   }
+
+  /* ========================================== */
+  /* HILANGKAN GLOW / BAYANGAN PUTIH TOMBOL     */
+  /* ========================================== */
+  [onclick="openAddUnit()"],
+  #formIcal button[type="submit"],
+  #formAddUnit button[type="submit"] {
+    box-shadow: none !important;
+    filter: none !important;
+    text-shadow: none !important;
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0A0E1A] text-[#E2E8F0]">
@@ -212,7 +223,7 @@
 <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Kelola Unit</h1>
 <p class="text-gray-500 font-medium mt-1">Atur data unit dan integrasi iCal OTA</p>
 </div>
-<button onclick="openAddUnit()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-gray-800 font-bold rounded-xl shadow-lg shadow-indigo-200 transition">+ Tambah Unit</button>
+<button onclick="openAddUnit()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">+ Tambah Unit</button>
 </div>
 
 <div class="glass-card rounded-3xl overflow-hidden overflow-x-auto">
@@ -324,7 +335,7 @@
 <div class="mt-8 flex justify-end gap-3">
 <!-- TOMBOL BATAL MODAL ICAL (SUDAH DIBENERIN) -->
 <button type="button" onclick="closeModal()" class="px-6 py-3 border border-[#475569] rounded-xl text-slate-300 font-bold hover:bg-[#334155] transition">Batal</button>
-<button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-gray-800 font-bold rounded-xl shadow-lg transition">Simpan Perubahan</button>
+<button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan Perubahan</button>
 </div>
 </form>
 </div>
@@ -360,14 +371,14 @@
 <div class="flex gap-3 mt-8 pt-5 border-t border-white/10">
 <!-- TOMBOL BATAL MODAL ADD UNIT (SUDAH DIBENERIN) -->
 <button type="button" onclick="closeAddUnit()" class="flex-1 px-4 py-3 border border-[#475569] rounded-xl text-slate-300 font-bold hover:bg-[#334155] transition">Batal</button>
-<button type="submit" class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-gray-800 font-bold rounded-xl shadow-lg transition">Simpan</button>
+<button type="submit" class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan</button>
 </div>
 </form>
 </div>
 </div>
 
 <script src="/js/api.js"></script>
-<script src="/js/units.js"></script>
-<script src="/js/navbar.js"></script>
+<script src="/js/units.js?v=5"></script>
+<script src="/js/navbar.js?v=6"></script>
 </body>
 </html>
