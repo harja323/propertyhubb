@@ -1,6 +1,7 @@
-﻿if (!requireAuth()) throw new Error('Not logged in');
+﻿
+if (!requireAuth()) throw new Error('Not logged in');
 
-// FUNGSI BARU: Mengubah tanggal UTC ke format lokal YYYY-MM-DD (WIB)
+// FUNGSI: Mengubah tanggal UTC ke format lokal YYYY-MM-DD (WIB)
 function getLocalDateStr(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
@@ -22,24 +23,26 @@ let allBookings = [];
 let allProperties = [];
 let allUnits = [];
 
-// --- VARIABEL PAGINATION (TAMBAHAN) ---
+// --- VARIABEL PAGINATION ---
 let currentPage = 1;
-let itemsPerPage = 12; 
+let itemsPerPage = 12;
 
 function updateItemsPerPage() {
   if (window.innerWidth <= 768) {
-    itemsPerPage = 5; 
+    itemsPerPage = 5;
   } else {
-    itemsPerPage = 12; 
+    itemsPerPage = 12;
   }
 }
+
 updateItemsPerPage();
 
 window.addEventListener('resize', function() {
   const oldItemsPerPage = itemsPerPage;
   updateItemsPerPage();
+
   if (oldItemsPerPage !== itemsPerPage) {
-    currentPage = 1; 
+    currentPage = 1;
     renderList();
   }
 });
@@ -52,19 +55,19 @@ if (!document.getElementById('pagination-css-fix')) {
     main {
       position: relative !important;
       min-height: calc(100vh - 73px) !important;
-      min-height: calc(100dvh - 73px) !important; 
-      padding-bottom: 90px !important; 
+      min-height: calc(100dvh - 73px) !important;
+      padding-bottom: 90px !important;
     }
-    
+
     #paginationContainer {
       position: absolute !important;
-      bottom: 20px !important; 
-      right: 40px !important;  
+      bottom: 20px !important;
+      right: 40px !important;
       display: flex !important;
-      gap: 6px !important; 
+      gap: 6px !important;
       margin: 0 !important;
       padding: 0 !important;
-      z-index: 9999 !important; 
+      z-index: 9999 !important;
     }
 
     #paginationContainer button {
@@ -72,10 +75,10 @@ if (!document.getElementById('pagination-css-fix')) {
       cursor: pointer !important;
     }
 
-    /* 🔧 FIX: samakan ukuran & kunci tinggi box total dengan check-out (192px) */
     #totalList {
       align-items: start !important;
     }
+
     #totalList > .total-card {
       box-sizing: border-box !important;
       height: 192px !important;
@@ -98,7 +101,7 @@ if (!document.getElementById('pagination-css-fix')) {
         bottom: 15px !important;
         z-index: 0 !important;
       }
-        
+
       #totalList > .total-card {
         height: 192px !important;
         min-height: 192px !important;
@@ -120,8 +123,10 @@ async function loadFilters() {
   try {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
+
     const selectProp = document.getElementById('filterProperty');
-    allProperties.forEach(function (p) {
+
+    allProperties.forEach(function(p) {
       const opt = document.createElement('option');
       opt.value = p.id;
       opt.textContent = p.name;
@@ -131,32 +136,77 @@ async function loadFilters() {
     const units = await apiFetch('/api/units');
     allUnits = units.data || [];
 
-    // Reset halaman ke 1 saat filter properti diubah
+    // Buat popup custom Property dan Unit
+    createPropertyDropdown();
+    createUnitDropdown();
+
+    // Perubahan Property: perbarui Unit dan reset halaman
     selectProp.addEventListener('change', function() {
       currentPage = 1;
-      updateUnitOptions();
+      updateUnitOptions(false);
       renderList();
     });
 
-    // Reset halaman ke 1 saat filter unit diubah
+    // Perubahan Unit: reset halaman
     document.getElementById('filterUnit').addEventListener('change', function() {
       currentPage = 1;
       renderList();
     });
 
-  } catch (err) { console.error('loadFilters:', err); }
+    // Klik kolom Property untuk membuka popup custom
+    selectProp.addEventListener('pointerdown', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      closeUnitDropdown();
+      openPropertyDropdown();
+    });
+
+    selectProp.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+
+    // Klik kolom Unit untuk membuka popup custom
+    const unitSelect = document.getElementById('filterUnit');
+
+    unitSelect.addEventListener('pointerdown', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      closePropertyDropdown();
+
+      const propId = selectProp.value;
+
+      const filtered = propId
+        ? allUnits.filter(function(u) {
+            return String(u.propertyId) === propId;
+          })
+        : allUnits;
+
+      openUnitDropdown(filtered);
+    });
+
+    unitSelect.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+
+  } catch (err) {
+    console.error('loadFilters:', err);
+  }
 }
 
 // =========================================
-// DROPDOWN UNIT (POPUP: PINNED + SCROLL 2 ITEM)
+// DROPDOWN PROPERTY (PINNED + SCROLL 5 ITEM)
 // =========================================
-function createUnitDropdown() {
-  if (document.getElementById('unitPickerDropdown')) return;
+function createPropertyDropdown() {
+  if (document.getElementById('propertyPickerDropdown')) return;
 
   const dropdown = document.createElement('div');
-  dropdown.id = 'unitPickerDropdown';
+  dropdown.id = 'propertyPickerDropdown';
 
-    dropdown.style.cssText = `
+  dropdown.style.cssText = `
     display: none;
     position: fixed;
     width: auto;
@@ -172,17 +222,201 @@ function createUnitDropdown() {
     overscroll-behavior: contain;
   `;
 
-  const title = document.createElement('div');
-  title.textContent = 'Pilih Unit';
-  title.style.cssText = `
-    color: #F1F5F9;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px;
+  const pinned = document.createElement('div');
+  pinned.id = 'propertyPickerPinned';
+  pinned.style.cssText = `
+    background-color: #1E293B;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  `;
+
+  const list = document.createElement('div');
+  list.id = 'propertyPickerList';
+
+  list.style.cssText = `
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     background-color: #1E293B;
   `;
 
-  // PINNED: "Semua Unit" selalu terlihat di atas
+  list.style.scrollbarWidth = 'none';
+  list.style.msOverflowStyle = 'none';
+
+  const scrollbarStyle = document.createElement('style');
+  scrollbarStyle.textContent = `
+    #propertyPickerList::-webkit-scrollbar {
+      display: none;
+      width: 0;
+    }
+  `;
+  document.head.appendChild(scrollbarStyle);
+
+  dropdown.appendChild(pinned);
+  dropdown.appendChild(list);
+  document.body.appendChild(dropdown);
+
+  document.addEventListener('click', function(event) {
+    const propertySelect = document.getElementById('filterProperty');
+
+    if (
+      !dropdown.contains(event.target) &&
+      !propertySelect.contains(event.target)
+    ) {
+      closePropertyDropdown();
+    }
+  });
+
+  window.addEventListener('resize', closePropertyDropdown);
+}
+
+function closePropertyDropdown() {
+  const dropdown = document.getElementById('propertyPickerDropdown');
+
+  if (dropdown) {
+    dropdown.style.display = 'none';
+  }
+}
+
+function openPropertyDropdown() {
+  createPropertyDropdown();
+
+  const dropdown = document.getElementById('propertyPickerDropdown');
+  const list = document.getElementById('propertyPickerList');
+  const pinned = document.getElementById('propertyPickerPinned');
+  const propSelect = document.getElementById('filterProperty');
+
+  const rect = propSelect.getBoundingClientRect();
+  const dropdownWidth = rect.width;
+
+  let left = rect.left;
+  let top = rect.bottom + 8;
+
+  if (left + dropdownWidth > window.innerWidth - 10) {
+    left = window.innerWidth - dropdownWidth - 10;
+  }
+
+  left = Math.max(10, left);
+
+  const estimatedHeight = Math.min(300, 60 + (allProperties.length + 1) * 48);
+
+  if (top + estimatedHeight > window.innerHeight - 10) {
+    top = window.innerHeight - estimatedHeight - 10;
+  }
+
+  top = Math.max(10, top);
+
+  dropdown.style.width = dropdownWidth + 'px';
+  dropdown.style.left = left + 'px';
+  dropdown.style.top = top + 'px';
+
+  pinned.innerHTML = '';
+  list.innerHTML = '';
+
+  function addOptionTo(container, label, value) {
+    const isSelected = propSelect.value === value;
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = (isSelected ? '▸ ' : '') + label;
+    button.setAttribute('aria-selected', String(isSelected));
+
+    button.style.cssText = `
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: #F1F5F9;
+      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      font-size: 13px;
+      font-weight: ${isSelected ? '700' : '500'};
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    `;
+
+    button.addEventListener('mouseenter', function() {
+      button.style.backgroundColor = '#334155';
+    });
+
+    button.addEventListener('mouseleave', function() {
+      button.style.backgroundColor =
+        propSelect.value === value ? '#334155' : '#1E293B';
+    });
+
+    button.addEventListener('click', function() {
+      propSelect.value = value;
+      closePropertyDropdown();
+
+      // Jalankan event change untuk memperbarui daftar Unit
+      propSelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+      // Jika Property dipilih, langsung buka popup Unit
+      if (value !== '') {
+        const filteredUnits = allUnits.filter(function(u) {
+          return String(u.propertyId) === String(value);
+        });
+
+        setTimeout(function() {
+          openUnitDropdown(filteredUnits);
+        }, 100);
+      }
+    });
+
+    container.appendChild(button);
+  }
+
+  // PINNED: Semua Property
+  addOptionTo(pinned, 'Semua Property', '');
+
+  // SCROLL: daftar Property
+  allProperties.forEach(function(p) {
+    addOptionTo(list, p.name, String(p.id));
+  });
+
+  dropdown.style.display = 'block';
+}
+
+// =========================================
+// DROPDOWN UNIT (PINNED + SCROLL 5 ITEM)
+// =========================================
+function createUnitDropdown() {
+  if (document.getElementById('unitPickerDropdown')) return;
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'unitPickerDropdown';
+
+  dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    width: auto;
+    max-width: none;
+    background-color: #1E293B;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 99999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-sizing: border-box;
+    color: #F1F5F9;
+    overscroll-behavior: contain;
+  `;
+
+  // PINNED: Semua Unit
   const pinned = document.createElement('div');
   pinned.id = 'unitPickerPinned';
   pinned.style.cssText = `
@@ -195,12 +429,12 @@ function createUnitDropdown() {
     gap: 4px;
   `;
 
-  // SCROLL: unit-unit (2 item terlihat)
+  // SCROLL: daftar Unit (5 item terlihat)
   const list = document.createElement('div');
   list.id = 'unitPickerList';
 
-    list.style.cssText = `
-    max-height: 96px;
+  list.style.cssText = `
+    max-height: 240px;
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -209,7 +443,6 @@ function createUnitDropdown() {
     background-color: #1E293B;
   `;
 
-  // Sembunyikan scrollbar, scroll tetap aktif.
   list.style.scrollbarWidth = 'none';
   list.style.msOverflowStyle = 'none';
 
@@ -222,17 +455,16 @@ function createUnitDropdown() {
   `;
   document.head.appendChild(scrollbarStyle);
 
-  dropdown.appendChild(title);
   dropdown.appendChild(pinned);
   dropdown.appendChild(list);
   document.body.appendChild(dropdown);
 
-  document.addEventListener('click', function (event) {
-    const propertySelect = document.getElementById('filterProperty');
+  document.addEventListener('click', function(event) {
+    const unitSelect = document.getElementById('filterUnit');
 
     if (
       !dropdown.contains(event.target) &&
-      !propertySelect.contains(event.target)
+      !unitSelect.contains(event.target)
     ) {
       closeUnitDropdown();
     }
@@ -257,9 +489,9 @@ function openUnitDropdown(units) {
   const pinned = document.getElementById('unitPickerPinned');
   const unitSelect = document.getElementById('filterUnit');
 
-  // Posisi tepat di bawah kolom Unit.
+  // Posisi tepat di bawah kolom Unit
   const rect = unitSelect.getBoundingClientRect();
-  const dropdownWidth = unitSelect.getBoundingClientRect().width;
+  const dropdownWidth = rect.width;
 
   let left = rect.left;
   let top = rect.bottom + 8;
@@ -270,8 +502,8 @@ function openUnitDropdown(units) {
 
   left = Math.max(10, left);
 
-  // Jaga dropdown tetap terlihat di layar.
-  const estimatedHeight = Math.min(300, 60 + (units.length + 2) * 48);
+  // Jaga dropdown tetap terlihat di layar
+  const estimatedHeight = Math.min(300, 60 + (units.length + 1) * 48);
 
   if (top + estimatedHeight > window.innerHeight - 10) {
     top = window.innerHeight - estimatedHeight - 10;
@@ -279,7 +511,7 @@ function openUnitDropdown(units) {
 
   top = Math.max(10, top);
 
-  // Lebar popup = lebar kolom Unit.
+  // Lebar popup mengikuti kolom Unit
   dropdown.style.width = dropdownWidth + 'px';
   dropdown.style.left = left + 'px';
   dropdown.style.top = top + 'px';
@@ -316,18 +548,20 @@ function openUnitDropdown(units) {
       text-overflow: ellipsis;
     `;
 
-    button.addEventListener('mouseenter', function () {
+    button.addEventListener('mouseenter', function() {
       button.style.backgroundColor = '#334155';
     });
 
-    button.addEventListener('mouseleave', function () {
+    button.addEventListener('mouseleave', function() {
       button.style.backgroundColor =
         unitSelect.value === value ? '#334155' : '#1E293B';
     });
 
-    button.addEventListener('click', function () {
+    button.addEventListener('click', function() {
       unitSelect.value = value;
       closeUnitDropdown();
+
+      // Reset halaman dan tampilkan hasil filter
       currentPage = 1;
       renderList();
     });
@@ -335,11 +569,11 @@ function openUnitDropdown(units) {
     container.appendChild(button);
   }
 
-  // PINNED: "Semua Unit"
+  // PINNED: Semua Unit
   addOptionTo(pinned, 'Semua Unit', '');
 
-  // SCROLL: unit-unit
-  units.forEach(function (u) {
+  // SCROLL: daftar Unit
+  units.forEach(function(u) {
     addOptionTo(list, 'Unit ' + u.name, String(u.id));
   });
 
@@ -349,10 +583,16 @@ function openUnitDropdown(units) {
 window.updateUnitOptions = function(showDropdown = true) {
   const propId = document.getElementById('filterProperty').value;
   const unitSelect = document.getElementById('filterUnit');
+
   unitSelect.innerHTML = '<option value="">Semua Unit</option>';
-  
-  const filtered = propId ? allUnits.filter(function (u) { return String(u.propertyId) === propId; }) : allUnits;
-  filtered.forEach(function (u) {
+
+  const filtered = propId
+    ? allUnits.filter(function(u) {
+        return String(u.propertyId) === propId;
+      })
+    : allUnits;
+
+  filtered.forEach(function(u) {
     const opt = document.createElement('option');
     opt.value = u.id;
     opt.textContent = 'Unit ' + u.name;
@@ -373,13 +613,19 @@ async function loadBookings() {
     const res = await apiFetch('/api/bookings');
     allBookings = res.data || [];
     renderList();
-  } catch (err) { console.error(err); }
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 function formatDate(dateStr) {
   if (!dateStr) return '-';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
 }
 
 function hitungMalam(checkIn, checkOut) {
@@ -396,44 +642,44 @@ function renderList() {
   const summaryBadge = document.getElementById('summaryBadge');
 
   // FILTER: HANYA BULAN INI & GUNAKAN WIB
-  const list = allBookings.filter(function (b) {
+  const list = allBookings.filter(function(b) {
     if (b.status === 'cancelled') return false;
-    
+
     // Cek Bulan WIB
     const bCheckIn = getLocalDateStr(b.checkIn);
-    if (bCheckIn.slice(0, 7) !== currentMonth) return false; 
-    
+    if (bCheckIn.slice(0, 7) !== currentMonth) return false;
+
     if (filterProp) {
       const unit = allUnits.find(u => u.id === b.unitId);
       if (!unit || String(unit.propertyId) !== filterProp) return false;
     }
-    
+
     if (filterUnit && String(b.unitId) !== filterUnit) return false;
 
     return true;
   });
 
   list.sort((a, b) => new Date(a.checkIn) - new Date(b.checkIn));
-  
+
   summaryBadge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-indigo-500 mr-2"></span>Total: ' + list.length + ' booking';
 
   if (list.length === 0) {
     container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 font-semibold">Tidak ada booking untuk bulan ini.</div>';
-    renderPagination(1); // Reset pagination jika kosong
+    renderPagination(1);
     return;
   }
 
-  // === LOGIKA PAGINATION (TAMBAHAN) ===
+  // === LOGIKA PAGINATION ===
   const totalPages = Math.ceil(list.length / itemsPerPage);
+
   if (currentPage > totalPages) currentPage = totalPages;
   if (currentPage < 1) currentPage = 1;
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedList = list.slice(startIndex, endIndex);
-  // ====================================
 
-  // Render Kartu (Menggunakan paginatedList) — box disamakan Check-out Today
+  // Render Kartu
   container.innerHTML = paginatedList.map(function(b) {
     const color = OTA_COLORS[b.source] || OTA_COLORS.manual;
     const unitName = (b.unit && b.unit.name) || '-';
@@ -443,15 +689,15 @@ function renderList() {
     const co = formatDate(b.checkOut);
 
     let statusText = 'BOOKED';
+
     if (b.status === 'checked_in') statusText = 'STAY';
     else if (b.status === 'checked_out') statusText = 'CHECK OUT';
     else if (getLocalDateStr(b.checkIn) > getLocalDateStr(now)) statusText = 'UPCOMING';
 
-    // 🔧 FIX: struktur & jarak 100% sama dengan Check-out Today (192px)
     return '<div class="total-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-3 flex flex-col overflow-hidden" ' +
       'style="box-sizing:border-box; height:192px; min-height:192px; max-height:192px; justify-content:flex-start;">' +
-      
-      // HEADER (margin-bottom 8px, sama persis)
+
+      // HEADER
       '<div class="flex items-center justify-between" style="margin-bottom:8px;">' +
         '<div class="flex items-center gap-2">' +
           '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
@@ -460,7 +706,7 @@ function renderList() {
         '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm">' + unitName + '</div>' +
       '</div>' +
 
-      // BODY DETAIL (gap-1, sama persis)
+      // BODY DETAIL
       '<div class="flex flex-col gap-1">' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Guest</span><span class="font-bold text-white truncate max-w-[110px]">' + guest + '</span></div>' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Night</span><span class="font-bold text-white">' + nights + ' malam</span></div>' +
@@ -468,7 +714,7 @@ function renderList() {
         '<div class="flex justify-between text-xs"><span style="color: #F43F5E !important; font-weight: bold;">Check Out</span><span style="color: #F43F5E !important; font-weight: bold;">' + co + '</span></div>' +
       '</div>' +
 
-      // FOOTER STATUS (padding-top 6px, margin-bottom 2px, tinggi baris 18px — sama persis)
+      // FOOTER STATUS
       '<div style="margin-top:auto; border-top:2px solid #64748B; padding-top:6px;">' +
         '<div class="text-blue-400 text-[10px] font-semibold" style="margin-bottom:2px;">Status</div>' +
         '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; height:18px; min-height:18px; line-height:18px; box-sizing:border-box; flex-wrap:nowrap;">' +
@@ -479,11 +725,11 @@ function renderList() {
     '</div>';
   }).join('');
 
-  // Panggil fungsi render tombol pagination
+  // Render tombol pagination
   renderPagination(totalPages || 1);
 }
 
-// === FUNGSI PAGINATION (TAMBAHAN) ===
+// === FUNGSI PAGINATION ===
 function renderPagination(totalPages) {
   const listContainer = document.getElementById('totalList');
   let paginationContainer = document.getElementById('paginationContainer');
@@ -491,13 +737,17 @@ function renderPagination(totalPages) {
   if (!paginationContainer) {
     paginationContainer = document.createElement('div');
     paginationContainer.id = 'paginationContainer';
-    listContainer.parentNode.insertBefore(paginationContainer, listContainer.nextSibling);
+    listContainer.parentNode.insertBefore(
+      paginationContainer,
+      listContainer.nextSibling
+    );
   }
 
-  const pages = Math.max(1, totalPages); 
+  const pages = Math.max(1, totalPages);
   let html = '';
 
   const prevDisabled = currentPage === 1;
+
   html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
 
   const maxVisible = 3;
@@ -510,14 +760,16 @@ function renderPagination(totalPages) {
 
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
-    const btnClass = isActive 
-      ? 'text-blue-400 font-bold' 
+
+    const btnClass = isActive
+      ? 'text-blue-400 font-bold'
       : 'text-slate-400 hover:text-white';
-      
+
     html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
   }
 
   const nextDisabled = currentPage === pages;
+
   html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
 
   paginationContainer.innerHTML = html;
@@ -533,4 +785,5 @@ async function init() {
   await loadFilters();
   await loadBookings();
 }
+
 init();

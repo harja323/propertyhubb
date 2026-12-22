@@ -12,6 +12,7 @@ let allBookings = [];
 let allProperties = [];
 let allUnits = [];
 let datePicker = null;
+let currentUnitOptions = [];
 
 let currentPage = 1;
 let itemsPerPage = 12;
@@ -66,7 +67,7 @@ if (!document.getElementById('pagination-css-fix')) {
       cursor: pointer !important;
     }
 
-    /* 🔧 FIX: samakan ukuran & kunci tinggi box upcoming dengan check-out (192px) */
+    /* FIX: samakan ukuran box upcoming dengan check-out (192px) */
     #upcomingList {
       align-items: start !important;
     }
@@ -128,21 +129,37 @@ async function loadFilters() {
       selectProp.appendChild(opt);
     });
 
+    createPropertyDropdown();
+
     const units = await apiFetch('/api/units');
 
     allUnits = (units.data || []).filter(function(u) {
       return allowedPropIds.includes(String(u.propertyId));
     });
 
+    // Isi pilihan Unit saat data pertama kali selesai dimuat.
+    updateUnitOptions(false);
+
     selectProp.addEventListener('change', function() {
       currentPage = 1;
-      updateUnitOptions();
+      updatePropertyTriggerLabel();
+      closePropertyDropdown();
+      updateUnitOptions(false);
       renderList();
     });
 
-    document.getElementById('filterUnit').addEventListener('change', function() {
-      currentPage = 1;
-      renderList();
+    const unitSelect = document.getElementById('filterUnit');
+
+    unitSelect.addEventListener('pointerdown', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      closePropertyDropdown();
+      openUnitDropdown(currentUnitOptions);
+    });
+
+    unitSelect.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
     });
 
   } catch (err) {
@@ -151,7 +168,270 @@ async function loadFilters() {
 }
 
 // =========================================
-// DROPDOWN UNIT (POPUP: PINNED + SCROLL 2 ITEM)
+// DROPDOWN PROPERTY
+// =========================================
+function createPropertyDropdown() {
+  const select = document.getElementById('filterProperty');
+
+  if (!select || document.getElementById('filterPropertyTrigger')) return;
+
+  const computed = window.getComputedStyle(select);
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.id = 'filterPropertyTrigger';
+  trigger.className = select.className;
+
+  trigger.style.cssText = `
+    width: ${computed.width};
+    height: ${computed.height};
+    box-sizing: ${computed.boxSizing};
+    font-family: ${computed.fontFamily};
+    font-size: ${computed.fontSize};
+    font-weight: ${computed.fontWeight};
+    color: ${computed.color};
+    background-color: ${computed.backgroundColor};
+    border: ${computed.border};
+    border-radius: ${computed.borderRadius};
+    padding: ${computed.padding};
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  `;
+
+  trigger.addEventListener('click', function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    closeUnitDropdown();
+
+    const dropdown = document.getElementById('propertyPickerDropdown');
+
+    if (dropdown && dropdown.style.display === 'flex') {
+      closePropertyDropdown();
+    } else {
+      openPropertyDropdown();
+    }
+  });
+
+  select.parentNode.insertBefore(trigger, select);
+  select.style.display = 'none';
+
+  updatePropertyTriggerLabel();
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'propertyPickerDropdown';
+
+  dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    max-height: 300px;
+    overflow: hidden;
+    background-color: #1E293B;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 99999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-sizing: border-box;
+    color: #F1F5F9;
+    overscroll-behavior: contain;
+    flex-direction: column;
+  `;
+
+  // PINNED: Semua Property selalu terlihat di atas
+  const pinned = document.createElement('div');
+  pinned.id = 'propertyPickerPinned';
+
+  pinned.style.cssText = `
+    background-color: #1E293B;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  `;
+
+  // SCROLL: daftar property
+  const list = document.createElement('div');
+  list.id = 'propertyPickerList';
+
+  list.style.cssText = `
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: #1E293B;
+  `;
+
+  list.style.scrollbarWidth = 'none';
+  list.style.msOverflowStyle = 'none';
+
+  const scrollbarStyle = document.createElement('style');
+  scrollbarStyle.textContent = `
+    #propertyPickerList::-webkit-scrollbar {
+      display: none;
+      width: 0;
+    }
+  `;
+  document.head.appendChild(scrollbarStyle);
+
+  dropdown.appendChild(pinned);
+  dropdown.appendChild(list);
+  document.body.appendChild(dropdown);
+
+  document.addEventListener('click', function(event) {
+    const propertyTrigger = document.getElementById('filterPropertyTrigger');
+
+    if (
+      !dropdown.contains(event.target) &&
+      (!propertyTrigger || !propertyTrigger.contains(event.target))
+    ) {
+      closePropertyDropdown();
+    }
+  });
+
+  window.addEventListener('resize', closePropertyDropdown);
+}
+
+function updatePropertyTriggerLabel() {
+  const trigger = document.getElementById('filterPropertyTrigger');
+  const select = document.getElementById('filterProperty');
+
+  if (!trigger || !select) return;
+
+  const selectedOption = select.options[select.selectedIndex];
+
+  trigger.innerHTML = '';
+
+  const label = document.createElement('span');
+  label.textContent = selectedOption ? selectedOption.textContent : 'Semua Property';
+  label.style.cssText = `
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  `;
+
+  const arrow = document.createElement('span');
+  arrow.textContent = '▾';
+  arrow.style.cssText = `
+    margin-left: 8px;
+    flex-shrink: 0;
+  `;
+
+  trigger.appendChild(label);
+  trigger.appendChild(arrow);
+}
+
+function closePropertyDropdown() {
+  const dropdown = document.getElementById('propertyPickerDropdown');
+
+  if (dropdown) {
+    dropdown.style.display = 'none';
+  }
+}
+
+function openPropertyDropdown() {
+  const dropdown = document.getElementById('propertyPickerDropdown');
+  const trigger = document.getElementById('filterPropertyTrigger');
+  const select = document.getElementById('filterProperty');
+  const list = document.getElementById('propertyPickerList');
+  const pinned = document.getElementById('propertyPickerPinned');
+
+  if (!dropdown || !trigger || !select || !list || !pinned) return;
+
+  const rect = trigger.getBoundingClientRect();
+
+  dropdown.style.width = rect.width + 'px';
+  dropdown.style.left = rect.left + 'px';
+  dropdown.style.top = rect.bottom + 'px';
+
+  pinned.innerHTML = '';
+  list.innerHTML = '';
+
+  function addOptionTo(container, label, value) {
+    const isSelected = select.value === value;
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = (isSelected ? '▸ ' : '') + label;
+    button.setAttribute('aria-selected', String(isSelected));
+
+    button.style.cssText = `
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: #F1F5F9;
+      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      font-size: 13px;
+      font-weight: ${isSelected ? '700' : '500'};
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    `;
+
+    button.addEventListener('mouseenter', function() {
+      button.style.backgroundColor = '#334155';
+    });
+
+    button.addEventListener('mouseleave', function() {
+      button.style.backgroundColor =
+        select.value === value ? '#334155' : '#1E293B';
+    });
+
+    button.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      select.value = value;
+      updatePropertyTriggerLabel();
+      closePropertyDropdown();
+
+      select.dispatchEvent(new Event('change', {
+        bubbles: true
+      }));
+
+      if (value !== '') {
+        setTimeout(function() {
+          openUnitDropdown(currentUnitOptions);
+        }, 100);
+      }
+    });
+
+    container.appendChild(button);
+  }
+
+  // PINNED: Semua Property
+  addOptionTo(pinned, 'Semua Property', '');
+
+  // SCROLL: daftar property
+  Array.from(select.options)
+    .filter(function(option) {
+      return option.value !== '';
+    })
+    .forEach(function(option) {
+      addOptionTo(list, option.textContent, option.value);
+    });
+
+  dropdown.style.display = 'flex';
+}
+
+// =========================================
+// DROPDOWN UNIT
 // =========================================
 function createUnitDropdown() {
   if (document.getElementById('unitPickerDropdown')) return;
@@ -159,7 +439,7 @@ function createUnitDropdown() {
   const dropdown = document.createElement('div');
   dropdown.id = 'unitPickerDropdown';
 
-    dropdown.style.cssText = `
+  dropdown.style.cssText = `
     display: none;
     position: fixed;
     width: auto;
@@ -175,16 +455,6 @@ function createUnitDropdown() {
     overscroll-behavior: contain;
   `;
 
-  const title = document.createElement('div');
-  title.textContent = 'Pilih Unit';
-  title.style.cssText = `
-    color: #F1F5F9;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px;
-    background-color: #1E293B;
-  `;
-
   // PINNED: "Semua Unit" selalu terlihat di atas
   const pinned = document.createElement('div');
   pinned.id = 'unitPickerPinned';
@@ -198,12 +468,12 @@ function createUnitDropdown() {
     gap: 4px;
   `;
 
-  // SCROLL: unit-unit (2 item terlihat)
+  // SCROLL: unit-unit
   const list = document.createElement('div');
   list.id = 'unitPickerList';
 
-    list.style.cssText = `
-    max-height: 96px;
+  list.style.cssText = `
+    max-height: 240px;
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -225,17 +495,20 @@ function createUnitDropdown() {
   `;
   document.head.appendChild(scrollbarStyle);
 
-  dropdown.appendChild(title);
   dropdown.appendChild(pinned);
   dropdown.appendChild(list);
   document.body.appendChild(dropdown);
 
-  document.addEventListener('click', function (event) {
-    const propertySelect = document.getElementById('filterProperty');
+  document.addEventListener('click', function(event) {
+    const propertyTrigger = document.getElementById('filterPropertyTrigger');
+    const propertyDropdown = document.getElementById('propertyPickerDropdown');
+    const unitSelect = document.getElementById('filterUnit');
 
     if (
       !dropdown.contains(event.target) &&
-      !propertySelect.contains(event.target)
+      !unitSelect.contains(event.target) &&
+      (!propertyTrigger || !propertyTrigger.contains(event.target)) &&
+      (!propertyDropdown || !propertyDropdown.contains(event.target))
     ) {
       closeUnitDropdown();
     }
@@ -368,6 +641,7 @@ window.updateUnitOptions = function(showDropdown = true) {
   });
 
   unitSelect.value = '';
+  currentUnitOptions = filtered;
 
   if (showDropdown && propId) {
     openUnitDropdown(filtered);
@@ -469,11 +743,11 @@ function renderList() {
     const diffHours = (currentTime - createdAt) / (1000 * 60 * 60);
     const isNewBooking = diffHours <= 24;
 
-    // 🔧 FIX: struktur & jarak 100% sama dengan Check-out Today (192px)
+    // FIX: struktur & jarak sama dengan Check-out Today (192px)
     return '<div class="upcoming-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-3 flex flex-col overflow-hidden" ' +
       'style="box-sizing:border-box; height:192px; min-height:192px; max-height:192px; justify-content:flex-start;">' +
 
-      // HEADER (margin-bottom 8px, sama persis)
+      // HEADER
       '<div class="flex items-center justify-between" style="margin-bottom:8px;">' +
         '<div class="flex items-center gap-2">' +
           '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px]" style="background:' + color.bg + '">' + color.label.substring(0,2) + '</div>' +
@@ -482,7 +756,7 @@ function renderList() {
         '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm">' + unitName + '</div>' +
       '</div>' +
 
-      // BODY DETAIL (gap-1, sama persis)
+      // BODY DETAIL
       '<div class="flex flex-col gap-1">' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Guest</span><span class="font-bold text-white truncate max-w-[110px]">' + guest + '</span></div>' +
         '<div class="flex justify-between text-xs text-gray-300"><span>Night</span><span class="font-bold text-white">' + nights + ' malam</span></div>' +
@@ -490,7 +764,7 @@ function renderList() {
         '<div class="flex justify-between text-xs"><span style="color: #F43F5E !important; font-weight: bold;">Check Out</span><span style="color: #F43F5E !important; font-weight: bold;">' + co + '</span></div>' +
       '</div>' +
 
-      // FOOTER STATUS (padding-top 6px, margin-bottom 2px, tinggi baris 18px — sama persis)
+      // FOOTER STATUS
       '<div style="margin-top:auto; border-top:2px solid #64748B; padding-top:6px;">' +
         '<div class="text-blue-400 text-[10px] font-semibold" style="margin-bottom:2px;">Status</div>' +
         '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; height:18px; min-height:18px; line-height:18px; box-sizing:border-box; flex-wrap:nowrap;">' +
