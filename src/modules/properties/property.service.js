@@ -7,7 +7,9 @@ async function create(data) {
 
   let unitsData = [];
   if (data.units && Array.isArray(data.units)) {
-    unitsData = data.units.map(function(u) { return { name: u.name }; });
+    unitsData = data.units
+      .map(function(u) { return { name: (u.name || '').trim() }; })
+      .filter(function(u) { return u.name !== ''; });
   }
 
   return prisma.property.create({
@@ -19,18 +21,19 @@ async function create(data) {
       phone: data.phone || null,
       timezone: data.timezone || 'Asia/Jakarta',
       status: data.status || 'active',
-      userId: data.userId || null, // <--- Simpan pemiliknya
+      userId: data.userId || null,
       units: { create: unitsData }
     },
+    include: { units: true },
   });
 }
 
 async function list(user) {
   // Satpam Data: Kalau bukan admin, cuma boleh liat punya sendiri
   const whereClause = { status: { not: 'deleted' } };
-  
+
   if (user && user.role !== 'admin') {
-    whereClause.userId = user.id; 
+    whereClause.userId = user.id;
   }
 
   return prisma.property.findMany({
@@ -41,11 +44,11 @@ async function list(user) {
 }
 
 async function getById(id, user) {
-  const property = await prisma.property.findUnique({ 
+  const property = await prisma.property.findUnique({
     where: { id },
-    include: { units: true }
+    include: { units: { where: { status: { not: 'deleted' } } } }
   });
-  
+
   if (!property || property.status === 'deleted') {
     const e = new Error('Properti tidak ditemukan'); e.statusCode = 404; throw e;
   }
@@ -59,9 +62,9 @@ async function getById(id, user) {
 }
 
 async function update(id, data, user) {
-  // Panggil getById dengan user biar dicek aksesnya
+  // Cek akses dulu (lempar error kalau bukan admin dan bukan pemilik)
   await getById(id, user);
-  
+
   const patch = {};
   if (data.name !== undefined) patch.name = data.name;
   if (data.address !== undefined) patch.address = data.address;
@@ -73,45 +76,105 @@ async function update(id, data, user) {
   // Hanya Admin yang boleh mindahin kepemilikan properti
   if (data.userId !== undefined && user.role === 'admin') patch.userId = data.userId;
 
-  const updatedProp = await prisma.property.update({
-    where: { id: Number(id) },
-    data: patch,
-  });
+  // Bungkus seluruh perubahan dalam transaksi:
+  // kalau satu gagal, semua di-rollback biar data nggak setengah-setengah
+  return prisma.$transaction(async (tx) => {
+    // 1) Update data properti
+    await tx.property.update({
+      where: { id: Number(id) },
+      data: patch,
+    });
 
-  if (data.units && Array.isArray(data.units)) {
-    const existingUnits = await prisma.unit.findMany({ where: { propertyId: Number(id) } });
-    const incomingIds = data.units.filter(u => u.id).map(u => Number(u.id));
+    // 2) Sinkronisasi daftar unit (kalau payload bawa units)
+    if (data.units && Array.isArray(data.units)) {
+      const existingUnits = await tx.unit.findMany({
+        where: { propertyId: Number(id), status: { not: 'deleted' } }
+      });
+      const incomingIds = data.units
+        .filter(u => u.id)
+        .map(u => Number(u.id));
 
-    for (const ex of existingUnits) {
-      if (!incomingIds.includes(ex.id)) {
-        const hasBooking = await prisma.booking.findFirst({ where: { unitId: ex.id } });
-        if (!hasBooking) {
-          await prisma.unit.delete({ where: { id: ex.id } });
+      // 2a) Unit yang dihapus di form (ada di DB, nggak ada di payload)
+      for (const ex of existingUnits) {
+        if (!incomingIds.includes(ex.id)) {
+          // Cek apakah unit punya booking (termasuk checked_out / cancelled)
+          // Kalau ada → soft delete (biar booking history tetap valid)
+          const hasAnyBooking = await tx.booking.findFirst({
+            where: { unitId: ex.id }
+          });
+
+          if (hasAnyBooking) {
+            // Soft delete + rename supaya nggak bentrok @@unique([propertyId, name])
+            const suffix = '__deleted_' + Date.now() + '_' + ex.id;
+            await tx.unit.update({
+              where: { id: ex.id },
+              data: {
+                status: 'deleted',
+                name: ex.name + suffix
+              }
+            });
+          } else {
+            // Aman: hard delete (nggak ada booking, nggak ada FK yang bakal cascade)
+            await tx.unit.delete({ where: { id: ex.id } });
+          }
+        }
+      }
+
+      // ==========================================================
+      // 2a.5) VALIDASI ANTI-IDOR (fail-fast)
+      // Semua u.id di payload HARUS benar-benar milik properti ini.
+      // Kalau nggak, throw → transaksi rollback, unit properti lain aman.
+      // ==========================================================
+      const validUnitIds = new Set(existingUnits.map(u => u.id));
+
+      for (const u of data.units) {
+        if (u.id) {
+          const uid = Number(u.id);
+          if (!validUnitIds.has(uid)) {
+            const e = new Error('Unit #' + uid + ' tidak ditemukan di properti ini');
+            e.statusCode = 404;
+            throw e;
+          }
+        } else {
+          const newName = (u.name || '').trim();
+          if (!newName) {
+            const e = new Error('Nama unit wajib diisi');
+            e.statusCode = 400;
+            throw e;
+          }
+        }
+      }
+
+      // 2b) Update / create unit dari payload
+      for (const u of data.units) {
+        if (u.id) {
+          await tx.unit.update({
+            where: { id: Number(u.id) },
+            data: { name: (u.name || '').trim() }
+          });
+        } else {
+          await tx.unit.create({
+            data: { name: (u.name || '').trim(), propertyId: Number(id) }
+          });
         }
       }
     }
 
-    for (const u of data.units) {
-      if (u.id) {
-        await prisma.unit.update({
-          where: { id: Number(u.id) },
-          data: { name: u.name }
-        });
-      } else {
-        await prisma.unit.create({
-          data: { name: u.name, propertyId: Number(id) }
-        });
-      }
-    }
-  }
-
-  return updatedProp;
+    // 3) Return properti + units terkini (yang aktif aja)
+    return tx.property.findUnique({
+      where: { id: Number(id) },
+      include: { units: { where: { status: { not: 'deleted' } } } }
+    });
+  });
 }
 
 async function remove(id, user) {
   await getById(id, user); // Cek akses dulu
 
-  const units = await prisma.unit.findMany({ where: { propertyId: id }, select: { id: true } });
+  const units = await prisma.unit.findMany({
+    where: { propertyId: id },
+    select: { id: true }
+  });
   const unitIds = units.map(function (u) { return u.id; });
 
   await prisma.$transaction([

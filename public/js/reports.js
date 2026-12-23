@@ -1,5 +1,47 @@
 if (!requireAuth()) throw new Error('Not logged in');
 
+// =========================================
+// HIDE SCROLLBAR GLOBAL + AUTOFILL GELAP
+// =========================================
+if (!document.getElementById('reports-global-css')) {
+  const style = document.createElement('style');
+  style.id = 'reports-global-css';
+  style.innerHTML = `
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html, body {
+      overflow-x: clip !important;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    select:-webkit-autofill,
+    textarea:-webkit-autofill,
+    input:autofill,
+    select:autofill,
+    textarea:autofill {
+      -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+      box-shadow: 0 0 0 1000px #0F172A inset !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+      transition: background-color 99999s ease-in-out 0s !important;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 let allUnits = [];
 let autoRefreshInterval = null;
 
@@ -35,14 +77,24 @@ async function loadFilters() {
 }
 
 // ==================
-// DROPDOWN UNIT (POPUP: PINNED + SCROLL 2 ITEM)
+// SHARED DROPDOWN BUILDER (TANPA TITLE)
 // ==================
-function createUnitDropdown() {
-  if (document.getElementById('unitPickerDropdown')) return;
+function buildCustomDropdown(cfg) {
+  const {
+    idPrefix,
+    pinnedText,
+    selectId,
+    onAfterPick,
+  } = cfg;
+
+  const dropdownId = idPrefix + 'PickerDropdown';
+  const pinnedId = idPrefix + 'PickerPinned';
+  const listId = idPrefix + 'PickerList';
+
+  if (document.getElementById(dropdownId)) return;
 
   const dropdown = document.createElement('div');
-  dropdown.id = 'unitPickerDropdown';
-
+  dropdown.id = dropdownId;
   dropdown.style.cssText = `
     display: none;
     position: fixed;
@@ -59,19 +111,9 @@ function createUnitDropdown() {
     overscroll-behavior: contain;
   `;
 
-  const title = document.createElement('div');
-  title.textContent = 'Pilih Unit';
-  title.style.cssText = `
-    color: #F1F5F9;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px;
-    background-color: #1E293B;
-  `;
-
-  // PINNED: "Semua Unit" selalu terlihat di atas
+  // PINNED
   const pinned = document.createElement('div');
-  pinned.id = 'unitPickerPinned';
+  pinned.id = pinnedId;
   pinned.style.cssText = `
     background-color: #1E293B;
     border-bottom: 1px solid #334155;
@@ -82,10 +124,9 @@ function createUnitDropdown() {
     gap: 4px;
   `;
 
-  // SCROLL: unit-unit (2 item terlihat)
+  // LIST
   const list = document.createElement('div');
-  list.id = 'unitPickerList';
-
+  list.id = listId;
   list.style.cssText = `
     max-height: 96px;
     overflow-y: auto;
@@ -95,64 +136,108 @@ function createUnitDropdown() {
     gap: 4px;
     background-color: #1E293B;
   `;
-
-  // Sembunyikan scrollbar, tetapi scroll tetap aktif.
   list.style.scrollbarWidth = 'none';
   list.style.msOverflowStyle = 'none';
 
   const style = document.createElement('style');
   style.textContent = `
-    #unitPickerList::-webkit-scrollbar {
+    #${listId}::-webkit-scrollbar {
       display: none;
       width: 0;
     }
   `;
   document.head.appendChild(style);
 
-  dropdown.appendChild(title);
   dropdown.appendChild(pinned);
   dropdown.appendChild(list);
   document.body.appendChild(dropdown);
 
   document.addEventListener('click', function (event) {
-    const propertySelect = document.getElementById('filterProperty');
-
+    const select = document.getElementById(selectId);
+    if (!select) return;
     if (
       !dropdown.contains(event.target) &&
-      !propertySelect.contains(event.target)
+      !select.contains(event.target)
     ) {
-      closeUnitDropdown();
+      dropdown.style.display = 'none';
     }
   });
 
-  window.addEventListener('resize', closeUnitDropdown);
-}
-
-// ==================
-// CLOSE DROPDOWN
-// ==================
-function closeUnitDropdown() {
-  const dropdown = document.getElementById('unitPickerDropdown');
-
-  if (dropdown) {
+  window.addEventListener('resize', function () {
     dropdown.style.display = 'none';
-  }
+  });
+
+  cfg._dropdown = dropdown;
+  cfg._pinned = pinned;
+  cfg._list = list;
+
+  return dropdown;
 }
 
-// ==================
-// OPEN DROPDOWN
-// ==================
-function openUnitDropdown(units) {
-  createUnitDropdown();
+function addOptionButton(cfg, container, label, value) {
+  const select = document.getElementById(cfg.selectId);
+  const isSelected = select.value === value;
 
-  const dropdown = document.getElementById('unitPickerDropdown');
-  const list = document.getElementById('unitPickerList');
-  const pinned = document.getElementById('unitPickerPinned');
-  const unitSelect = document.getElementById('filterUnit');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = (isSelected ? '▸ ' : '') + label;
+  button.setAttribute('aria-selected', String(isSelected));
 
-  // Posisi tepat di bawah kolom Unit.
-  const rect = unitSelect.getBoundingClientRect();
-  const dropdownWidth = unitSelect.getBoundingClientRect().width;
+  button.style.cssText = `
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 7px;
+    color: #F1F5F9;
+    background-color: ${isSelected ? '#334155' : '#1E293B'};
+    font-size: 13px;
+    font-weight: ${isSelected ? '700' : '500'};
+    cursor: pointer;
+    border: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  `;
+
+  button.addEventListener('mouseenter', function () {
+    button.style.backgroundColor = '#334155';
+  });
+
+  button.addEventListener('mouseleave', function () {
+    button.style.backgroundColor =
+      select.value === value ? '#334155' : '#1E293B';
+  });
+
+  button.addEventListener('click', function (event) {
+    // Kunci: cegah click bubble ke document
+    // supaya dropdown baru (misal unit) yang auto-open tidak langsung ditutup
+    event.stopPropagation();
+
+    select.value = value;
+    cfg._dropdown.style.display = 'none';
+
+    if (typeof cfg.onAfterPick === 'function') {
+      cfg.onAfterPick(select, value);
+    }
+  });
+
+  container.appendChild(button);
+}
+
+function openCustomDropdown(cfg) {
+  buildCustomDropdown(cfg);
+
+  const dropdown = cfg._dropdown;
+  const pinned = cfg._pinned;
+  const list = cfg._list;
+  const select = document.getElementById(cfg.selectId);
+
+  const rect = select.getBoundingClientRect();
+  const dropdownWidth = rect.width;
 
   let left = rect.left;
   let top = rect.bottom + 8;
@@ -160,20 +245,17 @@ function openUnitDropdown(units) {
   if (left + dropdownWidth > window.innerWidth - 10) {
     left = window.innerWidth - dropdownWidth - 10;
   }
-
   left = Math.max(10, left);
 
-  // Jaga dropdown agar tetap terlihat di layar.
-  // +2: satu baris pinned + satu baris title.
-  const estimatedHeight = Math.min(300, 60 + (units.length + 2) * 48);
+  const listItems = Array.from(select.options).filter(o => o.value !== '');
+  // +1 untuk pinned (title sudah dihapus)
+  const estimatedHeight = Math.min(300, 60 + (listItems.length + 1) * 48);
 
   if (top + estimatedHeight > window.innerHeight - 10) {
     top = window.innerHeight - estimatedHeight - 10;
   }
-
   top = Math.max(10, top);
 
-  // Lebar popup = lebar kolom Unit.
   dropdown.style.width = dropdownWidth + 'px';
   dropdown.style.left = left + 'px';
   dropdown.style.top = top + 'px';
@@ -181,62 +263,79 @@ function openUnitDropdown(units) {
   pinned.innerHTML = '';
   list.innerHTML = '';
 
-  function addOptionTo(container, label, value) {
-    const isSelected = unitSelect.value === value;
+  addOptionButton(cfg, pinned, cfg.pinnedText, '');
 
-    const button = document.createElement('button');
-
-    button.type = 'button';
-    button.textContent = (isSelected ? '▸ ' : '') + label;
-    button.setAttribute('aria-selected', String(isSelected));
-
-    button.style.cssText = `
-      display: block;
-      width: 100%;
-      min-height: 44px;
-      flex-shrink: 0;
-      box-sizing: border-box;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 7px;
-      color: #F1F5F9;
-      background-color: ${isSelected ? '#334155' : '#1E293B'};
-      font-size: 13px;
-      font-weight: ${isSelected ? '700' : '500'};
-      cursor: pointer;
-      border: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    `;
-
-    button.addEventListener('mouseenter', function () {
-      button.style.backgroundColor = '#334155';
-    });
-
-    button.addEventListener('mouseleave', function () {
-      button.style.backgroundColor =
-        unitSelect.value === value ? '#334155' : '#1E293B';
-    });
-
-    button.addEventListener('click', function () {
-      unitSelect.value = value;
-      closeUnitDropdown();
-      fetchReport();
-    });
-
-    container.appendChild(button);
-  }
-
-  // PINNED: "Semua Unit"
-  addOptionTo(pinned, 'Semua Unit', '');
-
-  // SCROLL: unit-unit
-  units.forEach(function (u) {
-    addOptionTo(list, 'Unit ' + u.name, String(u.id));
+  listItems.forEach(function (opt) {
+    addOptionButton(cfg, list, opt.textContent, opt.value);
   });
 
   dropdown.style.display = 'block';
+}
+
+function closeCustomDropdown(cfg) {
+  if (cfg && cfg._dropdown) {
+    cfg._dropdown.style.display = 'none';
+  }
+}
+
+// ==================
+// KONFIGURASI 3 DROPDOWN
+// ==================
+const propertyDropdownCfg = {
+  idPrefix: 'property',
+  pinnedText: 'Semua Property',
+  selectId: 'filterProperty',
+  onAfterPick: function(select, value) {
+    // Update unit list + auto-open dropdown unit
+    if (typeof window.updateUnitOptions === 'function') {
+      window.updateUnitOptions(true);
+    } else {
+      // Fallback: dispatch change (biar HTML onchange yang handle)
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+};
+
+const unitDropdownCfg = {
+  idPrefix: 'unit',
+  pinnedText: 'Semua Unit',
+  selectId: 'filterUnit',
+  onAfterPick: function() {
+    fetchReport();
+  }
+};
+
+const otaDropdownCfg = {
+  idPrefix: 'ota',
+  pinnedText: 'Semua OTA',
+  selectId: 'filterOta',
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+// ==================
+// WRAPPER (kompatibilitas)
+// ==================
+function closePropertyDropdown() { closeCustomDropdown(propertyDropdownCfg); }
+function openPropertyDropdown() {
+  closeCustomDropdown(unitDropdownCfg);
+  closeCustomDropdown(otaDropdownCfg);
+  openCustomDropdown(propertyDropdownCfg);
+}
+
+function closeUnitDropdown() { closeCustomDropdown(unitDropdownCfg); }
+function openUnitDropdown(units) {
+  closeCustomDropdown(propertyDropdownCfg);
+  closeCustomDropdown(otaDropdownCfg);
+  openCustomDropdown(unitDropdownCfg);
+}
+
+function closeOtaDropdown() { closeCustomDropdown(otaDropdownCfg); }
+function openOtaDropdown() {
+  closeCustomDropdown(propertyDropdownCfg);
+  closeCustomDropdown(unitDropdownCfg);
+  openCustomDropdown(otaDropdownCfg);
 }
 
 // ==================
@@ -410,6 +509,51 @@ window.fetchReport = async function () {
 };
 
 // ==================
+// BIND POINTERDOWN → BUKA CUSTOM DROPDOWN
+// ==================
+function bindCustomDropdownTriggers() {
+  const propSelect = document.getElementById('filterProperty');
+  const unitSelect = document.getElementById('filterUnit');
+  const otaSelect = document.getElementById('filterOta');
+
+  if (propSelect) {
+    propSelect.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openPropertyDropdown();
+    });
+    propSelect.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+
+  if (unitSelect) {
+    unitSelect.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openUnitDropdown();
+    });
+    unitSelect.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+
+  if (otaSelect) {
+    otaSelect.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openOtaDropdown();
+    });
+    otaSelect.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+}
+
+// ==================
 // AUTO-CALCULATE SAAT FILTER BERUBAH
 // ==================
 function bindAutoCalculate() {
@@ -455,6 +599,7 @@ function startAutoRefresh() {
 // ==================
 async function init() {
   await loadFilters();
+  bindCustomDropdownTriggers();
   bindAutoCalculate();
   await fetchReport();
   startAutoRefresh();

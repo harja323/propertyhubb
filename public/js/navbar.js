@@ -233,6 +233,101 @@
       display: none;
     }
 
+    /* ============================================
+       iOS LIQUID GLASS THEME (GLOBAL)
+       ============================================ */
+
+    /* 1) Ambient background — blob cyan + indigo + purple */
+    body {
+      background-color: #0F172A !important;
+      background-image:
+        radial-gradient(900px circle at 8% 8%,    rgba(6, 182, 212, 0.32), transparent 55%),
+        radial-gradient(800px circle at 92% 18%,  rgba(99, 102, 241, 0.36), transparent 55%),
+        radial-gradient(1000px circle at 50% 100%, rgba(139, 92, 246, 0.28), transparent 60%),
+        radial-gradient(600px circle at 88% 92%,  rgba(6, 182, 212, 0.26), transparent 55%) !important;
+      background-attachment: fixed !important;
+      background-repeat: no-repeat !important;
+    }
+
+    /* 2) Header — glass */
+    header {
+      background: rgba(15, 23, 42, 0.35) !important;
+      backdrop-filter: blur(24px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    /* 3) Sidebar desktop + drawer mobile — glass */
+    #desktopSidebar,
+    #mobileDrawer {
+      background: rgba(11, 17, 32, 0.32) !important;
+      backdrop-filter: blur(24px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+
+    /* 4) Semua kartu — glass bening */
+    .glass-card,
+    .property-card,
+    .booking-card,
+    .checkin-card,
+    .checkout-card,
+    .inhouse-card,
+    .total-card,
+    .upcoming-card,
+    #availabilityList > div,
+    #propertyList > .property-card {
+      background: rgba(30, 41, 59, 0.30) !important;
+      backdrop-filter: blur(20px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    }
+
+    /* Khusus property card — tetap ada border biru */
+    #propertyList > .property-card {
+      border: 2px solid rgba(59, 130, 246, 0.50) !important;
+    }
+
+    /* 5) Semua modal — glass bening tapi tetap fokus */
+    #modalProp > div,
+    #modalAddUnit > div,
+    #modalIcal > div,
+    #modalUser > div,
+    #modalStat > div,
+    #modalChangeEmail > div,
+    #modalChangePwd > div,
+    #modalEvent > div {
+      background: rgba(30, 41, 59, 0.50) !important;
+      backdrop-filter: blur(28px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+
+    /* 6) Input / select / textarea — semi transparan, tetap kebaca */
+    input,
+    select,
+    textarea {
+      background: rgba(15, 23, 42, 0.55) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+
+    /* 7) Toast — glass */
+    .custom-toast {
+      background: rgba(17, 24, 39, 0.60) !important;
+      backdrop-filter: blur(20px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+
     @media (min-width: 768px) {
       .user-name {
         display: inline-block !important;

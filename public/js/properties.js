@@ -1,7 +1,6 @@
 if (!requireAuth()) throw new Error('Not logged in');
 const currentUser = getUser();
 
-// Sembunyikan tombol tambah kalau bukan admin
 if (currentUser && currentUser.role !== 'admin') {
   const addBtn = document.getElementById('btnAddProperty');
   if (addBtn) addBtn.style.display = 'none';
@@ -10,7 +9,7 @@ if (currentUser && currentUser.role !== 'admin') {
 let allProps = [];
 let isDeletingProperty = false;
 
-// --- VARIABEL PAGINATION (TAMBAHAN) ---
+// --- VARIABEL PAGINATION ---
 let currentPage = 1;
 let itemsPerPage = 12;
 
@@ -34,6 +33,11 @@ window.addEventListener('resize', function () {
 });
 // ----------------------------------------
 
+// --- VARIABEL FILTER ---
+let searchQuery = '';
+let filterOwner = '';
+// ----------------------------------------
+
 // Fungsi keamanan: Mencegah XSS
 function escapeHTML(str) {
   if (str === null || str === undefined) return '';
@@ -50,14 +54,247 @@ function escapeHTML(str) {
 }
 
 // =====================================================
-// VISUAL FIX: PROPERTY CARD + PAGINATION
-// Warna disamakan dengan Availability
-// Ukuran dan layout asli tetap dipertahankan (204px)
+// CUSTOM CONFIRM MODAL (SERAGAM DGN UNITS/USERS)
+// =====================================================
+function customConfirm(message, options = {}) {
+  return new Promise(function (resolve) {
+    const title = options.title || 'Konfirmasi';
+    const confirmText = options.confirmText || 'Ya, Hapus';
+    const cancelText = options.cancelText || 'Batal';
+    const confirmColor = options.confirmColor || '#ef4444';
+
+    // Pastikan animasi ada
+    if (!document.getElementById('confirm-anim-css')) {
+      const st = document.createElement('style');
+      st.id = 'confirm-anim-css';
+      st.textContent = `
+        @keyframes confirmFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes confirmPopIn {
+          from { opacity: 0; transform: translateY(8px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    const overlay = document.createElement('div');
+    overlay.id = 'customConfirmOverlay';
+    overlay.style.cssText = `
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: confirmFadeIn 0.18s ease;
+    `;
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      width: 100%;
+      max-width: 380px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 22px;
+      box-sizing: border-box;
+      animation: confirmPopIn 0.2s ease;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #F8FAFC;
+    `;
+
+    modal.innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div style="
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
+          background: ${confirmColor}1f;
+          color: ${confirmColor};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          font-weight: 800;
+          font-size: 18px;
+        ">!</div>
+        <div style="font-size: 16px; font-weight: 800; color: #F8FAFC;">
+          ${title}
+        </div>
+      </div>
+
+      <div style="
+        font-size: 13px;
+        line-height: 1.6;
+        color: #94A3B8;
+        margin-bottom: 20px;
+        word-break: break-word;
+      ">
+        ${message}
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" id="confirmCancelBtn" style="
+          padding: 10px 16px;
+          border-radius: 10px;
+          border: 1px solid #475569;
+          background: transparent;
+          color: #CBD5E1;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        ">${cancelText}</button>
+
+        <button type="button" id="confirmOkBtn" style="
+          padding: 10px 16px;
+          border-radius: 10px;
+          border: none;
+          background: ${confirmColor};
+          color: #FFFFFF;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        ">${confirmText}</button>
+      </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    const cancelBtn = modal.querySelector('#confirmCancelBtn');
+    const okBtn = modal.querySelector('#confirmOkBtn');
+
+    function cleanup(result) {
+      document.removeEventListener('keydown', onKeyDown);
+      overlay.remove();
+      resolve(result);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') cleanup(false);
+      if (e.key === 'Enter') cleanup(true);
+    }
+
+    cancelBtn.addEventListener('click', function () { cleanup(false); });
+    okBtn.addEventListener('click', function () { cleanup(true); });
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) cleanup(false);
+    });
+
+    document.addEventListener('keydown', onKeyDown);
+
+    setTimeout(function () { okBtn.focus(); }, 30);
+  });
+}
+
+// =====================================================
+// VALIDASI REAL-TIME: TOMBOL SIMPAN DISABLED SAAT ERROR
+// =====================================================
+function getCustomFormErrors() {
+  const unitRows = document.querySelectorAll('.unit-row');
+  const unitNames = [];
+  const emptyRowNumbers = [];
+
+  unitRows.forEach(function (row, idx) {
+    const nameEl = row.querySelector('.unit-name-input');
+    const name = (nameEl ? nameEl.value : '').trim();
+
+    if (name === '') {
+      emptyRowNumbers.push(idx + 1);
+    } else {
+      unitNames.push(name.toLowerCase().replace(/\s+/g, ' '));
+    }
+  });
+
+  const errors = [];
+
+  if (emptyRowNumbers.length > 0) {
+    const info = emptyRowNumbers.length === 1
+      ? 'Unit baris ke-' + emptyRowNumbers[0]
+      : 'Unit baris ke-' + emptyRowNumbers.join(', ');
+    errors.push(info + ' belum diberi nama');
+  }
+
+  const hasDup = new Set(unitNames).size !== unitNames.length;
+  if (hasDup) {
+    errors.push('Ada nama unit yang sama');
+  }
+
+  return errors;
+}
+
+function updateSaveBtnState() {
+  const btn = document.querySelector('#formProp button[type="submit"]');
+  if (!btn) return;
+
+  // Jangan ganggu saat request sedang berjalan
+  if (btn.dataset.saving === '1') return;
+
+  const errors = getCustomFormErrors();
+
+  if (errors.length > 0) {
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.style.cursor = 'not-allowed';
+    btn.title = errors.join(' • ');
+  } else {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+    btn.title = '';
+  }
+}
+// =====================================================
+
+// =====================================================
+// CSS: CARD + PAGINATION + HIDE SCROLLBAR + AUTOFILL
 // =====================================================
 if (!document.getElementById('property-card-fix')) {
   const style = document.createElement('style');
   style.id = 'property-card-fix';
   style.innerHTML = `
+    ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html, body {
+      overflow-x: clip !important;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    textarea:-webkit-autofill,
+    textarea:-webkit-autofill:hover,
+    textarea:-webkit-autofill:focus,
+    textarea:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+      box-shadow: 0 0 0 1000px #0F172A inset !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+      transition: background-color 99999s ease-in-out 0s !important;
+    }
+
     main {
       position: relative !important;
       padding-bottom: 90px !important;
@@ -71,7 +308,7 @@ if (!document.getElementById('property-card-fix')) {
       gap: 4px !important;
       margin: 0 !important;
       padding: 0 !important;
-      z-index: 9999 !important;
+      z-index: 40 !important;
     }
 
     #paginationContainer button {
@@ -142,11 +379,248 @@ if (!document.getElementById('property-card-fix')) {
   document.head.appendChild(style);
 }
 
+// =====================================================
+// OWNER DROPDOWN (CUSTOM GELAP)
+// =====================================================
+let ownerDropdownCfg = null;
+
+function buildOwnerDropdown() {
+  if (document.getElementById('ownerPickerDropdown')) return;
+
+  const select = document.getElementById('filterOwner');
+  if (!select) return;
+
+  const wrap = select.parentElement;
+  wrap.style.position = 'relative';
+
+  select.style.display = 'none';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.id = 'ownerFilterTrigger';
+  trigger.style.cssText = `
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 12px;
+    background-color: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #F8FAFC;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+  `;
+
+  const label = document.createElement('span');
+  label.id = 'ownerFilterLabel';
+  label.textContent = 'Semua Owner';
+  label.style.cssText = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
+
+  const arrow = document.createElement('span');
+  arrow.textContent = '▾';
+  arrow.style.cssText = 'opacity: 0.6; font-size: 10px; margin-left: 8px; flex-shrink: 0;';
+
+  trigger.appendChild(label);
+  trigger.appendChild(arrow);
+  wrap.appendChild(trigger);
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'ownerPickerDropdown';
+  dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    background-color: #1E293B;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 99999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-sizing: border-box;
+    color: #F1F5F9;
+    overscroll-behavior: contain;
+  `;
+
+  const list = document.createElement('div');
+  list.id = 'ownerPickerList';
+  list.style.cssText = `
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: #1E293B;
+  `;
+  list.style.scrollbarWidth = 'none';
+  list.style.msOverflowStyle = 'none';
+
+  dropdown.appendChild(list);
+  document.body.appendChild(dropdown);
+
+  trigger.addEventListener('click', function (e) {
+    e.stopPropagation();
+
+    if (dropdown.style.display === 'block') {
+      dropdown.style.display = 'none';
+      return;
+    }
+
+    openOwnerDropdown();
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!dropdown.contains(e.target) && !trigger.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    dropdown.style.display = 'none';
+  });
+
+  ownerDropdownCfg = { trigger, dropdown, list, label, select };
+}
+
+function updateOwnerTriggerLabel() {
+  if (!ownerDropdownCfg) return;
+  const { select, label } = ownerDropdownCfg;
+  const opt = select.options[select.selectedIndex];
+  label.textContent = opt ? opt.textContent : 'Semua Owner';
+}
+
+function openOwnerDropdown() {
+  if (!ownerDropdownCfg) return;
+  const { trigger, dropdown, list, select } = ownerDropdownCfg;
+
+  const rect = trigger.getBoundingClientRect();
+  const width = rect.width;
+
+  let left = rect.left;
+  let top = rect.bottom + 8;
+
+  if (left + width > window.innerWidth - 10) {
+    left = window.innerWidth - width - 10;
+  }
+  left = Math.max(10, left);
+
+  dropdown.style.width = width + 'px';
+  dropdown.style.left = left + 'px';
+  dropdown.style.top = top + 'px';
+
+  list.innerHTML = '';
+
+  Array.from(select.options).forEach(function (opt) {
+    const isSelected = select.value === opt.value;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = (isSelected ? '▸ ' : '') + opt.textContent;
+    btn.style.cssText = `
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: #F1F5F9;
+      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      font-size: 13px;
+      font-weight: ${isSelected ? '700' : '500'};
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    `;
+
+    btn.addEventListener('mouseenter', function () {
+      btn.style.backgroundColor = '#334155';
+    });
+
+    btn.addEventListener('mouseleave', function () {
+      btn.style.backgroundColor = select.value === opt.value ? '#334155' : '#1E293B';
+    });
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      select.value = opt.value;
+      updateOwnerTriggerLabel();
+      dropdown.style.display = 'none';
+      handleOwnerFilterChange(opt.value);
+    });
+
+    list.appendChild(btn);
+  });
+
+  dropdown.style.display = 'block';
+
+  const dh = dropdown.getBoundingClientRect().height;
+  if (top + dh > window.innerHeight - 10) {
+    top = Math.max(10, window.innerHeight - dh - 10);
+    dropdown.style.top = top + 'px';
+  }
+}
+
+function populateOwnerOptions() {
+  const select = document.getElementById('filterOwner');
+  if (!select) return;
+
+  const current = select.value;
+
+  const owners = new Set();
+  allProps.forEach(function (p) {
+    const o = (p.ownerName || '').trim();
+    if (o) owners.add(o);
+  });
+
+  select.innerHTML = '<option value="">Semua Owner</option>';
+  Array.from(owners).sort().forEach(function (name) {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
+  });
+
+  if (current && owners.has(current)) {
+    select.value = current;
+  } else {
+    select.value = '';
+    filterOwner = '';
+  }
+
+  updateOwnerTriggerLabel();
+}
+
+// =====================================================
+// FILTER HANDLERS
+// =====================================================
+function handleSearchInput() {
+  const input = document.getElementById('propertySearch');
+  searchQuery = (input ? input.value : '').trim();
+  currentPage = 1;
+  renderGrid();
+}
+
+function handleOwnerFilterChange(value) {
+  filterOwner = value || '';
+  currentPage = 1;
+  renderGrid();
+}
+// =====================================================
+
 async function loadProperties() {
   try {
     const res = await apiFetch('/api/properties');
     allProps = res.data || [];
+
+    populateOwnerOptions();
     renderGrid();
+
   } catch (err) {
     console.error(err);
     document.getElementById('propertyList').innerHTML = '<div class="col-span-full text-center py-10 text-red-400 font-semibold">Gagal memuat data properti.</div>';
@@ -163,16 +637,40 @@ function renderGrid() {
     return;
   }
 
-  // === LOGIKA PAGINATION (TAMBAHAN) ===
-  const totalPages = Math.ceil(allProps.length / itemsPerPage);
+  let filteredProps = allProps.filter(function (p) {
+    if (filterOwner && (p.ownerName || '').trim() !== filterOwner) return false;
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const haystack = [
+        p.name || '',
+        p.ownerName || '',
+        p.address || '',
+        p.email || '',
+        p.phone || ''
+      ].join(' ').toLowerCase();
+
+      if (!haystack.includes(q)) return false;
+    }
+
+    return true;
+  });
+
+  if (filteredProps.length === 0) {
+    currentPage = 1;
+    container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 border border-[#334155] rounded-lg font-semibold">Tidak ada properti yang cocok dengan filter.</div>';
+    renderPagination(1);
+    return;
+  }
+
+  const totalPages = Math.ceil(filteredProps.length / itemsPerPage);
 
   if (currentPage > totalPages) currentPage = totalPages;
   if (currentPage < 1) currentPage = 1;
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const paginatedProps = allProps.slice(startIndex, endIndex);
-  // ====================================
+  const paginatedProps = filteredProps.slice(startIndex, endIndex);
 
   container.innerHTML = paginatedProps.map(p => {
     const actionButtons = (currentUser && currentUser.role === 'admin')
@@ -234,7 +732,7 @@ function renderGrid() {
   renderPagination(totalPages || 1);
 }
 
-// === FUNGSI PAGINATION (TAMBAHAN) ===
+// === FUNGSI PAGINATION ===
 function renderPagination(totalPages) {
   const listContainer = document.getElementById('propertyList');
   let paginationContainer = document.getElementById('paginationContainer');
@@ -248,11 +746,9 @@ function renderPagination(totalPages) {
   const pages = Math.max(1, totalPages);
   let html = '';
 
-  // PREV
   const prevDisabled = currentPage === 1;
   html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
 
-  // NOMOR HALAMAN
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -268,7 +764,6 @@ function renderPagination(totalPages) {
     html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
   }
 
-  // NEXT
   const nextDisabled = currentPage === pages;
   html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
 
@@ -281,7 +776,7 @@ window.changePage = function (page) {
 };
 // ====================================
 
-// FUNGSI MENAMBAH BARIS UNIT (Fix anti-scroll-jump di HP)
+// FUNGSI MENAMBAH BARIS UNIT
 window.addUnitInput = function(name = '', id = '') {
   const container = document.getElementById('unitInputsContainer');
   const div = document.createElement('div');
@@ -293,7 +788,7 @@ window.addUnitInput = function(name = '', id = '') {
   div.innerHTML = `
     <input type="hidden" class="unit-id-input" value="${safeId}">
     <input type="text" class="unit-name-input w-full px-4 py-2 bg-[#0F172A] border border-[#475569] rounded-md text-white text-sm focus:ring-1 focus:ring-indigo-500 outline-none" value="${safeName}">
-    <button type="button" onclick="this.parentElement.remove()" class="p-2 text-red-400 hover:bg-red-500/10 rounded transition">❌</button>
+    <button type="button" class="btn-remove-unit p-2 text-red-400 hover:bg-red-500/10 rounded transition">❌</button>
   `;
 
   container.appendChild(div);
@@ -302,6 +797,33 @@ window.addUnitInput = function(name = '', id = '') {
 
   const newInput = div.querySelector('.unit-name-input');
   newInput.focus({ preventScroll: true });
+
+  // Konfirmasi sebelum hapus unit (seragam dgn customConfirm)
+  const removeBtn = div.querySelector('.btn-remove-unit');
+  removeBtn.addEventListener('click', async function () {
+    const currentName = newInput.value.trim() || 'ini';
+
+    const ok = await customConfirm(
+      'Yakin ingin menghapus unit (' + escapeHTML(currentName) + ') secara permanen? Tindakan ini tidak bisa dibatalkan.',
+      {
+        title: 'Hapus Unit',
+        confirmText: 'Ya, Hapus',
+        cancelText: 'Batal',
+        confirmColor: '#ef4444'
+      }
+    );
+
+    if (ok) {
+      div.remove();
+      updateSaveBtnState();
+    }
+  });
+
+  // Update state tombol tiap user ngetik di nama unit
+  newInput.addEventListener('input', updateSaveBtnState);
+
+  // Update state saat baris baru ditambah (kemungkinan masih kosong)
+  updateSaveBtnState();
 };
 
 window.openModal = function () {
@@ -316,6 +838,15 @@ window.openModal = function () {
   document.getElementById('modalTitle').textContent = 'Tambah Properti';
   document.getElementById('modalProp').classList.remove('hidden');
   document.getElementById('modalProp').classList.add('flex');
+
+  // Reset state tombol
+  const btn = document.querySelector('#formProp button[type="submit"]');
+  if (btn) {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+    btn.title = '';
+  }
 };
 
 window.closeModal = function () {
@@ -323,7 +854,6 @@ window.closeModal = function () {
   document.getElementById('modalProp').classList.remove('flex');
 };
 
-// Tutup modal kalau klik di luar area kotak (backdrop)
 document.getElementById('modalProp').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
@@ -354,226 +884,13 @@ window.editProp = function (id) {
   document.getElementById('modalTitle').textContent = 'Edit Properti';
   document.getElementById('modalProp').classList.remove('hidden');
   document.getElementById('modalProp').classList.add('flex');
+
+  // Update state tombol setelah render semua unit
+  updateSaveBtnState();
 };
 
-
 // =====================================================
-// MODAL KONFIRMASI HAPUS PROPERTI
-// PERBAIKAN UKURAN MODAL
-// =====================================================
-function confirmDeleteProperty(propertyName) {
-  return new Promise((resolve) => {
-    const existingModal = document.getElementById('deletePropertyModal');
-    if (existingModal) existingModal.remove();
-
-    const modal = document.createElement('div');
-    modal.id = 'deletePropertyModal';
-
-    Object.assign(modal.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '9999',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxSizing: 'border-box',
-      width: '100%',
-      minHeight: '100vh',
-      padding: '16px',
-      background: 'rgba(2, 6, 23, 0.78)',
-      backdropFilter: 'blur(6px)',
-      WebkitBackdropFilter: 'blur(6px)'
-    });
-
-    modal.innerHTML = `
-      <div id="deletePropertyDialog">
-        <div style="
-          display:flex;
-          align-items:flex-start;
-          gap:14px;
-        ">
-          <div style="
-            width:44px;
-            height:44px;
-            min-width:44px;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            border-radius:12px;
-            border:1px solid rgba(239,68,68,0.22);
-            background:rgba(239,68,68,0.10);
-            color:#F87171;
-          ">
-            <svg style="width:23px;height:23px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v3.75m0 3h.008v.008H12v-.008zM10.29 3.86l-7.1 12.3A2 2 0 004.92 19h14.16a2 2 0 001.73-2.84l-7.1-12.3a2 2 0 00-3.46 0z"></path>
-            </svg>
-          </div>
-
-          <div style="flex:1;min-width:0;">
-            <h3 style="
-              margin:0;
-              color:#FFFFFF;
-              font-size:18px;
-              line-height:1.4;
-              font-weight:700;
-            ">Hapus Property?</h3>
-
-            <p style="
-              margin:9px 0 0;
-              color:#CBD5E1;
-              font-size:13px;
-              line-height:1.6;
-            ">
-              Apakah kamu yakin ingin menghapus property
-              <span id="deletePropertyName" style="font-weight:700;color:#FFFFFF;"></span>?
-            </p>
-
-            <div style="
-              margin-top:15px;
-              padding:16px 12px 11px;
-              border-radius:9px;
-              border:1px solid rgba(239,68,68,0.18);
-              background:rgba(239,68,68,0.07);
-            ">
-              <p style="
-                margin:0;
-                color:#FCA5A5;
-                font-size:12px;
-                line-height:1.6;
-              ">
-                Semua data unit di dalam property ini juga akan dihapus.
-                Tindakan ini tidak dapat dibatalkan.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div style="
-          display:flex;
-          justify-content:flex-end;
-          gap:10px;
-          margin-top:18px;
-          padding-top:17px;
-          border-top:1px solid #334155;
-        ">
-          <button
-            type="button"
-            id="cancelDeleteProperty"
-            style="
-              border:1px solid #475569;
-              background:#253449;
-              color:#E2E8F0;
-              border-radius:8px;
-              padding:10px 18px;
-              font-size:13px;
-              font-weight:600;
-              cursor:pointer;
-              transition:background 0.2s ease;
-            ">
-            Batal
-          </button>
-
-          <button
-            type="button"
-            id="confirmDeleteProperty"
-            style="
-              border:1px solid rgba(248,113,113,0.35);
-              background:#DC2626;
-              color:#FFFFFF;
-              border-radius:8px;
-              padding:10px 18px;
-              font-size:13px;
-              font-weight:700;
-              cursor:pointer;
-              transition:background 0.2s ease;
-            ">
-            Ya, Hapus
-          </button>
-        </div>
-      </div>
-    `;
-
-    const dialog = modal.querySelector('#deletePropertyDialog');
-
-    Object.assign(dialog.style, {
-      display: 'block',
-      position: 'relative',
-      boxSizing: 'border-box',
-      width: '100%',
-      maxWidth: '448px',
-      minWidth: '0',
-      height: 'auto',
-      maxHeight: 'calc(100vh - 32px)',
-      overflowY: 'auto',
-      padding: '8px 20px',
-      borderRadius: '12px',
-      border: '1px solid #334155',
-      background: '#1E293B',
-      boxShadow: '0 20px 40px rgba(0,0,0,0.35)'
-    });
-
-    document.body.appendChild(modal);
-
-    const nameElement = modal.querySelector('#deletePropertyName');
-    nameElement.textContent = propertyName || 'ini';
-
-    const cancelButton = modal.querySelector('#cancelDeleteProperty');
-    const confirmButton = modal.querySelector('#confirmDeleteProperty');
-
-    let isClosed = false;
-
-    const closeModal = (confirmed) => {
-      if (isClosed) return;
-      isClosed = true;
-
-      document.removeEventListener('keydown', handleEscape);
-      modal.remove();
-      resolve(confirmed);
-    };
-
-    cancelButton.addEventListener('mouseenter', () => {
-      cancelButton.style.background = '#334155';
-    });
-
-    cancelButton.addEventListener('mouseleave', () => {
-      cancelButton.style.background = '#253449';
-    });
-
-    confirmButton.addEventListener('mouseenter', () => {
-      confirmButton.style.background = '#B91C1C';
-    });
-
-    confirmButton.addEventListener('mouseleave', () => {
-      confirmButton.style.background = '#DC2626';
-    });
-
-    cancelButton.addEventListener('click', () => {
-      closeModal(false);
-    });
-
-    confirmButton.addEventListener('click', () => {
-      closeModal(true);
-    });
-
-    modal.addEventListener('click', (event) => {
-      if (event.target === modal) closeModal(false);
-    });
-
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') {
-        closeModal(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-
-    cancelButton.focus();
-  });
-}
-
-// =====================================================
-// HAPUS PROPERTI
-// Pengaman hak akses dan klik berulang
+// HAPUS PROPERTI (pakai customConfirm seragam)
 // =====================================================
 window.deleteProp = async function (id) {
   if (!currentUser || currentUser.role !== 'admin') {
@@ -586,13 +903,23 @@ window.deleteProp = async function (id) {
   const property = allProps.find(p => String(p.id) === String(id));
   if (!property) return;
 
+  const safeName = escapeHTML(property.name || 'ini');
+
+  const confirmed = await customConfirm(
+    'Yakin ingin menghapus property (' + safeName + ') secara permanen? Semua data unit di dalamnya juga akan terhapus. Tindakan ini tidak bisa dibatalkan.',
+    {
+      title: 'Hapus Property',
+      confirmText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      confirmColor: '#ef4444'
+    }
+  );
+
+  if (!confirmed) return;
+
   isDeletingProperty = true;
 
   try {
-    const confirmed = await confirmDeleteProperty(property.name);
-
-    if (!confirmed) return;
-
     await apiFetch('/api/properties/' + encodeURIComponent(id), {
       method: 'DELETE'
     });
@@ -624,12 +951,20 @@ document.getElementById('formProp').addEventListener('submit', async function (e
 
   if (!btn || btn.disabled) return;
 
+  // Guard: kalau masih ada error custom, block
+  const customErrors = getCustomFormErrors();
+  if (customErrors.length > 0) {
+    showToast(customErrors[0], 'error');
+    updateSaveBtnState();
+    return;
+  }
+
   const originalText = btn.textContent;
 
+  btn.dataset.saving = '1';
   btn.disabled = true;
   btn.textContent = 'Menyimpan...';
 
-  // Ambil data unit
   const unitRows = document.querySelectorAll('.unit-row');
   const units = [];
 
@@ -645,10 +980,6 @@ document.getElementById('formProp').addEventListener('submit', async function (e
     }
   });
 
-  // =====================================================
-  // VALIDASI ANTI-DOBEL NAMA UNIT
-  // Mengabaikan perbedaan huruf besar/kecil dan spasi
-  // =====================================================
   const unitNames = units.map(u =>
     u.name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('id')
   );
@@ -657,8 +988,9 @@ document.getElementById('formProp').addEventListener('submit', async function (e
 
   if (hasDuplicate) {
     showToast('Gagal: Ada nama unit yang sama. Silakan bedakan namanya!', 'error');
-    btn.disabled = false;
+    btn.dataset.saving = '';
     btn.textContent = originalText;
+    updateSaveBtnState();
     return;
   }
 
@@ -684,7 +1016,6 @@ document.getElementById('formProp').addEventListener('submit', async function (e
       });
     }
 
-    // Kalau baru tambah, balik ke halaman 1 supaya item baru kelihatan
     if (!id) currentPage = 1;
 
     closeModal();
@@ -705,8 +1036,28 @@ document.getElementById('formProp').addEventListener('submit', async function (e
     }
 
   } finally {
-    btn.disabled = false;
+    btn.dataset.saving = '';
     btn.textContent = originalText;
+    updateSaveBtnState();
+  }
+});
+
+// =====================================================
+// BIND SEARCH & OWNER FILTER
+// =====================================================
+document.addEventListener('DOMContentLoaded', function () {
+  buildOwnerDropdown();
+
+  const searchInput = document.getElementById('propertySearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', handleSearchInput);
+  }
+
+  // Re-check tombol tiap ada input/change di form
+  const formProp = document.getElementById('formProp');
+  if (formProp) {
+    formProp.addEventListener('input', updateSaveBtnState);
+    formProp.addEventListener('change', updateSaveBtnState);
   }
 });
 
