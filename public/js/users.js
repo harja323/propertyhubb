@@ -37,10 +37,10 @@ clearUserModalPlaceholders();
 // ==============================
 
 let userPage = 1;
-let userPerPage = 10;
+let userPerPage = 12;
 
 function updateUserPerPage() {
-  userPerPage = window.innerWidth <= 768 ? 5 : 10;
+  userPerPage = window.innerWidth <= 768 ? 5 : 12;
 }
 updateUserPerPage();
 
@@ -220,14 +220,24 @@ if (!document.getElementById('user-pagination-css')) {
     }
 
     /* =========================================
-       MOBILE CARD VIEW
+       CARD VIEW (SEMUA LAYAR)
+       - HP (<=768px)  : 1 kolom  (TIDAK BERUBAH)
+       - PC  (>768px)  : 4 kolom × 3 baris (12 card)
        ========================================= */
-    #userTableWrap { display: block; }
-    #userCardList { display: none; }
+    #userTableWrap { display: none !important; }
+    #userCardList { display: block !important; }
 
-    @media (max-width: 768px) {
-      #userTableWrap { display: none !important; }
-      #userCardList { display: block !important; }
+    /* PC: grid 4 kolom × 3 baris (HP tidak kena) */
+    @media (min-width: 769px) {
+      #userCardList {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      #userCardList .user-card {
+        margin-bottom: 0 !important;
+      }
     }
 
     .user-card {
@@ -762,7 +772,7 @@ function renderTable() {
     '</tr>';
   }).join('');
 
-  // === MOBILE CARD RENDERING (dengan label, tanpa icon rumah) ===
+  // === CARD RENDERING (dengan label, tanpa icon rumah) ===
   if (cardList) {
     cardList.innerHTML = pageUsers.map(function (u) {
       const isActive = u.status === 'active';
@@ -804,7 +814,7 @@ function renderTable() {
       '</div>';
     }).join('');
   }
-  // === END MOBILE CARD RENDERING ===
+  // === END CARD RENDERING ===
 
   renderUserPagination(totalPages);
 }

@@ -6,6 +6,50 @@ if (currentUser && currentUser.role !== 'admin') {
   if (addBtn) addBtn.style.display = 'none';
 }
 
+function hideAdminFiltersForOwner() {
+  if (currentUser && currentUser.role === 'admin') return;
+
+  const searchEl = document.getElementById('propertySearch');
+  const select = document.getElementById('filterOwner');
+  const trigger = document.getElementById('ownerFilterTrigger');
+
+  if (searchEl) searchEl.style.display = 'none';
+  if (select) select.style.display = 'none';
+  if (trigger) trigger.style.display = 'none';
+
+  const searchWrap = searchEl ? searchEl.parentElement : null;
+  const ownerWrap = select ? select.parentElement : null;
+
+  if (searchWrap && ownerWrap && searchWrap.parentElement === ownerWrap.parentElement) {
+    const bar = searchWrap.parentElement;
+    if (bar && bar.tagName !== 'MAIN' && bar.tagName !== 'BODY' && bar.id !== 'propertyList') {
+      const onlyFilters = Array.from(bar.children).every(child =>
+        child === searchWrap ||
+        child === ownerWrap ||
+        child.contains(searchEl) ||
+        child.contains(select)
+      );
+
+      if (onlyFilters) {
+        bar.style.display = 'none';
+        return;
+      }
+    }
+  }
+
+  if (searchWrap && searchWrap.tagName !== 'MAIN' && searchWrap.tagName !== 'BODY') {
+    searchWrap.style.display = 'none';
+  }
+
+  if (ownerWrap && ownerWrap.tagName !== 'MAIN' && ownerWrap.tagName !== 'BODY') {
+    ownerWrap.style.display = 'none';
+  }
+}
+
+if (document.readyState !== 'loading') {
+  hideAdminFiltersForOwner();
+}
+
 let allProps = [];
 let isDeletingProperty = false;
 
@@ -36,7 +80,6 @@ window.addEventListener('resize', function () {
 let searchQuery = '';
 let filterOwner = '';
 
-// Fungsi keamanan: Mencegah XSS
 function escapeHTML(str) {
   if (str === null || str === undefined) return '';
 
@@ -338,7 +381,7 @@ if (!document.getElementById('property-card-fix')) {
       height: 204px !important;
       min-height: 204px !important;
       max-height: 204px !important;
-      padding: 16px !important;
+      padding: 16px 16px 12px 16px !important;
       overflow: hidden !important;
       align-self: start !important;
       display: flex !important;
@@ -661,6 +704,8 @@ function openOwnerDropdown() {
 }
 
 function populateOwnerOptions() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+
   const select = document.getElementById('filterOwner');
   if (!select) return;
 
@@ -694,6 +739,8 @@ function populateOwnerOptions() {
 // FILTER HANDLERS
 // =====================================================
 function handleSearchInput() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+
   const input = document.getElementById('propertySearch');
   searchQuery = (input ? input.value : '').trim();
   currentPage = 1;
@@ -701,6 +748,8 @@ function handleSearchInput() {
 }
 
 function handleOwnerFilterChange(value) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+
   filterOwner = value || '';
   currentPage = 1;
   renderGrid();
@@ -723,6 +772,11 @@ async function loadProperties() {
 
 function renderGrid() {
   const container = document.getElementById('propertyList');
+
+  if (!currentUser || currentUser.role !== 'admin') {
+    filterOwner = '';
+    searchQuery = '';
+  }
 
   if (allProps.length === 0) {
     currentPage = 1;
@@ -768,24 +822,42 @@ function renderGrid() {
   const endIndex = startIndex + itemsPerPage;
   const paginatedProps = filteredProps.slice(startIndex, endIndex);
 
+  const labelStyle = 'display:inline-flex; align-items:center; justify-content:space-between; width:64px; flex-shrink:0; font-size:10px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap;';
+
   container.innerHTML = paginatedProps.map(p => {
-    const actionButtons = (currentUser && currentUser.role === 'admin')
-      ? `
-        <div style="margin-top:auto; padding-top:8px; border-top:1px solid rgba(255,255,255,0.10);">
+    let actionButtons = '';
+
+    if (currentUser && currentUser.role === 'admin') {
+      actionButtons = `
+        <div style="margin-top:auto; padding-top:10px; border-top:1px solid rgba(255,255,255,0.10);">
           <div class="flex justify-end gap-2">
             <button onclick="editProp(${Number(p.id)})"
-              class="px-2.5 py-1 text-[10px] font-bold transition"
+              class="px-2.5 py-1 text-[10px] font-bold transition whitespace-nowrap"
               style="color:#A5B4FC; background:rgba(99,102,241,0.16); border:1px solid rgba(129,140,248,0.28); border-radius:0.6rem;">
               ✏️ Edit
             </button>
             <button onclick="deleteProp(${Number(p.id)})"
-              class="px-2.5 py-1 text-[10px] font-bold transition"
+              class="px-2.5 py-1 text-[10px] font-bold transition whitespace-nowrap"
               style="color:#FB7185; background:rgba(244,63,94,0.14); border:1px solid rgba(251,113,133,0.28); border-radius:0.6rem;">
               🗑️ Hapus
             </button>
           </div>
         </div>
-      ` : '';
+      `;
+    } else if (currentUser && currentUser.role === 'owner') {
+      actionButtons = `
+        <div style="margin-top:auto; padding-top:10px; border-top:1px solid rgba(255,255,255,0.10);">
+          <div class="flex justify-end gap-2">
+            <button onclick="openOwnerPropertyUnits(${Number(p.id)})"
+              class="px-3 py-1 text-[10px] font-bold transition whitespace-nowrap"
+              title="Lihat Unit"
+              style="color:#67E8F9; background:rgba(6,182,212,0.14); border:1px solid rgba(34,211,238,0.28); border-radius:0.6rem;">
+              Lihat Unit
+            </button>
+          </div>
+        </div>
+      `;
+    }
 
     const safeName = escapeHTML(p.name);
     const safeOwner = escapeHTML(p.ownerName || '-');
@@ -807,24 +879,24 @@ function renderGrid() {
 
         <div class="flex flex-col gap-1.5 min-w-0">
           <div class="text-xs text-slate-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            <span style="${labelStyle}"><span>Nama</span><span>:</span></span>
             <span class="font-bold truncate" style="color:#A5B4FC !important;" title="${safeOwner}">${safeOwner}</span>
           </div>
 
           <div class="text-xs font-medium text-slate-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <span style="${labelStyle}"><span>Alamat</span><span>:</span></span>
             <span class="truncate" title="${safeAddress}">${safeAddress}</span>
           </div>
 
           ${safeEmail ? `
           <div class="text-xs font-medium text-slate-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <span style="${labelStyle}"><span>Email</span><span>:</span></span>
             <span class="truncate" title="${safeEmail}">${safeEmail}</span>
           </div>` : ''}
 
           ${safePhone ? `
           <div class="text-xs font-medium text-slate-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a2 2 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+            <span style="${labelStyle}"><span>Telepon</span><span>:</span></span>
             <span class="truncate" title="${safePhone}">${safePhone}</span>
           </div>` : ''}
         </div>
@@ -879,6 +951,14 @@ function renderPagination(totalPages) {
 window.changePage = function (page) {
   currentPage = page;
   renderGrid();
+};
+
+// =====================================================
+// NAVIGASI OWNER KE HALAMAN DAFTAR UNIT
+// =====================================================
+window.openOwnerPropertyUnits = function (id) {
+  if (!currentUser || currentUser.role !== 'owner') return;
+  window.location.href = '/owner-units.html?propertyId=' + encodeURIComponent(id);
 };
 
 // FUNGSI MENAMBAH BARIS UNIT
@@ -1146,11 +1226,15 @@ document.getElementById('formProp').addEventListener('submit', async function (e
 // BIND SEARCH & OWNER FILTER
 // =====================================================
 document.addEventListener('DOMContentLoaded', function () {
-  buildOwnerDropdown();
+  if (currentUser && currentUser.role === 'admin') {
+    buildOwnerDropdown();
 
-  const searchInput = document.getElementById('propertySearch');
-  if (searchInput) {
-    searchInput.addEventListener('input', handleSearchInput);
+    const searchInput = document.getElementById('propertySearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', handleSearchInput);
+    }
+  } else {
+    hideAdminFiltersForOwner();
   }
 
   const formProp = document.getElementById('formProp');

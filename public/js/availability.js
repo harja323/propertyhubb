@@ -268,6 +268,128 @@ if (!document.getElementById('pagination-css-fix')) {
       color: #334155 !important;
     }
 
+    /* ============================================
+       MODEL CARD AVAILABILITY (SESUAI SCREENSHOT)
+       ============================================ */
+    .avail-unit-card {
+      position: relative;
+      box-sizing: border-box;
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.07) 0%,
+        rgba(255,255,255,0.025) 55%,
+        rgba(255,255,255,0.05) 100%
+      );
+      border: 1px solid rgba(255,255,255,0.11);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        0 12px 30px rgba(0,0,0,0.45);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+    @media (hover: hover) {
+      .avail-unit-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255,255,255,0.20);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,0.16),
+          0 16px 36px rgba(0,0,0,0.55);
+      }
+    }
+
+    .avail-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avail-card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #67E8F9;
+    }
+    .avail-card-icon svg { width: 22px; height: 22px; }
+    .avail-card-vline {
+      width: 1px;
+      height: 36px;
+      background: rgba(255,255,255,0.10);
+      flex-shrink: 0;
+    }
+    .avail-card-title-col {
+      min-width: 0;
+      flex: 1;
+    }
+    .avail-card-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+    .avail-card-unit-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #F8FAFC;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .avail-card-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: 14px 0 12px;
+    }
+
+    .avail-card-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .avail-bottom-col { min-width: 0; }
+    .avail-bottom-col.right {
+      padding-left: 12px;
+      border-left: 1px solid rgba(255,255,255,0.08);
+    }
+    .avail-bottom-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    .avail-bottom-label svg { width: 13px; height: 13px; color: #94A3B8; flex-shrink: 0; }
+    .avail-bottom-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #F8FAFC;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     @media (max-width: 768px) {
       #filterPropertyTrigger,
       #filterUnitTrigger {
@@ -1059,25 +1181,46 @@ function renderList() {
   const paginatedList = availableUnits.slice(startIndex, endIndex);
 
   container.innerHTML = paginatedList.map(function(u) {
-    return '<div style="background:linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.07) 100%); border:1px solid rgba(255,255,255,0.14); border-radius:28px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.60), 0 8px 20px rgba(0,0,0,0.45); backdrop-filter: blur(44px) saturate(190%); -webkit-backdrop-filter: blur(44px) saturate(190%);" class="p-5 flex flex-col justify-between min-h-[150px] relative overflow-hidden group transition-all duration-200 hover:-translate-y-[3px]">' +
+    return `
+      <div class="avail-unit-card">
+        <div class="avail-card-top">
+          <div class="avail-card-icon">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+          </div>
+          <div class="avail-card-vline"></div>
+          <div class="avail-card-title-col">
+            <div class="avail-card-label">Nama Unit</div>
+            <div class="avail-card-unit-name" title="Unit : ${u.name}">Unit : ${u.name}</div>
+          </div>
+        </div>
 
-      '<div style="position:absolute;top:0;right:0;width:72px;height:72px;background:radial-gradient(circle at top right, rgba(99,102,241,0.22), transparent 70%);pointer-events:none;"></div>' +
+        <div class="avail-card-divider"></div>
 
-      '<div class="flex items-center gap-3 mb-3 relative z-10">' +
-        '<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(99,102,241,0.16); color:#C7D2FE; border:1px solid rgba(165,180,252,0.22); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);">' +
-          '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>' +
-        '</div>' +
-        '<div class="min-w-0">' +
-          '<h3 class="font-bold text-lg text-white truncate">Unit ' + u.name + '</h3>' +
-          '<p class="text-xs text-slate-300 font-medium truncate">' + (u.type || 'Standard') + '</p>' +
-        '</div>' +
-      '</div>' +
+        <div class="avail-card-bottom">
+          <div class="avail-bottom-col">
+            <div class="avail-bottom-label">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+              </svg>
+              <span>Tipe</span>
+            </div>
+            <div class="avail-bottom-value" title="${u.type || 'Standard'}">${u.type || 'Standard'}</div>
+          </div>
 
-      '<div class="flex items-center justify-start mt-2 pt-3 relative z-10" style="border-top:1px solid rgba(255,255,255,0.10);">' +
-        '<span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded" style="color:#A5F3FC; background:rgba(6,182,212,0.16); border:1px solid rgba(34,211,238,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);">Tersedia</span>' +
-      '</div>' +
-
-    '</div>';
+          <div class="avail-bottom-col right">
+            <div class="avail-bottom-label">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>
+              </svg>
+              <span>Status</span>
+            </div>
+            <div class="avail-bottom-value" style="color:#A5F3FC;">Tersedia</div>
+          </div>
+        </div>
+      </div>
+    `;
   }).join('');
 
   renderPagination(totalPages || 1);

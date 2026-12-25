@@ -5,10 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Properti - PropertyHub</title>
 
+<script>
+  (function () {
+    try {
+      var u = JSON.parse(localStorage.getItem('user') || 'null');
+      if (!u || u.role !== 'admin') {
+        document.documentElement.classList.add('role-non-admin');
+      }
+    } catch (e) {
+      document.documentElement.classList.add('role-non-admin');
+    }
+  })();
+</script>
+
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/output.css">
 
 <style>
+  /* Sembunyikan elemen admin SEBELUM paint untuk non-admin (anti-FOUC) */
+  html.role-non-admin #propertyFilterBar,
+  html.role-non-admin #btnAddProperty,
+  html.role-non-admin #propertySearchWrap,
+  html.role-non-admin #propertySearch,
+  html.role-non-admin #ownerFilterWrap,
+  html.role-non-admin #filterOwner,
+  html.role-non-admin #ownerFilterTrigger {
+    display: none !important;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', sans-serif;
   }
@@ -85,12 +109,12 @@
 </div>
 
 <!-- FILTER BAR + TOMBOL TAMBAH -->
-<div class="mb-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+<div id="propertyFilterBar" class="mb-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
 
   <div class="flex flex-col sm:flex-row gap-2 sm:items-center flex-1 min-w-0">
 
     <!-- Search -->
-    <div class="relative flex-1 max-w-md min-w-0">
+    <div id="propertySearchWrap" class="relative flex-1 max-w-md min-w-0">
       <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -266,7 +290,7 @@
 
 <script src="/js/navbar.js?v=12"></script>
 <script src="/js/api.js"></script>
-<script src="/js/properties.js?v=3002"></script>
+<script src="/js/properties.js?v=3004"></script>
 
 </body>
 </html>

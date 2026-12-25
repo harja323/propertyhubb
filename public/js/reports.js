@@ -1,7 +1,7 @@
 if (!requireAuth()) throw new Error('Not logged in');
 
 // =========================================
-// HIDE SCROLLBAR GLOBAL + AUTOFILL GELAP
+// HIDE SCROLLBAR GLOBAL + AUTOFILL GELAP + MOBILE GRID
 // =========================================
 if (!document.getElementById('reports-global-css')) {
   const style = document.createElement('style');
@@ -39,10 +39,10 @@ if (!document.getElementById('reports-global-css')) {
     #rangeEndMonth,
     #rangeYear {
       background-color: rgba(255,255,255,0.06) !important;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23CBD5E1' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23CBD5E1'%3E%3Cpolygon points='4,7 20,7 12,19'/%3E%3C/svg%3E") !important;
       background-repeat: no-repeat !important;
       background-position: right 0.85rem center !important;
-      background-size: 14px 14px !important;
+      background-size: 12px 12px !important;
       border: 1px solid rgba(255,255,255,0.14) !important;
       border-radius: 0.85rem !important;
       color: #F8FAFC !important;
@@ -72,6 +72,76 @@ if (!document.getElementById('reports-global-css')) {
     @keyframes reportsDropdownPop {
       from { opacity: 0; transform: translateY(6px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================================
+       MOBILE FILTER GRID — ANTI PENUH DI HP
+       ========================================= */
+    @media (max-width: 768px) {
+      .reports-mobile-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px 12px !important;
+        align-items: end !important;
+        width: 100% !important;
+      }
+
+      .reports-mobile-grid > * {
+        min-width: 0 !important;
+      }
+
+      .reports-mobile-grid .reports-span-2 {
+        grid-column: 1 / -1 !important;
+      }
+
+      /* Sub-filter (Monthly / Yearly / Range / Custom) → 2 kolom */
+      .reports-mobile-grid .reports-subgrid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px 12px !important;
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        align-items: end !important;
+      }
+
+      .reports-mobile-grid .reports-subgrid > * {
+        min-width: 0 !important;
+      }
+
+      /* Tahun di mode Range & Yearly → full width di baris bawah */
+      .reports-mobile-grid .reports-subgrid > .reports-span-2,
+      .reports-mobile-grid .reports-subgrid > *:has(#rangeYear),
+      .reports-mobile-grid .reports-subgrid > *:has(#yearOnly) {
+        grid-column: 1 / -1 !important;
+      }
+
+      /* Rampingkan select di HP */
+      #filterProperty,
+      #filterUnit,
+      #filterOta,
+      #reportType,
+      #monthSingle,
+      #yearSingle,
+      #yearOnly,
+      #rangeStartMonth,
+      #rangeEndMonth,
+      #rangeYear {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        height: 40px !important;
+        padding: 8px 30px 8px 10px !important;
+        font-size: 12.5px !important;
+      }
+
+      .reports-mobile-grid label {
+        font-size: 11px !important;
+        margin-bottom: 4px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: block !important;
+      }
     }
   `;
   document.head.appendChild(style);
@@ -285,6 +355,7 @@ function openCustomDropdown(cfg) {
   const rect = select.getBoundingClientRect();
   const dropdownWidth = rect.width;
 
+  const hasHeader = !!cfg.headerText;
   const hasPinned = !!cfg.pinnedText;
   const listItems = Array.from(select.options).filter(function (o) {
     return hasPinned ? o.value !== '' : true;
@@ -296,10 +367,10 @@ function openCustomDropdown(cfg) {
   const itemH = 44;
   const gap = 2;
   const listContentH = visibleCount * itemH + Math.max(0, visibleCount - 1) * gap;
-  const pinnedH = hasPinned ? 48 : 0;
+  const headerH = hasHeader ? 34 : 0;
+  const pinnedH = headerH + (hasPinned ? 48 : 0);
   const padding = 12;
 
-  // Batasi tinggi list kalau item lebih banyak dari maxItems → sisanya scroll
   if (listItems.length > visibleCount) {
     list.style.maxHeight = listContentH + 'px';
   } else {
@@ -315,8 +386,8 @@ function openCustomDropdown(cfg) {
   let left, top;
 
   if (isMobile) {
-    // MOBILE: center di layar
-    const width = Math.min(dropdownWidth, window.innerWidth - 24);
+    // MOBILE: center di layar, lebar minimal 260px biar opsi gak kepotong
+    const width = Math.min(Math.max(dropdownWidth, 260), window.innerWidth - 24);
     left = (window.innerWidth - width) / 2;
     top = Math.max(10, (window.innerHeight - estimatedHeight) / 2);
 
@@ -324,7 +395,6 @@ function openCustomDropdown(cfg) {
     dropdown.style.left = left + 'px';
     dropdown.style.top = top + 'px';
   } else {
-    // DESKTOP: anchor di bawah/atas select
     left = rect.left;
     if (left + dropdownWidth > window.innerWidth - 10) {
       left = window.innerWidth - dropdownWidth - 10;
@@ -353,9 +423,31 @@ function openCustomDropdown(cfg) {
   pinned.innerHTML = '';
   list.innerHTML = '';
 
+  if (hasHeader) {
+    const header = document.createElement('div');
+    header.textContent = cfg.headerText;
+    header.style.cssText = `
+      padding: 6px 12px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.4;
+      margin-bottom: 2px;
+      flex-shrink: 0;
+      pointer-events: none;
+      user-select: none;
+    `;
+    pinned.appendChild(header);
+  }
+
   if (hasPinned) {
-    pinned.style.display = 'flex';
     addOptionButton(cfg, pinned, cfg.pinnedText, '');
+  }
+
+  if (hasHeader || hasPinned) {
+    pinned.style.display = 'flex';
   } else {
     pinned.style.display = 'none';
   }
@@ -380,7 +472,7 @@ const propertyDropdownCfg = {
   idPrefix: 'property',
   pinnedText: 'Semua Property',
   selectId: 'filterProperty',
-  maxItems: 5,            // tampil 5 properti, sisanya scroll
+  maxItems: 5,
   onAfterPick: function(select, value) {
     if (typeof window.updateUnitOptions === 'function') {
       window.updateUnitOptions(true);
@@ -394,7 +486,7 @@ const unitDropdownCfg = {
   idPrefix: 'unit',
   pinnedText: 'Semua Unit',
   selectId: 'filterUnit',
-  maxItems: 5,            // tampil 5 unit, sisanya scroll
+  maxItems: 5,
   onAfterPick: function() {
     fetchReport();
   }
@@ -411,6 +503,7 @@ const otaDropdownCfg = {
 
 const reportTypeDropdownCfg = {
   idPrefix: 'reportType',
+  headerText: 'Jenis Laporan',
   pinnedText: null,
   selectId: 'reportType',
   onAfterPick: function(select) {
@@ -418,9 +511,9 @@ const reportTypeDropdownCfg = {
   }
 };
 
-// BULAN → tampil 6 (Jan–Jun), sisanya scroll
 const monthSingleDropdownCfg = {
   idPrefix: 'monthSingle',
+  headerText: 'Pilih Bulan',
   pinnedText: null,
   selectId: 'monthSingle',
   maxItems: 6,
@@ -431,6 +524,7 @@ const monthSingleDropdownCfg = {
 
 const yearSingleDropdownCfg = {
   idPrefix: 'yearSingle',
+  headerText: 'Pilih Tahun',
   pinnedText: null,
   selectId: 'yearSingle',
   onAfterPick: function(select) {
@@ -440,6 +534,7 @@ const yearSingleDropdownCfg = {
 
 const yearOnlyDropdownCfg = {
   idPrefix: 'yearOnly',
+  headerText: 'Pilih Tahun',
   pinnedText: null,
   selectId: 'yearOnly',
   onAfterPick: function(select) {
@@ -449,6 +544,7 @@ const yearOnlyDropdownCfg = {
 
 const rangeStartMonthDropdownCfg = {
   idPrefix: 'rangeStartMonth',
+  headerText: 'Dari Bulan',
   pinnedText: null,
   selectId: 'rangeStartMonth',
   maxItems: 6,
@@ -459,6 +555,7 @@ const rangeStartMonthDropdownCfg = {
 
 const rangeEndMonthDropdownCfg = {
   idPrefix: 'rangeEndMonth',
+  headerText: 'Sampai Bulan',
   pinnedText: null,
   selectId: 'rangeEndMonth',
   maxItems: 6,
@@ -469,6 +566,7 @@ const rangeEndMonthDropdownCfg = {
 
 const rangeYearDropdownCfg = {
   idPrefix: 'rangeYear',
+  headerText: 'Pilih Tahun',
   pinnedText: null,
   selectId: 'rangeYear',
   onAfterPick: function(select) {
@@ -511,6 +609,72 @@ function openUnitDropdown(units) { openDropdownByCfg(unitDropdownCfg); }
 
 function closeOtaDropdown() { closeCustomDropdown(otaDropdownCfg); }
 function openOtaDropdown() { openDropdownByCfg(otaDropdownCfg); }
+
+// ==================
+// MOBILE FILTER LAYOUT SETUP
+// ==================
+function markDirectChildForGrid(container, el, span2) {
+  if (!container || !el) return;
+
+  let node = el;
+  let guard = 0;
+
+  while (node && node.parentElement && node.parentElement !== container && guard < 5) {
+    node = node.parentElement;
+    guard++;
+  }
+
+  if (node && node.parentElement === container) {
+    node.classList.add('reports-span-2');
+  }
+}
+
+function setupReportsMobileLayout() {
+  const propSelect = document.getElementById('filterProperty');
+  const reportType = document.getElementById('reportType');
+  if (!propSelect) return;
+
+  // Cari container filter utama (yang membungkus property + reportType)
+  let container = propSelect.parentElement;
+  let guard = 0;
+
+  while (container && guard < 5) {
+    if (
+      container.querySelector('#filterUnit') &&
+      container.querySelector('#reportType')
+    ) {
+      break;
+    }
+    container = container.parentElement;
+    guard++;
+  }
+
+  if (!container) return;
+
+  container.classList.add('reports-mobile-grid');
+
+  const unitSelect = document.getElementById('filterUnit');
+  const otaSelect = document.getElementById('filterOta');
+
+  // Property, Unit → full width di HP (2 kolom penuh)
+  markDirectChildForGrid(container, propSelect, true);
+  if (unitSelect) markDirectChildForGrid(container, unitSelect, true);
+
+  // OTA & Jenis Laporan → 1 kolom masing-masing (sejajar 2 kolom)
+  if (otaSelect) markDirectChildForGrid(container, otaSelect, false);
+  if (reportType) markDirectChildForGrid(container, reportType, false);
+
+  // Field tahun di dalam range & yearly → full width di baris bawah subgrid
+  const rangeYear = document.getElementById('rangeYear');
+  if (rangeYear && rangeYear.parentElement) {
+    rangeYear.parentElement.classList.add('reports-span-2');
+  }
+
+  const yearOnly = document.getElementById('yearOnly');
+  if (yearOnly && yearOnly.parentElement) {
+    yearOnly.parentElement.classList.add('reports-span-2');
+  }
+}
 
 // ==================
 // UPDATE UNIT OPTIONS
@@ -577,7 +741,7 @@ window.toggleReportType = function () {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.add('hidden');
-    el.classList.remove('contents', 'grid');
+    el.classList.remove('contents', 'grid', 'reports-subgrid');
   });
 
   const activeId =
@@ -590,7 +754,7 @@ window.toggleReportType = function () {
     const activeEl = document.getElementById(activeId);
     if (activeEl) {
       activeEl.classList.remove('hidden');
-      activeEl.classList.add('contents');
+      activeEl.classList.add('contents', 'reports-subgrid');
     }
   }
 
@@ -762,6 +926,21 @@ function startAutoRefresh() {
 // ==================
 async function init() {
   await loadFilters();
+  setupReportsMobileLayout();
+
+  // Pastikan sub-filter yang aktif saat ini juga dapat class reports-subgrid
+  const currentType = document.getElementById('reportType').value;
+  const map = {
+    monthly: 'inputMonthly',
+    yearly: 'inputYearly',
+    range: 'inputRange',
+    custom: 'inputCustom'
+  };
+  if (map[currentType]) {
+    const activeEl = document.getElementById(map[currentType]);
+    if (activeEl) activeEl.classList.add('reports-subgrid');
+  }
+
   bindCustomDropdownTriggers();
   bindAutoCalculate();
   await fetchReport();

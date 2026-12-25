@@ -13,10 +13,11 @@ let currentUnit = null;
 
 // --- PAGINATION UNIT ---
 let unitPage = 1;
-let unitPerPage = 10;
+let unitPerPage = 12;
+let unitSearchQuery = '';
 
 function updateUnitPerPage() {
-  unitPerPage = window.innerWidth <= 768 ? 5 : 10;
+  unitPerPage = window.innerWidth <= 768 ? 5 : 12;
 }
 
 updateUnitPerPage();
@@ -30,6 +31,19 @@ window.addEventListener('resize', function () {
   }
 });
 // --- END PAGINATION ---
+
+// =========================================
+// FILTER UNIT (SEARCH)
+// =========================================
+function getFilteredUnits() {
+  const q = unitSearchQuery.trim().toLowerCase();
+  if (!q) return allUnits;
+  return allUnits.filter(function (u) {
+    const name = String(u.name || '').toLowerCase();
+    const type = String(u.type || '').toLowerCase();
+    return name.indexOf(q) !== -1 || type.indexOf(q) !== -1;
+  });
+}
 
 // =========================================
 // HAPUS PLACEHOLDER MODAL UNIT
@@ -353,7 +367,8 @@ function closeAllUnitCustomSelects() {
 // + AUTOFILL GELAP
 // + ANIMASI CONFIRM
 // + iOS LIQUID GLASS THEME
-// + MOBILE CARD VIEW (LABELED)
+// + CARD VIEW (HP 1 KOLOM, PC 4 KOLOM × 3 BARIS)
+// + SEARCH INPUT STYLE
 // =========================================
 if (!document.getElementById('unit-pagination-css')) {
   const style = document.createElement('style');
@@ -373,7 +388,7 @@ if (!document.getElementById('unit-pagination-css')) {
     }
 
     html, body {
-      overflow-x: clip !important;
+      overflow-x: hidden !important;
     }
 
     main {
@@ -546,14 +561,24 @@ if (!document.getElementById('unit-pagination-css')) {
     }
 
     /* =========================================
-       MOBILE CARD VIEW (LABELED FIELDS)
+       CARD VIEW (SEMUA LAYAR)
+       - HP (<=768px)  : 1 kolom  (TIDAK BERUBAH)
+       - PC  (>768px)  : 4 kolom × 3 baris (12 card)
        ========================================= */
-    #unitTableWrap { display: block; }
-    #unitCardList { display: none; }
+    #unitTableWrap { display: none !important; }
+    #unitCardList { display: block !important; }
 
-    @media (max-width: 768px) {
-      #unitTableWrap { display: none !important; }
-      #unitCardList { display: block !important; }
+    /* PC: grid 4 kolom × 3 baris (HP tidak kena) */
+    @media (min-width: 769px) {
+      #unitCardList {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      #unitCardList .unit-card {
+        margin-bottom: 0 !important;
+      }
     }
 
     .unit-card {
@@ -688,6 +713,26 @@ if (!document.getElementById('unit-pagination-css')) {
       color: #FB7185;
     }
 
+    /* =========================================
+       SEARCH INPUT STYLE
+       ========================================= */
+    #unitSearchInput::placeholder {
+      color: #64748b;
+      opacity: 1;
+    }
+    #unitSearchInput:focus {
+      border-color: rgba(99,102,241,0.55) !important;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    #unitSearchInput::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      width: 14px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'><line x1='18' y1='6' x2='6' y2='18'/><line x1='6' y1='6' x2='18' y2='18'/></svg>");
+      cursor: pointer;
+    }
+
     @media (max-width: 768px) {
       main {
         padding-bottom: 70px !important;
@@ -731,6 +776,90 @@ function setupOwnerSyncButton() {
 
   button.addEventListener('click', syncAllOwnerOta);
   header.appendChild(button);
+}
+
+// =========================================
+// SEARCH BOX (DI-INJECT DI BAWAH TITLE)
+// =========================================
+function setupUnitSearch() {
+  const addButton = document.querySelector('[onclick="openAddUnit()"]');
+  if (!addButton) return;
+
+  const container = addButton.parentElement;
+  if (!container || document.getElementById('unitSearchInput')) return;
+
+  const title = container.querySelector('h1, h2, h3');
+
+  // Row container: search + tombol (sejajar)
+  const row = document.createElement('div');
+  row.id = 'unitSearchRow';
+  row.style.cssText =
+    'display:flex;gap:10px;align-items:center;width:100%;flex-wrap:wrap;';
+
+  // Search wrapper
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'position:relative;flex:1 1 180px;min-width:0;';
+  wrapper.innerHTML =
+    '<input id="unitSearchInput" type="search" autocomplete="off" ' +
+    'placeholder="Cari unit atau tipe..." ' +
+    'style="width:100%;padding:10px 14px 10px 38px;border-radius:12px;' +
+    'background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.14);' +
+    'color:#F8FAFC;font-size:13px;font-weight:600;font-family:inherit;' +
+    'outline:none;box-sizing:border-box;backdrop-filter:blur(10px);' +
+    '-webkit-backdrop-filter:blur(10px);" />' +
+    '<svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);' +
+    'width:16px;height:16px;color:#94A3B8;pointer-events:none;" ' +
+    'fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ' +
+    'd="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path></svg>';
+
+  row.appendChild(wrapper);
+
+  // Tombol yang mau dipindah: prioritas Sync (owner), fallback Tambah (admin)
+  let btnToMove = null;
+  const syncBtn = document.getElementById('ownerSyncAllBtn');
+  if (syncBtn && syncBtn.parentElement === container) {
+    btnToMove = syncBtn;
+  } else {
+    btnToMove = addButton;
+  }
+
+  if (btnToMove) {
+    btnToMove.style.flexShrink = '0';
+    row.appendChild(btnToMove);
+  }
+
+  // Cari node top-level yang berisi title (untuk insert setelahnya)
+  let insertAfter = null;
+  if (title) {
+    let node = title;
+    while (node && node.parentElement !== container) {
+      node = node.parentElement;
+    }
+    if (node && node.parentElement === container) {
+      insertAfter = node;
+    }
+  }
+
+  if (insertAfter) {
+    container.insertBefore(row, insertAfter.nextSibling);
+  } else {
+    container.appendChild(row);
+  }
+
+  // Header jadi column: title di atas, row (search+tombol) di bawah
+  container.style.display = 'flex';
+  container.style.flexDirection = 'column';
+  container.style.alignItems = 'stretch';
+  container.style.justifyContent = 'flex-start';
+  container.style.gap = '12px';
+
+  const input = document.getElementById('unitSearchInput');
+  input.addEventListener('input', function () {
+    unitSearchQuery = input.value;
+    unitPage = 1;
+    renderTable();
+  });
 }
 
 async function syncAllOwnerOta() {
@@ -869,24 +998,29 @@ function renderTable() {
   const cardList = document.getElementById('unitCardList');
   if (!tbody) return;
 
-  if (allUnits.length === 0) {
+  const units = getFilteredUnits();
+
+  if (units.length === 0) {
+    const emptyMsg = unitSearchQuery.trim()
+      ? 'Tidak ada unit yang cocok dengan pencarian.'
+      : 'Belum ada unit.';
     tbody.innerHTML =
-      '<tr><td colspan="4" class="text-center py-8 text-gray-400 font-semibold">Belum ada unit.</td></tr>';
+      '<tr><td colspan="4" class="text-center py-8 text-gray-400 font-semibold">' + emptyMsg + '</td></tr>';
     if (cardList) {
       cardList.innerHTML =
-        '<div class="text-center py-8 text-gray-400 font-semibold">Belum ada unit.</div>';
+        '<div class="text-center py-8 text-gray-400 font-semibold">' + emptyMsg + '</div>';
     }
     renderUnitPagination(1);
     return;
   }
 
-  const totalPages = Math.max(1, Math.ceil(allUnits.length / unitPerPage));
+  const totalPages = Math.max(1, Math.ceil(units.length / unitPerPage));
 
   if (unitPage > totalPages) unitPage = totalPages;
   if (unitPage < 1) unitPage = 1;
 
   const start = (unitPage - 1) * unitPerPage;
-  const pageUnits = allUnits.slice(start, start + unitPerPage);
+  const pageUnits = units.slice(start, start + unitPerPage);
 
   tbody.innerHTML = pageUnits.map(function (u) {
     const ota = u.otaSources || [];
@@ -947,7 +1081,7 @@ function renderTable() {
 
   }).join('');
 
-  // === MOBILE CARD RENDERING (LABELED) ===
+  // === CARD RENDERING (LABELED) — HP 1 KOLOM, PC 4 KOLOM ===
   if (cardList) {
     cardList.innerHTML = pageUnits.map(function (u) {
       const ota = u.otaSources || [];
@@ -979,7 +1113,7 @@ function renderTable() {
           '</button>';
       }
 
-            return '<div class="unit-card">' +
+      return '<div class="unit-card">' +
         '<div class="unit-card-field">' +
           '<span class="unit-card-label">Nama Unit</span>' +
           '<span class="unit-card-value">' +
@@ -1006,7 +1140,7 @@ function renderTable() {
       '</div>';
     }).join('');
   }
-  // === END MOBILE CARD RENDERING ===
+  // === END CARD RENDERING ===
 
   renderUnitPagination(totalPages);
 }
@@ -1442,5 +1576,6 @@ document.getElementById('formIcal').addEventListener('submit', async function (e
 document.addEventListener('DOMContentLoaded', function () {
   enhanceUnitSelectNative('unitPropId');
   setupOwnerSyncButton();
+  setupUnitSearch();
   loadData();
 });
