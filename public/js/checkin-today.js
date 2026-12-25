@@ -1,11 +1,11 @@
 if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
-  airbnb:  { bg: '#FF5A5F', label: 'Airbnb' },
-  booking: { bg: '#003580', label: 'Booking.com' },
-  agoda:   { bg: '#5B2C87', label: 'Agoda' },
-  trip:    { bg: '#287DFA', label: 'Trip.com' },
-  manual:  { bg: '#64748B', label: 'Manual' }
+  airbnb:  { bg: '#FF5A5F', ui: '#FF5A5F', label: 'Airbnb' },
+  booking: { bg: '#003580', ui: '#60A5FA', label: 'Booking.com' },
+  agoda:   { bg: '#5B2C87', ui: '#C084FC', label: 'Agoda' },
+  trip:    { bg: '#287DFA', ui: '#60A5FA', label: 'Trip.com' },
+  manual:  { bg: '#64748B', ui: '#94A3B8', label: 'Manual' }
 };
 
 let allBookings = [];
@@ -46,20 +46,18 @@ window.addEventListener('resize', function () {
 });
 
 // =========================================
-// INJEKSI CSS PAGINATION + FIX BOX CHECK-IN
+// INJEKSI CSS PAGINATION + GLASS + FIX BOX CHECK-IN
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
   style.id = 'pagination-css-fix';
   style.innerHTML = `
-    /* Hilangkan garis scrollbar global (Chrome/Edge/Safari) */
     ::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
       height: 0 !important;
     }
 
-    /* Firefox & IE/Edge lama */
     * {
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
@@ -81,15 +79,29 @@ if (!document.getElementById('pagination-css-fix')) {
       bottom: 20px !important;
       right: 40px !important;
       display: flex !important;
-      gap: 4px !important;
+      align-items: center !important;
+      gap: 6px !important;
       margin: 0 !important;
       padding: 0 !important;
       z-index: 9999 !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
 
     #paginationContainer button {
       pointer-events: auto !important;
       cursor: pointer !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    #paginationContainer button:disabled {
+      opacity: 0.55 !important;
+      cursor: not-allowed !important;
     }
 
     #checkinList {
@@ -98,14 +110,76 @@ if (!document.getElementById('pagination-css-fix')) {
 
     #checkinList > .checkin-card {
       box-sizing: border-box !important;
-      height: 192px !important;
-      min-height: 192px !important;
-      max-height: 192px !important;
+      height: 198px !important;
+      min-height: 198px !important;
+      max-height: 198px !important;
+      padding: 12px !important;
       overflow: hidden !important;
       align-self: start !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: flex-start !important;
+    }
+
+    #filterPropertyTrigger,
+    #filterUnitTrigger {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      width: 200px !important;
+      min-width: 200px !important;
+      max-width: 200px !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      border-radius: 0.9rem !important;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      backdrop-filter: blur(16px) saturate(170%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.14),
+        inset 0 -1px 0 rgba(0,0,0,0.45) !important;
+      color: #F8FAFC !important;
+      cursor: pointer !important;
+      text-align: left !important;
+    }
+
+    #filterPropertyTrigger > span:first-child,
+    #filterUnitTrigger > span:first-child {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      text-align: left !important;
+    }
+
+    #filterPropertyTrigger > span:last-child,
+    #filterUnitTrigger > span:last-child {
+      opacity: 0.6 !important;
+      font-size: 10px !important;
+      flex-shrink: 0 !important;
+      line-height: 1 !important;
+    }
+
+    #summaryBadge {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 8px 14px !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      backdrop-filter: blur(24px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 8px 24px rgba(0,0,0,0.45) !important;
+      color: #E2E8F0 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
     }
 
     @media (max-width: 768px) {
@@ -120,17 +194,30 @@ if (!document.getElementById('pagination-css-fix')) {
       }
 
       #checkinList > .checkin-card {
-        height: 192px !important;
-        min-height: 192px !important;
-        max-height: 192px !important;
+        height: 198px !important;
+        min-height: 198px !important;
+        max-height: 198px !important;
       }
+
+      #filterPropertyTrigger,
+      #filterUnitTrigger {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+
+    #propertyPickerList::-webkit-scrollbar,
+    #unitPickerList::-webkit-scrollbar {
+      display: none;
+      width: 0;
     }
   `;
   document.head.appendChild(style);
 }
 
 // =========================================
-// DROPDOWN PROPERTY (PINNED + SCROLL)
+// DROPDOWN PROPERTY (GLASS)
 // =========================================
 function createPropertyDropdown() {
   if (document.getElementById('propertyPickerDropdown')) return;
@@ -141,29 +228,31 @@ function createPropertyDropdown() {
   dropdown.style.cssText = `
     display: none;
     position: fixed;
-    width: auto;
     max-height: 300px;
     overflow: hidden;
-    background-color: #1E293B;
-    border: 1px solid #475569;
-    border-radius: 10px;
+    background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
     padding: 8px;
     z-index: 100000;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 -1px 0 rgba(0,0,0,0.50),
+      0 20px 50px rgba(0,0,0,0.70);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
     flex-direction: column;
-    gap: 4px;
   `;
 
-  // PINNED: "Semua Property" selalu terlihat di atas
   const pinned = document.createElement('div');
   pinned.id = 'propertyPickerPinned';
 
   pinned.style.cssText = `
-    background-color: #1E293B;
-    border-bottom: 1px solid #334155;
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
     padding-bottom: 4px;
     margin-bottom: 4px;
     display: flex;
@@ -172,7 +261,6 @@ function createPropertyDropdown() {
     flex-shrink: 0;
   `;
 
-  // SCROLL: daftar Property
   const list = document.createElement('div');
   list.id = 'propertyPickerList';
 
@@ -183,7 +271,7 @@ function createPropertyDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background-color: #1E293B;
+    background: transparent;
     scrollbar-width: none;
     -ms-overflow-style: none;
   `;
@@ -191,15 +279,6 @@ function createPropertyDropdown() {
   list.addEventListener('wheel', function(e) {
     e.stopPropagation();
   }, { passive: true });
-
-  const scrollbarStyle = document.createElement('style');
-  scrollbarStyle.textContent = `
-    #propertyPickerList::-webkit-scrollbar {
-      display: none;
-      width: 0;
-    }
-  `;
-  document.head.appendChild(scrollbarStyle);
 
   dropdown.appendChild(pinned);
   dropdown.appendChild(list);
@@ -269,7 +348,6 @@ function openPropertyDropdown() {
     const isSelected = select.value === value;
 
     const button = document.createElement('button');
-
     button.type = 'button';
     button.textContent = (isSelected ? '▸ ' : '') + label;
     button.setAttribute('aria-selected', String(isSelected));
@@ -282,25 +360,31 @@ function openPropertyDropdown() {
       box-sizing: border-box;
       text-align: left;
       padding: 10px 12px;
-      border-radius: 7px;
+      border-radius: 10px;
       color: #F1F5F9;
-      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      background-color: ${isSelected ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)'};
       font-size: 13px;
       font-weight: ${isSelected ? '700' : '500'};
       cursor: pointer;
-      border: none;
+      border: 1px solid ${isSelected ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)'};
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: ${isSelected ? 'inset 0 1px 0 rgba(255,255,255,0.20)' : 'none'};
+      transition: background-color .15s ease, border-color .15s ease;
     `;
 
     button.addEventListener('mouseenter', function() {
-      button.style.backgroundColor = '#334155';
+      button.style.backgroundColor = 'rgba(255,255,255,0.12)';
+      button.style.borderColor = 'rgba(255,255,255,0.14)';
     });
 
     button.addEventListener('mouseleave', function() {
+      const selNow = select.value === value;
       button.style.backgroundColor =
-        select.value === value ? '#334155' : '#1E293B';
+        selNow ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)';
+      button.style.borderColor =
+        selNow ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     });
 
     button.addEventListener('click', function(e) {
@@ -315,7 +399,6 @@ function openPropertyDropdown() {
         bubbles: true
       }));
 
-      // Hanya Property tertentu yang otomatis membuka dropdown Unit.
       if (value !== '') {
         setTimeout(function() {
           openUnitDropdown(currentUnitOptions);
@@ -326,10 +409,8 @@ function openPropertyDropdown() {
     container.appendChild(button);
   }
 
-  // PINNED: "Semua Property"
-  addOptionTo(pinned, 'Semua Property', '');
+  addOptionTo(pinned, 'Semua Properti', '');
 
-  // SCROLL: daftar Property
   allProperties.forEach(function(p) {
     addOptionTo(list, p.name, String(p.id));
   });
@@ -347,7 +428,6 @@ function openPropertyDropdown() {
 
 // =========================================
 // PROPERTY TRIGGER
-// POSISI MENGIKUTI SELECT ASLI
 // =========================================
 function enhancePropertySelect() {
   const select = document.getElementById('filterProperty');
@@ -359,34 +439,15 @@ function enhancePropertySelect() {
   trigger.id = 'filterPropertyTrigger';
   trigger.className = select.className;
 
-  trigger.style.cssText = select.style.cssText;
-
-  const computed = window.getComputedStyle(select);
-
-  trigger.style.width = computed.width;
-  trigger.style.height = computed.height;
-  trigger.style.boxSizing = computed.boxSizing;
-  trigger.style.textAlign = computed.textAlign;
-  trigger.style.font = computed.font;
-  trigger.style.color = computed.color;
-  trigger.style.backgroundColor = computed.backgroundColor;
-  trigger.style.border = computed.border;
-  trigger.style.borderRadius = computed.borderRadius;
-  trigger.style.padding = computed.padding;
-  trigger.style.cursor = 'pointer';
-
   const label = document.createElement('span');
   label.id = 'filterPropertyLabel';
-  label.style.cssText = `
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: left;
-  `;
+
+  const arrow = document.createElement('span');
+  arrow.textContent = '▼';
 
   trigger.appendChild(label);
+  trigger.appendChild(arrow);
+
   select.parentNode.insertBefore(trigger, select);
   select.style.display = 'none';
 
@@ -409,7 +470,7 @@ function enhancePropertySelect() {
 }
 
 // =========================================
-// DROPDOWN UNIT (POPUP: PINNED + SCROLL)
+// DROPDOWN UNIT (GLASS)
 // =========================================
 function createUnitDropdown() {
   if (document.getElementById('unitPickerDropdown')) return;
@@ -422,23 +483,28 @@ function createUnitDropdown() {
     position: fixed;
     width: auto;
     max-width: none;
-    background-color: #1E293B;
-    border: 1px solid #475569;
-    border-radius: 10px;
+    background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
     padding: 8px;
     z-index: 99999;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 -1px 0 rgba(0,0,0,0.50),
+      0 20px 50px rgba(0,0,0,0.70);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
   `;
 
-  // PINNED: "Semua Unit" selalu terlihat di atas
   const pinned = document.createElement('div');
   pinned.id = 'unitPickerPinned';
+
   pinned.style.cssText = `
-    background-color: #1E293B;
-    border-bottom: 1px solid #334155;
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
     padding-bottom: 4px;
     margin-bottom: 4px;
     display: flex;
@@ -446,7 +512,6 @@ function createUnitDropdown() {
     gap: 4px;
   `;
 
-  // SCROLL: unit-unit (5 item terlihat)
   const list = document.createElement('div');
   list.id = 'unitPickerList';
 
@@ -457,20 +522,14 @@ function createUnitDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background-color: #1E293B;
+    background: transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   `;
 
-  list.style.scrollbarWidth = 'none';
-  list.style.msOverflowStyle = 'none';
-
-  const scrollbarStyle = document.createElement('style');
-  scrollbarStyle.textContent = `
-    #unitPickerList::-webkit-scrollbar {
-      display: none;
-      width: 0;
-    }
-  `;
-  document.head.appendChild(scrollbarStyle);
+  list.addEventListener('wheel', function(e) {
+    e.stopPropagation();
+  }, { passive: true });
 
   dropdown.appendChild(pinned);
   dropdown.appendChild(list);
@@ -479,11 +538,13 @@ function createUnitDropdown() {
   document.addEventListener('click', function (event) {
     const propertyTrigger = document.getElementById('filterPropertyTrigger');
     const propertyDropdown = document.getElementById('propertyPickerDropdown');
+    const unitTrigger = document.getElementById('filterUnitTrigger');
     const unitSelect = document.getElementById('filterUnit');
 
     if (
       !dropdown.contains(event.target) &&
       !unitSelect.contains(event.target) &&
+      !(unitTrigger && unitTrigger.contains(event.target)) &&
       (!propertyTrigger || !propertyTrigger.contains(event.target)) &&
       (!propertyDropdown || !propertyDropdown.contains(event.target))
     ) {
@@ -496,10 +557,17 @@ function createUnitDropdown() {
 
 function closeUnitDropdown() {
   const dropdown = document.getElementById('unitPickerDropdown');
+  if (dropdown) dropdown.style.display = 'none';
+}
 
-  if (dropdown) {
-    dropdown.style.display = 'none';
-  }
+function updateUnitTriggerLabel() {
+  const select = document.getElementById('filterUnit');
+  const label = document.getElementById('filterUnitLabel');
+
+  if (!select || !label) return;
+
+  const selected = select.options[select.selectedIndex];
+  label.textContent = selected ? selected.textContent : 'Semua Unit';
 }
 
 function openUnitDropdown(units) {
@@ -509,12 +577,14 @@ function openUnitDropdown(units) {
   const list = document.getElementById('unitPickerList');
   const pinned = document.getElementById('unitPickerPinned');
   const unitSelect = document.getElementById('filterUnit');
+  const trigger = document.getElementById('filterUnitTrigger');
 
   if (!dropdown || !list || !pinned || !unitSelect) return;
 
   units = units || [];
 
-  const rect = unitSelect.getBoundingClientRect();
+  const anchor = trigger || unitSelect;
+  const rect = anchor.getBoundingClientRect();
   const dropdownWidth = rect.width;
 
   let left = rect.left;
@@ -537,7 +607,6 @@ function openUnitDropdown(units) {
     const isSelected = unitSelect.value === value;
 
     const button = document.createElement('button');
-
     button.type = 'button';
     button.textContent = (isSelected ? '▸ ' : '') + label;
     button.setAttribute('aria-selected', String(isSelected));
@@ -550,25 +619,31 @@ function openUnitDropdown(units) {
       box-sizing: border-box;
       text-align: left;
       padding: 10px 12px;
-      border-radius: 7px;
+      border-radius: 10px;
       color: #F1F5F9;
-      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      background-color: ${isSelected ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)'};
       font-size: 13px;
       font-weight: ${isSelected ? '700' : '500'};
       cursor: pointer;
-      border: none;
+      border: 1px solid ${isSelected ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)'};
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: ${isSelected ? 'inset 0 1px 0 rgba(255,255,255,0.20)' : 'none'};
+      transition: background-color .15s ease, border-color .15s ease;
     `;
 
     button.addEventListener('mouseenter', function () {
-      button.style.backgroundColor = '#334155';
+      button.style.backgroundColor = 'rgba(255,255,255,0.12)';
+      button.style.borderColor = 'rgba(255,255,255,0.14)';
     });
 
     button.addEventListener('mouseleave', function () {
+      const selNow = unitSelect.value === value;
       button.style.backgroundColor =
-        unitSelect.value === value ? '#334155' : '#1E293B';
+        selNow ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)';
+      button.style.borderColor =
+        selNow ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     });
 
     button.addEventListener('click', function (event) {
@@ -576,6 +651,7 @@ function openUnitDropdown(units) {
       event.stopPropagation();
 
       unitSelect.value = value;
+      updateUnitTriggerLabel();
       closeUnitDropdown();
       currentPage = 1;
       renderList();
@@ -584,10 +660,8 @@ function openUnitDropdown(units) {
     container.appendChild(button);
   }
 
-  // PINNED: "Semua Unit"
   addOptionTo(pinned, 'Semua Unit', '');
 
-  // SCROLL: unit-unit
   units.forEach(function (u) {
     addOptionTo(list, 'Unit ' + u.name, String(u.id));
   });
@@ -603,6 +677,49 @@ function openUnitDropdown(units) {
 }
 
 // =========================================
+// UNIT TRIGGER
+// =========================================
+function enhanceUnitSelect() {
+  const select = document.getElementById('filterUnit');
+
+  if (!select || document.getElementById('filterUnitTrigger')) return;
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.id = 'filterUnitTrigger';
+  trigger.className = select.className;
+
+  const label = document.createElement('span');
+  label.id = 'filterUnitLabel';
+
+  const arrow = document.createElement('span');
+  arrow.textContent = '▼';
+
+  trigger.appendChild(label);
+  trigger.appendChild(arrow);
+
+  select.parentNode.insertBefore(trigger, select);
+  select.style.display = 'none';
+
+  updateUnitTriggerLabel();
+
+  trigger.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const dropdown = document.getElementById('unitPickerDropdown');
+
+    if (dropdown && dropdown.style.display === 'block') {
+      closeUnitDropdown();
+      return;
+    }
+
+    closePropertyDropdown();
+    openUnitDropdown(currentUnitOptions);
+  });
+}
+
+// =========================================
 // LOAD FILTERS
 // =========================================
 async function loadFilters() {
@@ -610,7 +727,6 @@ async function loadFilters() {
     const props = await apiFetch('/api/properties');
     allProperties = props.data || [];
 
-    // Hanya properti yang boleh diakses.
     const allowedPropIds = allProperties.map(p => String(p.id));
 
     const selectProp = document.getElementById('filterProperty');
@@ -624,49 +740,33 @@ async function loadFilters() {
 
     const units = await apiFetch('/api/units');
 
-    // Filter unit berdasarkan properti yang boleh diakses.
     allUnits = (units.data || []).filter(function (u) {
       return allowedPropIds.includes(String(u.propertyId));
     });
 
-    // Buat trigger Property dengan struktur seperti Availability.
+    currentUnitOptions = allUnits;
+
     enhancePropertySelect();
-    createPropertyDropdown();
-    createUnitDropdown();
+    enhanceUnitSelect();
 
     selectProp.addEventListener('change', function () {
       currentPage = 1;
       updatePropertyTriggerLabel();
       closePropertyDropdown();
-      updateUnitOptions();
+      updateUnitOptions(false);
       renderList();
     });
 
     const unitSelect = document.getElementById('filterUnit');
 
-    // Cegah dropdown bawaan browser muncul.
-    unitSelect.addEventListener('pointerdown', function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      closePropertyDropdown();
-      openUnitDropdown(currentUnitOptions);
-    });
-
-    unitSelect.addEventListener('click', function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      openUnitDropdown(currentUnitOptions);
-    });
-
     unitSelect.addEventListener('change', function () {
       currentPage = 1;
+      updateUnitTriggerLabel();
       renderList();
     });
 
-    currentUnitOptions = allUnits;
     updatePropertyTriggerLabel();
+    updateUnitTriggerLabel();
 
   } catch (err) {
     console.error('loadFilters:', err);
@@ -676,7 +776,7 @@ async function loadFilters() {
 // =========================================
 // UPDATE UNIT OPTIONS
 // =========================================
-window.updateUnitOptions = function (showDropdown = true) {
+window.updateUnitOptions = function (showDropdown = false) {
   const propId = document.getElementById('filterProperty').value;
   const unitSelect = document.getElementById('filterUnit');
 
@@ -697,6 +797,7 @@ window.updateUnitOptions = function (showDropdown = true) {
 
   unitSelect.value = '';
   currentUnitOptions = filtered;
+  updateUnitTriggerLabel();
 
   if (showDropdown && propId) {
     openUnitDropdown(filtered);
@@ -768,15 +869,17 @@ function renderList() {
   );
 
   summaryBadge.innerHTML =
-    '<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>Total: ' +
-    list.length + ' tamu';
+    '<span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#34D399;box-shadow:0 0 10px rgba(52,211,153,0.75);"></span>' +
+    '<span>Total: ' + list.length + ' tamu</span>';
 
   if (list.length === 0) {
+    currentPage = 1;
+
     container.innerHTML =
-      '<div class="col-span-full bg-[#1E293B] border border-[#334155] rounded-lg p-16 text-center">' +
-        '<svg class="w-16 h-16 mx-auto mb-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>' +
-        '<p class="text-slate-400 font-semibold">Belum ada tamu yang check-in hari ini</p>' +
-        '<p class="text-xs text-slate-600 mt-1">' +
+      '<div class="col-span-full text-center py-10 text-slate-400 font-semibold" style="background:linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.10); border-radius:20px;">' +
+        '<svg class="w-16 h-16 mx-auto mb-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>' +
+        '<p class="font-semibold">Belum ada tamu yang check-in hari ini</p>' +
+        '<p class="text-xs text-slate-500 mt-1">' +
           (filterProp || filterUnit
             ? 'Coba pilih "Semua Properti" atau "Semua Unit"'
             : 'Semua properti sudah kosong untuk hari ini') +
@@ -787,7 +890,6 @@ function renderList() {
     return;
   }
 
-  // === LOGIKA PAGINATION ===
   const totalPages = Math.ceil(list.length / itemsPerPage);
 
   if (currentPage > totalPages) currentPage = totalPages;
@@ -799,6 +901,7 @@ function renderList() {
 
   container.innerHTML = paginatedList.map(function (b) {
     const color = OTA_COLORS[b.source] || OTA_COLORS.manual;
+    const uiColor = color.ui || color.bg;
     const unitName = (b.unit && b.unit.name) || '-';
     const guest = b.guestName || 'Tamu ' + color.label;
     const nights = hitungMalam(b.checkIn, b.checkOut);
@@ -810,31 +913,28 @@ function renderList() {
     if (b.status === 'checked_in') statusText = 'CHECKED IN';
     else if (b.status === 'checked_out') statusText = 'CHECKED OUT';
 
-    return '<div class="checkin-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-3 flex flex-col overflow-hidden" ' +
-      'style="box-sizing:border-box; height:192px; min-height:192px; max-height:192px; justify-content:flex-start;">' +
+    // FIX: satu class attribute (sebelumnya dobel -> p-3 keabaikan -> teks kepotong)
+    return '<div class="checkin-card p-3 flex flex-col overflow-hidden" style="background:linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.07) 100%); border:1px solid rgba(255,255,255,0.14); border-radius:24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.60), 0 8px 20px rgba(0,0,0,0.45); backdrop-filter: blur(44px) saturate(190%); -webkit-backdrop-filter: blur(44px) saturate(190%); box-sizing:border-box; height:198px; min-height:198px; max-height:198px; justify-content:flex-start;">' +
 
-      // HEADER
       '<div class="flex items-center justify-between" style="margin-bottom:8px; gap:6px;">' +
         '<div class="flex items-center gap-2 min-w-0">' +
-          '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px] shrink-0" style="background:' + color.bg + '">' + color.label.substring(0, 2) + '</div>' +
-          '<span class="font-extrabold text-sm tracking-wide truncate" style="color: ' + color.bg + ' !important;">' + color.label + '</span>' +
+          '<div class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[9px] shrink-0" style="background:' + uiColor + '">' + color.label.substring(0, 2) + '</div>' +
+          '<span class="font-extrabold text-sm tracking-wide truncate" style="color: ' + uiColor + ' !important;">' + color.label + '</span>' +
         '</div>' +
-        '<div class="text-blue-900 bg-white font-bold text-[10px] px-2 py-1 rounded shadow-sm truncate max-w-[120px]">' + unitName + '</div>' +
+        '<div class="font-bold text-[10px] px-2 py-1 rounded truncate max-w-[120px]" style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.14); color:#F8FAFC;">' + unitName + '</div>' +
       '</div>' +
 
-      // BODY DETAIL
       '<div class="flex flex-col gap-1">' +
-        '<div class="flex justify-between text-xs text-gray-300"><span>Guest</span><span class="font-bold text-white truncate max-w-[110px]">' + guest + '</span></div>' +
-        '<div class="flex justify-between text-xs text-gray-300"><span>Night</span><span class="font-bold text-white">' + nights + ' malam</span></div>' +
-        '<div class="flex justify-between text-xs"><span style="color: #10B981 !important; font-weight: bold;">Check In</span><span style="color: #10B981 !important; font-weight: bold;">' + ci + '</span></div>' +
-        '<div class="flex justify-between text-xs"><span style="color: #F43F5E !important; font-weight: bold;">Check Out</span><span style="color: #F43F5E !important; font-weight: bold;">' + co + '</span></div>' +
+        '<div class="flex justify-between items-center text-xs text-slate-300 gap-2"><span class="shrink-0">Guest</span><span class="font-bold text-white truncate max-w-[140px]">' + guest + '</span></div>' +
+        '<div class="flex justify-between text-xs text-slate-300"><span>Night</span><span class="font-bold text-white">' + nights + ' malam</span></div>' +
+        '<div class="flex justify-between text-xs"><span style="color:#34D399 !important; font-weight:bold;">Check In</span><span style="color:#34D399 !important; font-weight:bold;">' + ci + '</span></div>' +
+        '<div class="flex justify-between text-xs"><span style="color:#FB7185 !important; font-weight:bold;">Check Out</span><span style="color:#FB7185 !important; font-weight:bold;">' + co + '</span></div>' +
       '</div>' +
 
-      // FOOTER STATUS
-      '<div style="margin-top:auto; border-top:2px solid #64748B; padding-top:6px;">' +
-        '<div class="text-blue-400 text-[10px] font-semibold" style="margin-bottom:2px;">Status</div>' +
-        '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; height:18px; min-height:18px; line-height:18px; box-sizing:border-box; flex-wrap:nowrap;">' +
-          '<span class="text-blue-500 font-bold text-xs uppercase">' + statusText + '</span>' +
+      '<div style="margin-top:auto; border-top:1px solid rgba(255,255,255,0.10); padding-top:6px;">' +
+        '<div class="text-slate-400 text-[10px] font-semibold" style="margin-bottom:2px; line-height:1.2;">Status</div>' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; min-height:18px; box-sizing:border-box; flex-wrap:nowrap; overflow:visible;">' +
+          '<span class="font-bold text-xs uppercase" style="color:#A5B4FC !important; line-height:1.2; display:inline-block;">' + statusText + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -863,12 +963,10 @@ function renderPagination(totalPages) {
   const pages = Math.max(1, totalPages);
   let html = '';
 
-  // PREV
   const prevDisabled = currentPage === 1;
 
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed" style="color:${prevDisabled ? '#64748B' : '#CBD5E1'};">Prev</button>`;
 
-  // NOMOR HALAMAN
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -880,17 +978,12 @@ function renderPagination(totalPages) {
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
 
-    const btnClass = isActive
-      ? 'text-blue-400 font-bold'
-      : 'text-slate-400 hover:text-white';
-
-    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition" style="color:${isActive ? '#67E8F9' : '#94A3B8'}; font-weight:${isActive ? '800' : '600'};">${i}</button>`;
   }
 
-  // NEXT
   const nextDisabled = currentPage === pages;
 
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed" style="color:${nextDisabled ? '#64748B' : '#CBD5E1'};">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }

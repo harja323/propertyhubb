@@ -30,7 +30,7 @@ window.addEventListener('resize', function() {
 });
 
 // =========================================
-// INJEKSI CSS PAGINATION + HIDE SCROLLBAR
+// INJEKSI CSS PAGINATION + HIDE SCROLLBAR + FLATPICKR GLASS
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
@@ -64,15 +64,29 @@ if (!document.getElementById('pagination-css-fix')) {
       bottom: 20px !important;
       right: 40px !important;
       display: flex !important;
-      gap: 4px !important;
+      align-items: center !important;
+      gap: 6px !important;
       margin: 0 !important;
       padding: 0 !important;
       z-index: 9999 !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
 
     #paginationContainer button {
       pointer-events: auto !important;
       cursor: pointer !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    #paginationContainer button:disabled {
+      opacity: 0.55 !important;
+      cursor: not-allowed !important;
     }
 
     @media (max-width: 768px) {
@@ -91,6 +105,176 @@ if (!document.getElementById('pagination-css-fix')) {
     #unitPickerList::-webkit-scrollbar {
       display: none;
       width: 0;
+    }
+
+    /* ============================================
+       TRIGGER PROPERTI & UNIT — LEBAR KONSISTEN
+       ============================================ */
+    #filterPropertyTrigger,
+    #filterUnitTrigger {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      width: 200px !important;
+      min-width: 200px !important;
+      max-width: 200px !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      border-radius: 0.9rem !important;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      backdrop-filter: blur(16px) saturate(170%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.14),
+        inset 0 -1px 0 rgba(0,0,0,0.45) !important;
+      color: #F8FAFC !important;
+      cursor: pointer !important;
+      text-align: left !important;
+    }
+
+    #filterPropertyTrigger > span:first-child,
+    #filterUnitTrigger > span:first-child {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      text-align: left !important;
+    }
+
+    #filterPropertyTrigger > span:last-child,
+    #filterUnitTrigger > span:last-child {
+      opacity: 0.6 !important;
+      font-size: 10px !important;
+      flex-shrink: 0 !important;
+      line-height: 1 !important;
+    }
+
+    /* ============================================
+       FIX INPUT TANGGAL (FLATPICKR ALT INPUT)
+       ============================================ */
+    #dateRangePicker,
+    #dateRangePicker.flatpickr-input,
+    .flatpickr-input,
+    input.flatpickr-input,
+    input.flatpickr-input.form-control,
+    input.flatpickr-input.input {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      color: #F8FAFC !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      padding: 0 !important;
+      height: auto !important;
+      border-radius: 0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    #dateRangePicker::placeholder,
+    .flatpickr-input::placeholder {
+      color: rgba(248,250,252,0.45) !important;
+    }
+
+    /* ============================================
+       FLATPICKR — LIQUID GLASS DARK
+       ============================================ */
+    .flatpickr-calendar {
+      background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.16) !important;
+      border-radius: 18px !important;
+      backdrop-filter: blur(34px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        inset 0 -1px 0 rgba(0,0,0,0.50),
+        0 20px 50px rgba(0,0,0,0.70) !important;
+      color: #E2E8F0 !important;
+    }
+    .flatpickr-calendar.arrowTop:before,
+    .flatpickr-calendar.arrowTop:after,
+    .flatpickr-calendar.arrowBottom:before,
+    .flatpickr-calendar.arrowBottom:after {
+      display: none !important;
+    }
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+      color: #E2E8F0 !important;
+      fill: #E2E8F0 !important;
+    }
+    .flatpickr-months .flatpickr-prev-month:hover svg,
+    .flatpickr-months .flatpickr-next-month:hover svg {
+      fill: #FFFFFF !important;
+    }
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+      background: transparent !important;
+      color: #E2E8F0 !important;
+      font-weight: 700 !important;
+    }
+    .flatpickr-current-month input.cur-year {
+      color: #E2E8F0 !important;
+      font-weight: 700 !important;
+    }
+    .flatpickr-weekdays {
+      background: transparent !important;
+    }
+    .flatpickr-weekday {
+      color: #94A3B8 !important;
+      font-weight: 700 !important;
+    }
+    .flatpickr-day {
+      color: #E2E8F0 !important;
+      border-radius: 10px !important;
+      border-color: transparent !important;
+    }
+    .flatpickr-day:hover,
+    .flatpickr-day:focus {
+      background: rgba(255,255,255,0.10) !important;
+      border-color: rgba(255,255,255,0.14) !important;
+    }
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange,
+    .flatpickr-day.selected:hover,
+    .flatpickr-day.startRange:hover,
+    .flatpickr-day.endRange:hover {
+      background: rgba(99,102,241,0.65) !important;
+      border-color: rgba(129,140,248,0.85) !important;
+      color: #FFFFFF !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25) !important;
+    }
+    .flatpickr-day.inRange {
+      background: rgba(99,102,241,0.20) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .flatpickr-day.today {
+      border-color: rgba(255,255,255,0.30) !important;
+    }
+    .flatpickr-day.today:hover {
+      background: rgba(255,255,255,0.10) !important;
+    }
+    .flatpickr-day.prevMonthDay,
+    .flatpickr-day.nextMonthDay {
+      color: #475569 !important;
+    }
+    .flatpickr-day.flatpickr-disabled {
+      color: #334155 !important;
+    }
+
+    @media (max-width: 768px) {
+      #filterPropertyTrigger,
+      #filterUnitTrigger {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
     }
   `;
   document.head.appendChild(style);
@@ -124,12 +308,17 @@ function createPropertyDropdown() {
     position: fixed;
     max-height: 300px;
     overflow: hidden;
-    background-color: #1E293B;
-    border: 1px solid #475569;
-    border-radius: 10px;
+    background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
     padding: 8px;
     z-index: 100000;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 -1px 0 rgba(0,0,0,0.50),
+      0 20px 50px rgba(0,0,0,0.70);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
@@ -140,8 +329,8 @@ function createPropertyDropdown() {
   pinned.id = 'propertyPickerPinned';
 
   pinned.style.cssText = `
-    background-color: #1E293B;
-    border-bottom: 1px solid #334155;
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
     padding-bottom: 4px;
     margin-bottom: 4px;
     display: flex;
@@ -160,7 +349,7 @@ function createPropertyDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background-color: #1E293B;
+    background: transparent;
     scrollbar-width: none;
     -ms-overflow-style: none;
   `;
@@ -245,25 +434,31 @@ function openPropertyDropdown() {
       box-sizing: border-box;
       text-align: left;
       padding: 10px 12px;
-      border-radius: 7px;
+      border-radius: 10px;
       color: #F1F5F9;
-      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      background-color: ${isSelected ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)'};
       font-size: 13px;
       font-weight: ${isSelected ? '700' : '500'};
       cursor: pointer;
-      border: none;
+      border: 1px solid ${isSelected ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)'};
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: ${isSelected ? 'inset 0 1px 0 rgba(255,255,255,0.20)' : 'none'};
+      transition: background-color .15s ease, border-color .15s ease;
     `;
 
     button.addEventListener('mouseenter', function() {
-      button.style.backgroundColor = '#334155';
+      button.style.backgroundColor = 'rgba(255,255,255,0.12)';
+      button.style.borderColor = 'rgba(255,255,255,0.14)';
     });
 
     button.addEventListener('mouseleave', function() {
+      const selNow = select.value === value;
       button.style.backgroundColor =
-        select.value === value ? '#334155' : '#1E293B';
+        selNow ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)';
+      button.style.borderColor =
+        selNow ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     });
 
     button.addEventListener('click', function(e) {
@@ -320,34 +515,14 @@ function enhancePropertySelect() {
   trigger.id = 'filterPropertyTrigger';
   trigger.className = select.className;
 
-  trigger.style.cssText = select.style.cssText;
-
-  const computed = window.getComputedStyle(select);
-
-  trigger.style.width = computed.width;
-  trigger.style.height = computed.height;
-  trigger.style.boxSizing = computed.boxSizing;
-  trigger.style.textAlign = computed.textAlign;
-  trigger.style.font = computed.font;
-  trigger.style.color = computed.color;
-  trigger.style.backgroundColor = computed.backgroundColor;
-  trigger.style.border = computed.border;
-  trigger.style.borderRadius = computed.borderRadius;
-  trigger.style.padding = computed.padding;
-  trigger.style.cursor = 'pointer';
-
   const label = document.createElement('span');
   label.id = 'filterPropertyLabel';
-  label.style.cssText = `
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: left;
-  `;
+
+  const arrow = document.createElement('span');
+  arrow.textContent = '▼';
 
   trigger.appendChild(label);
+  trigger.appendChild(arrow);
 
   select.parentNode.insertBefore(trigger, select);
   select.style.display = 'none';
@@ -410,6 +585,7 @@ async function loadData() {
     }
 
     enhancePropertySelect();
+    enhanceUnitSelect();
 
     propSelect.addEventListener('change', function() {
       currentPage = 1;
@@ -421,21 +597,9 @@ async function loadData() {
 
     const unitSelect = document.getElementById('filterUnit');
 
-    unitSelect.addEventListener('pointerdown', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      closePropertyDropdown();
-      openUnitDropdown(currentUnitOptions);
-    });
-
-    unitSelect.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-    });
-
     unitSelect.addEventListener('change', function() {
       currentPage = 1;
+      updateUnitTriggerLabel();
       renderList();
     });
 
@@ -445,7 +609,7 @@ async function loadData() {
   } catch(err) {
     console.error('Gagal load data:', err);
     document.getElementById('availabilityList').innerHTML =
-      '<div class="col-span-full text-center py-10 text-red-400 font-semibold">Gagal memuat data: ' +
+      '<div class="col-span-full text-center py-10 text-rose-300 font-semibold">Gagal memuat data: ' +
       err.message + '</div>';
   }
 }
@@ -464,12 +628,17 @@ function createUnitDropdown() {
     position: fixed;
     width: auto;
     max-width: none;
-    background-color: #1E293B;
-    border: 1px solid #475569;
-    border-radius: 10px;
+    background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
     padding: 8px;
     z-index: 99999;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 -1px 0 rgba(0,0,0,0.50),
+      0 20px 50px rgba(0,0,0,0.70);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
@@ -479,8 +648,8 @@ function createUnitDropdown() {
   pinned.id = 'unitPickerPinned';
 
   pinned.style.cssText = `
-    background-color: #1E293B;
-    border-bottom: 1px solid #334155;
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
     padding-bottom: 4px;
     margin-bottom: 4px;
     display: flex;
@@ -498,7 +667,7 @@ function createUnitDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background-color: #1E293B;
+    background: transparent;
     scrollbar-width: none;
     -ms-overflow-style: none;
   `;
@@ -514,10 +683,12 @@ function createUnitDropdown() {
   document.addEventListener('click', function(event) {
     const propertyTrigger = document.getElementById('filterPropertyTrigger');
     const propertyDropdown = document.getElementById('propertyPickerDropdown');
+    const unitTrigger = document.getElementById('filterUnitTrigger');
     const unitSelect = document.getElementById('filterUnit');
 
     if (
       !dropdown.contains(event.target) &&
+      !(unitTrigger && unitTrigger.contains(event.target)) &&
       !unitSelect.contains(event.target) &&
       (!propertyTrigger || !propertyTrigger.contains(event.target)) &&
       (!propertyDropdown || !propertyDropdown.contains(event.target))
@@ -537,6 +708,16 @@ function closeUnitDropdown() {
   }
 }
 
+function updateUnitTriggerLabel() {
+  const select = document.getElementById('filterUnit');
+  const label = document.getElementById('filterUnitLabel');
+
+  if (!select || !label) return;
+
+  const selected = select.options[select.selectedIndex];
+  label.textContent = selected ? selected.textContent : 'Semua Unit';
+}
+
 function openUnitDropdown(units) {
   createUnitDropdown();
 
@@ -544,8 +725,10 @@ function openUnitDropdown(units) {
   const list = document.getElementById('unitPickerList');
   const pinned = document.getElementById('unitPickerPinned');
   const unitSelect = document.getElementById('filterUnit');
+  const trigger = document.getElementById('filterUnitTrigger');
 
-  const rect = unitSelect.getBoundingClientRect();
+  const anchor = trigger || unitSelect;
+  const rect = anchor.getBoundingClientRect();
   const dropdownWidth = rect.width;
 
   let left = rect.left;
@@ -576,29 +759,36 @@ function openUnitDropdown(units) {
       box-sizing: border-box;
       text-align: left;
       padding: 10px 12px;
-      border-radius: 7px;
+      border-radius: 10px;
       color: #F1F5F9;
-      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      background-color: ${isSelected ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)'};
       font-size: 13px;
       font-weight: ${isSelected ? '700' : '500'};
       cursor: pointer;
-      border: none;
+      border: 1px solid ${isSelected ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)'};
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: ${isSelected ? 'inset 0 1px 0 rgba(255,255,255,0.20)' : 'none'};
+      transition: background-color .15s ease, border-color .15s ease;
     `;
 
     button.addEventListener('mouseenter', function() {
-      button.style.backgroundColor = '#334155';
+      button.style.backgroundColor = 'rgba(255,255,255,0.12)';
+      button.style.borderColor = 'rgba(255,255,255,0.14)';
     });
 
     button.addEventListener('mouseleave', function() {
+      const selNow = unitSelect.value === value;
       button.style.backgroundColor =
-        unitSelect.value === value ? '#334155' : '#1E293B';
+        selNow ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)';
+      button.style.borderColor =
+        selNow ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     });
 
     button.addEventListener('click', function() {
       unitSelect.value = value;
+      updateUnitTriggerLabel();
       closeUnitDropdown();
       currentPage = 1;
       renderList();
@@ -615,7 +805,6 @@ function openUnitDropdown(units) {
 
   dropdown.style.width = dropdownWidth + 'px';
   dropdown.style.left = left + 'px';
-
   dropdown.style.display = 'block';
 
   const actualHeight = dropdown.offsetHeight;
@@ -625,6 +814,49 @@ function openUnitDropdown(units) {
   }
 
   dropdown.style.top = Math.max(10, top) + 'px';
+}
+
+// =========================================
+// UNIT TRIGGER
+// =========================================
+function enhanceUnitSelect() {
+  const select = document.getElementById('filterUnit');
+
+  if (!select || document.getElementById('filterUnitTrigger')) return;
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.id = 'filterUnitTrigger';
+  trigger.className = select.className;
+
+  const label = document.createElement('span');
+  label.id = 'filterUnitLabel';
+
+  const arrow = document.createElement('span');
+  arrow.textContent = '▼';
+
+  trigger.appendChild(label);
+  trigger.appendChild(arrow);
+
+  select.parentNode.insertBefore(trigger, select);
+  select.style.display = 'none';
+
+  updateUnitTriggerLabel();
+
+  trigger.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const dropdown = document.getElementById('unitPickerDropdown');
+
+    if (dropdown && dropdown.style.display === 'block') {
+      closeUnitDropdown();
+      return;
+    }
+
+    closePropertyDropdown();
+    openUnitDropdown(currentUnitOptions);
+  });
 }
 
 // =========================================
@@ -650,6 +882,7 @@ function updateUnitOptions(showDropdown = false) {
   });
 
   unitSelect.value = '';
+  updateUnitTriggerLabel();
 
   if (showDropdown) {
     openUnitDropdown(filtered);
@@ -661,6 +894,33 @@ function updateUnitOptions(showDropdown = false) {
 // =========================================
 // DATE PICKER
 // =========================================
+function resetFlatpickrInputStyle() {
+  if (!datePicker) return;
+
+  const els = [
+    datePicker.altInput,
+    datePicker.input,
+    document.getElementById('dateRangePicker')
+  ];
+
+  els.forEach(function(el) {
+    if (!el) return;
+    el.style.setProperty('background', 'transparent', 'important');
+    el.style.setProperty('background-color', 'transparent', 'important');
+    el.style.setProperty('background-image', 'none', 'important');
+    el.style.setProperty('border', 'none', 'important');
+    el.style.setProperty('box-shadow', 'none', 'important');
+    el.style.setProperty('backdrop-filter', 'none', 'important');
+    el.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+    el.style.setProperty('outline', 'none', 'important');
+    el.style.setProperty('color', '#F8FAFC', 'important');
+    el.style.setProperty('-webkit-text-fill-color', '#F8FAFC', 'important');
+    el.style.setProperty('padding', '0', 'important');
+    el.style.setProperty('height', 'auto', 'important');
+    el.style.setProperty('border-radius', '0', 'important');
+  });
+}
+
 function initDatePicker() {
   if (typeof flatpickr !== 'undefined') {
     datePicker = flatpickr("#dateRangePicker", {
@@ -676,6 +936,7 @@ function initDatePicker() {
     });
 
     datePicker.setDate([todayStr, todayStr]);
+    resetFlatpickrInputStyle();
   } else {
     console.warn('Flatpickr tidak dimuat dari CDN');
     document.getElementById('dateRangePicker').value = todayStr;
@@ -753,13 +1014,36 @@ function renderList() {
     return true;
   });
 
-  summaryBadge.innerHTML =
-    '<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>Total Tersedia: ' +
-    availableUnits.length + ' kamar';
+  if (summaryBadge) {
+    summaryBadge.style.cssText = `
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 8px 24px rgba(0,0,0,0.45);
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    `;
+
+    summaryBadge.innerHTML =
+      '<span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#34D399;box-shadow:0 0 10px rgba(52,211,153,0.75);"></span>' +
+      '<span>Total Tersedia: ' + availableUnits.length + ' kamar</span>';
+  }
 
   if (availableUnits.length === 0) {
+    currentPage = 1;
+
     container.innerHTML =
-      '<div class="col-span-full text-center py-10 text-slate-500 font-semibold border border-[#334155] rounded-lg">Tidak ada kamar yang kosong pada tanggal tersebut.</div>';
+      '<div class="col-span-full text-center py-10 text-slate-400 font-semibold">Tidak ada kamar yang kosong pada tanggal tersebut.</div>';
 
     renderPagination(1);
     return;
@@ -775,22 +1059,22 @@ function renderList() {
   const paginatedList = availableUnits.slice(startIndex, endIndex);
 
   container.innerHTML = paginatedList.map(function(u) {
-    return '<div class="bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-5 flex flex-col justify-between min-h-[150px] relative overflow-hidden group hover:border-blue-500 transition-colors">' +
+    return '<div style="background:linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.07) 100%); border:1px solid rgba(255,255,255,0.14); border-radius:28px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.60), 0 8px 20px rgba(0,0,0,0.45); backdrop-filter: blur(44px) saturate(190%); -webkit-backdrop-filter: blur(44px) saturate(190%);" class="p-5 flex flex-col justify-between min-h-[150px] relative overflow-hidden group transition-all duration-200 hover:-translate-y-[3px]">' +
 
-      '<div class="absolute top-0 right-0 w-16 h-16 bg-blue-500/10 rounded-bl-full pointer-events-none"></div>' +
+      '<div style="position:absolute;top:0;right:0;width:72px;height:72px;background:radial-gradient(circle at top right, rgba(99,102,241,0.22), transparent 70%);pointer-events:none;"></div>' +
 
       '<div class="flex items-center gap-3 mb-3 relative z-10">' +
-        '<div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center flex-shrink-0">' +
+        '<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(99,102,241,0.16); color:#C7D2FE; border:1px solid rgba(165,180,252,0.22); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);">' +
           '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>' +
         '</div>' +
-        '<div>' +
-          '<h3 class="font-bold text-lg text-white">Unit ' + u.name + '</h3>' +
-          '<p class="text-xs text-slate-400 font-medium">' + (u.type || 'Standard') + '</p>' +
+        '<div class="min-w-0">' +
+          '<h3 class="font-bold text-lg text-white truncate">Unit ' + u.name + '</h3>' +
+          '<p class="text-xs text-slate-300 font-medium truncate">' + (u.type || 'Standard') + '</p>' +
         '</div>' +
       '</div>' +
 
-      '<div class="flex items-center justify-start border-t border-slate-700 mt-2 pt-3 relative z-10">' +
-        '<span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-1 rounded">Tersedia</span>' +
+      '<div class="flex items-center justify-start mt-2 pt-3 relative z-10" style="border-top:1px solid rgba(255,255,255,0.10);">' +
+        '<span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded" style="color:#A5F3FC; background:rgba(6,182,212,0.16); border:1px solid rgba(34,211,238,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);">Tersedia</span>' +
       '</div>' +
 
     '</div>';
@@ -820,7 +1104,7 @@ function renderPagination(totalPages) {
 
   const prevDisabled = currentPage === 1;
 
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed" style="color:${prevDisabled ? '#64748B' : '#CBD5E1'};">Prev</button>`;
 
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
@@ -833,16 +1117,12 @@ function renderPagination(totalPages) {
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
 
-    const btnClass = isActive
-      ? 'text-blue-400 font-bold'
-      : 'text-slate-400 hover:text-white';
-
-    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition" style="color:${isActive ? '#67E8F9' : '#94A3B8'}; font-weight:${isActive ? '800' : '600'};">${i}</button>`;
   }
 
   const nextDisabled = currentPage === pages;
 
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed" style="color:${nextDisabled ? '#64748B' : '#CBD5E1'};">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }

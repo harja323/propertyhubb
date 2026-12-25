@@ -22,6 +22,36 @@ if (!document.getElementById('reports-global-css')) {
       overflow-x: clip !important;
     }
 
+    select:focus,
+    select:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    #filterProperty,
+    #filterUnit,
+    #filterOta,
+    #reportType,
+    #monthSingle,
+    #yearSingle,
+    #yearOnly,
+    #rangeStartMonth,
+    #rangeEndMonth,
+    #rangeYear {
+      background-color: rgba(255,255,255,0.06) !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23CBD5E1' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 0.85rem center !important;
+      background-size: 14px 14px !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      border-radius: 0.85rem !important;
+      color: #F8FAFC !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      padding-right: 2.25rem !important;
+    }
+
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus,
@@ -37,6 +67,11 @@ if (!document.getElementById('reports-global-css')) {
       color: #F8FAFC !important;
       caret-color: #F8FAFC !important;
       transition: background-color 99999s ease-in-out 0s !important;
+    }
+
+    @keyframes reportsDropdownPop {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
   `;
   document.head.appendChild(style);
@@ -77,15 +112,10 @@ async function loadFilters() {
 }
 
 // ==================
-// SHARED DROPDOWN BUILDER (TANPA TITLE)
+// SHARED DROPDOWN BUILDER (LIQUID GLASS)
 // ==================
 function buildCustomDropdown(cfg) {
-  const {
-    idPrefix,
-    pinnedText,
-    selectId,
-    onAfterPick,
-  } = cfg;
+  const { idPrefix, selectId } = cfg;
 
   const dropdownId = idPrefix + 'PickerDropdown';
   const pinnedId = idPrefix + 'PickerPinned';
@@ -99,42 +129,47 @@ function buildCustomDropdown(cfg) {
     display: none;
     position: fixed;
     width: auto;
-    max-width: none;
-    background-color: #1E293B;
-    border: 1px solid #475569;
-    border-radius: 10px;
-    padding: 8px;
+    max-width: calc(100vw - 16px);
+    background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 6px;
     z-index: 99999;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 -1px 0 rgba(0,0,0,0.50),
+      0 20px 50px rgba(0,0,0,0.70);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
+    flex-direction: column;
+    animation: reportsDropdownPop 0.16s ease-out;
   `;
 
-  // PINNED
   const pinned = document.createElement('div');
   pinned.id = pinnedId;
   pinned.style.cssText = `
-    background-color: #1E293B;
-    border-bottom: 1px solid #334155;
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
     padding-bottom: 4px;
     margin-bottom: 4px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
+    flex-shrink: 0;
   `;
 
-  // LIST
   const list = document.createElement('div');
   list.id = listId;
   list.style.cssText = `
-    max-height: 96px;
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    background-color: #1E293B;
+    gap: 2px;
+    background: transparent;
   `;
   list.style.scrollbarWidth = 'none';
   list.style.msOverflowStyle = 'none';
@@ -187,35 +222,46 @@ function addOptionButton(cfg, container, label, value) {
     display: block;
     width: 100%;
     min-height: 44px;
+    height: 44px;
     flex-shrink: 0;
     box-sizing: border-box;
     text-align: left;
     padding: 10px 12px;
-    border-radius: 7px;
-    color: #F1F5F9;
-    background-color: ${isSelected ? '#334155' : '#1E293B'};
+    border-radius: 8px;
+    color: ${isSelected ? '#FFFFFF' : '#E2E8F0'};
+    background-color: ${isSelected ? 'rgba(255,255,255,0.14)' : 'transparent'};
     font-size: 13px;
     font-weight: ${isSelected ? '700' : '500'};
     cursor: pointer;
-    border: none;
+    border: ${isSelected ? '1px solid rgba(255,255,255,0.16)' : '1px solid transparent'};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    box-shadow: ${isSelected ? 'inset 0 1px 0 rgba(255,255,255,0.18)' : 'none'};
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    outline: none !important;
+    transition: background-color 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    line-height: 24px;
   `;
 
   button.addEventListener('mouseenter', function () {
-    button.style.backgroundColor = '#334155';
+    if (select.value !== value) {
+      button.style.backgroundColor = 'rgba(255,255,255,0.07)';
+    }
   });
 
   button.addEventListener('mouseleave', function () {
-    button.style.backgroundColor =
-      select.value === value ? '#334155' : '#1E293B';
+    if (select.value !== value) {
+      button.style.backgroundColor = 'transparent';
+    }
   });
 
   button.addEventListener('click', function (event) {
-    // Kunci: cegah click bubble ke document
-    // supaya dropdown baru (misal unit) yang auto-open tidak langsung ditutup
     event.stopPropagation();
+    button.blur();
 
     select.value = value;
     cfg._dropdown.style.display = 'none';
@@ -239,37 +285,86 @@ function openCustomDropdown(cfg) {
   const rect = select.getBoundingClientRect();
   const dropdownWidth = rect.width;
 
-  let left = rect.left;
-  let top = rect.bottom + 8;
+  const hasPinned = !!cfg.pinnedText;
+  const listItems = Array.from(select.options).filter(function (o) {
+    return hasPinned ? o.value !== '' : true;
+  });
 
-  if (left + dropdownWidth > window.innerWidth - 10) {
-    left = window.innerWidth - dropdownWidth - 10;
+  const maxItems = cfg.maxItems || listItems.length;
+  const visibleCount = Math.min(listItems.length, maxItems);
+
+  const itemH = 44;
+  const gap = 2;
+  const listContentH = visibleCount * itemH + Math.max(0, visibleCount - 1) * gap;
+  const pinnedH = hasPinned ? 48 : 0;
+  const padding = 12;
+
+  // Batasi tinggi list kalau item lebih banyak dari maxItems → sisanya scroll
+  if (listItems.length > visibleCount) {
+    list.style.maxHeight = listContentH + 'px';
+  } else {
+    list.style.maxHeight = 'calc(100vh - 80px)';
   }
-  left = Math.max(10, left);
 
-  const listItems = Array.from(select.options).filter(o => o.value !== '');
-  // +1 untuk pinned (title sudah dihapus)
-  const estimatedHeight = Math.min(300, 60 + (listItems.length + 1) * 48);
+  const rawHeight = listContentH + pinnedH + padding;
+  const maxPossibleH = window.innerHeight - 20;
+  const estimatedHeight = Math.min(rawHeight, maxPossibleH);
 
-  if (top + estimatedHeight > window.innerHeight - 10) {
-    top = window.innerHeight - estimatedHeight - 10;
+  const isMobile = window.innerWidth <= 768;
+
+  let left, top;
+
+  if (isMobile) {
+    // MOBILE: center di layar
+    const width = Math.min(dropdownWidth, window.innerWidth - 24);
+    left = (window.innerWidth - width) / 2;
+    top = Math.max(10, (window.innerHeight - estimatedHeight) / 2);
+
+    dropdown.style.width = width + 'px';
+    dropdown.style.left = left + 'px';
+    dropdown.style.top = top + 'px';
+  } else {
+    // DESKTOP: anchor di bawah/atas select
+    left = rect.left;
+    if (left + dropdownWidth > window.innerWidth - 10) {
+      left = window.innerWidth - dropdownWidth - 10;
+    }
+    left = Math.max(10, left);
+
+    top = rect.bottom + 8;
+
+    if (top + estimatedHeight > window.innerHeight - 10) {
+      const spaceAbove = rect.top - 10;
+
+      if (estimatedHeight <= spaceAbove) {
+        top = rect.top - estimatedHeight - 8;
+      } else {
+        top = Math.max(10, window.innerHeight - estimatedHeight - 10);
+      }
+    }
+
+    top = Math.max(10, top);
+
+    dropdown.style.width = dropdownWidth + 'px';
+    dropdown.style.left = left + 'px';
+    dropdown.style.top = top + 'px';
   }
-  top = Math.max(10, top);
-
-  dropdown.style.width = dropdownWidth + 'px';
-  dropdown.style.left = left + 'px';
-  dropdown.style.top = top + 'px';
 
   pinned.innerHTML = '';
   list.innerHTML = '';
 
-  addOptionButton(cfg, pinned, cfg.pinnedText, '');
+  if (hasPinned) {
+    pinned.style.display = 'flex';
+    addOptionButton(cfg, pinned, cfg.pinnedText, '');
+  } else {
+    pinned.style.display = 'none';
+  }
 
   listItems.forEach(function (opt) {
     addOptionButton(cfg, list, opt.textContent, opt.value);
   });
 
-  dropdown.style.display = 'block';
+  dropdown.style.display = 'flex';
 }
 
 function closeCustomDropdown(cfg) {
@@ -279,18 +374,17 @@ function closeCustomDropdown(cfg) {
 }
 
 // ==================
-// KONFIGURASI 3 DROPDOWN
+// KONFIGURASI DROPDOWN
 // ==================
 const propertyDropdownCfg = {
   idPrefix: 'property',
   pinnedText: 'Semua Property',
   selectId: 'filterProperty',
+  maxItems: 5,            // tampil 5 properti, sisanya scroll
   onAfterPick: function(select, value) {
-    // Update unit list + auto-open dropdown unit
     if (typeof window.updateUnitOptions === 'function') {
       window.updateUnitOptions(true);
     } else {
-      // Fallback: dispatch change (biar HTML onchange yang handle)
       select.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
@@ -300,6 +394,7 @@ const unitDropdownCfg = {
   idPrefix: 'unit',
   pinnedText: 'Semua Unit',
   selectId: 'filterUnit',
+  maxItems: 5,            // tampil 5 unit, sisanya scroll
   onAfterPick: function() {
     fetchReport();
   }
@@ -314,29 +409,108 @@ const otaDropdownCfg = {
   }
 };
 
+const reportTypeDropdownCfg = {
+  idPrefix: 'reportType',
+  pinnedText: null,
+  selectId: 'reportType',
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+// BULAN → tampil 6 (Jan–Jun), sisanya scroll
+const monthSingleDropdownCfg = {
+  idPrefix: 'monthSingle',
+  pinnedText: null,
+  selectId: 'monthSingle',
+  maxItems: 6,
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+const yearSingleDropdownCfg = {
+  idPrefix: 'yearSingle',
+  pinnedText: null,
+  selectId: 'yearSingle',
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+const yearOnlyDropdownCfg = {
+  idPrefix: 'yearOnly',
+  pinnedText: null,
+  selectId: 'yearOnly',
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+const rangeStartMonthDropdownCfg = {
+  idPrefix: 'rangeStartMonth',
+  pinnedText: null,
+  selectId: 'rangeStartMonth',
+  maxItems: 6,
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+const rangeEndMonthDropdownCfg = {
+  idPrefix: 'rangeEndMonth',
+  pinnedText: null,
+  selectId: 'rangeEndMonth',
+  maxItems: 6,
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+const rangeYearDropdownCfg = {
+  idPrefix: 'rangeYear',
+  pinnedText: null,
+  selectId: 'rangeYear',
+  onAfterPick: function(select) {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+};
+
+const allDropdownConfigs = [
+  propertyDropdownCfg,
+  unitDropdownCfg,
+  otaDropdownCfg,
+  reportTypeDropdownCfg,
+  monthSingleDropdownCfg,
+  yearSingleDropdownCfg,
+  yearOnlyDropdownCfg,
+  rangeStartMonthDropdownCfg,
+  rangeEndMonthDropdownCfg,
+  rangeYearDropdownCfg
+];
+
+function closeAllDropdownsExcept(cfg) {
+  allDropdownConfigs.forEach(function (c) {
+    if (c !== cfg) closeCustomDropdown(c);
+  });
+}
+
+function openDropdownByCfg(cfg) {
+  closeAllDropdownsExcept(cfg);
+  openCustomDropdown(cfg);
+}
+
 // ==================
 // WRAPPER (kompatibilitas)
 // ==================
 function closePropertyDropdown() { closeCustomDropdown(propertyDropdownCfg); }
-function openPropertyDropdown() {
-  closeCustomDropdown(unitDropdownCfg);
-  closeCustomDropdown(otaDropdownCfg);
-  openCustomDropdown(propertyDropdownCfg);
-}
+function openPropertyDropdown() { openDropdownByCfg(propertyDropdownCfg); }
 
 function closeUnitDropdown() { closeCustomDropdown(unitDropdownCfg); }
-function openUnitDropdown(units) {
-  closeCustomDropdown(propertyDropdownCfg);
-  closeCustomDropdown(otaDropdownCfg);
-  openCustomDropdown(unitDropdownCfg);
-}
+function openUnitDropdown(units) { openDropdownByCfg(unitDropdownCfg); }
 
 function closeOtaDropdown() { closeCustomDropdown(otaDropdownCfg); }
-function openOtaDropdown() {
-  closeCustomDropdown(propertyDropdownCfg);
-  closeCustomDropdown(unitDropdownCfg);
-  openCustomDropdown(otaDropdownCfg);
-}
+function openOtaDropdown() { openDropdownByCfg(otaDropdownCfg); }
 
 // ==================
 // UPDATE UNIT OPTIONS
@@ -397,25 +571,27 @@ document.getElementById('customEndDate').value = `${yyyy}-${mm}-${dd}`;
 window.toggleReportType = function () {
   const type = document.getElementById('reportType').value;
 
-  document.getElementById('inputMonthly').classList.add('hidden');
-  document.getElementById('inputMonthly').classList.remove('grid');
-  document.getElementById('inputYearly').classList.add('hidden');
-  document.getElementById('inputRange').classList.add('hidden');
-  document.getElementById('inputRange').classList.remove('grid');
-  document.getElementById('inputCustom').classList.add('hidden');
-  document.getElementById('inputCustom').classList.remove('grid');
+  const ids = ['inputMonthly', 'inputYearly', 'inputRange', 'inputCustom'];
 
-  if (type === 'monthly') {
-    document.getElementById('inputMonthly').classList.remove('hidden');
-    document.getElementById('inputMonthly').classList.add('grid');
-  } else if (type === 'yearly') {
-    document.getElementById('inputYearly').classList.remove('hidden');
-  } else if (type === 'range') {
-    document.getElementById('inputRange').classList.remove('hidden');
-    document.getElementById('inputRange').classList.add('grid');
-  } else if (type === 'custom') {
-    document.getElementById('inputCustom').classList.remove('hidden');
-    document.getElementById('inputCustom').classList.add('grid');
+  ids.forEach(function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('hidden');
+    el.classList.remove('contents', 'grid');
+  });
+
+  const activeId =
+    type === 'monthly' ? 'inputMonthly' :
+    type === 'yearly' ? 'inputYearly' :
+    type === 'range' ? 'inputRange' :
+    type === 'custom' ? 'inputCustom' : null;
+
+  if (activeId) {
+    const activeEl = document.getElementById(activeId);
+    if (activeEl) {
+      activeEl.classList.remove('hidden');
+      activeEl.classList.add('contents');
+    }
   }
 
   fetchReport();
@@ -512,45 +688,32 @@ window.fetchReport = async function () {
 // BIND POINTERDOWN → BUKA CUSTOM DROPDOWN
 // ==================
 function bindCustomDropdownTriggers() {
-  const propSelect = document.getElementById('filterProperty');
-  const unitSelect = document.getElementById('filterUnit');
-  const otaSelect = document.getElementById('filterOta');
+  allDropdownConfigs.forEach(function (cfg) {
+    const select = document.getElementById(cfg.selectId);
+    if (!select) return;
 
-  if (propSelect) {
-    propSelect.addEventListener('pointerdown', function (e) {
+    select.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      openPropertyDropdown();
+      openDropdownByCfg(cfg);
+      select.blur();
     });
-    propSelect.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    });
-  }
 
-  if (unitSelect) {
-    unitSelect.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      openUnitDropdown();
-    });
-    unitSelect.addEventListener('click', function (e) {
+    select.addEventListener('mousedown', function (e) {
       e.preventDefault();
       e.stopPropagation();
     });
-  }
 
-  if (otaSelect) {
-    otaSelect.addEventListener('pointerdown', function (e) {
+    select.addEventListener('touchstart', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      openOtaDropdown();
-    });
-    otaSelect.addEventListener('click', function (e) {
+    }, { passive: false });
+
+    select.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
     });
-  }
+  });
 }
 
 // ==================

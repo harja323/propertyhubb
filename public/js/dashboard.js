@@ -60,7 +60,7 @@ let nextMonthCurrentPage = 1;
 const CARD_PER_PAGE = 4;
 
 Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-Chart.defaults.color = '#64748B';
+Chart.defaults.color = '#94A3B8';
 Chart.defaults.font.size = 11;
 Chart.defaults.font.weight = '600';
 
@@ -228,7 +228,7 @@ function renderDonut(bySource) {
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       ctx.fillStyle = "#F8FAFC";
-      ctx.shadowColor = "rgba(15, 23, 42, 0.9)";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
       ctx.shadowBlur = 6;
       ctx.fillText(centerLabel, width / 2, mainY);
       ctx.shadowBlur = 0;
@@ -239,7 +239,7 @@ function renderDonut(bySource) {
 
   const chartLabels = realTotal > 0 ? labels : ['Belum ada'];
   const chartData   = realTotal > 0 ? data   : [1];
-  const chartColors = realTotal > 0 ? colors : ['#334155'];
+  const chartColors = realTotal > 0 ? colors : ['rgba(255,255,255,0.12)'];
 
   chartOta = new Chart(ctx, {
     type: 'doughnut',
@@ -262,11 +262,11 @@ function renderDonut(bySource) {
     return '<div class="flex items-center justify-between">' +
       '<div class="flex items-center gap-3">' +
         '<div class="w-3 h-3 rounded-full" style="background:' + colors[i] + '"></div>' +
-        '<span class="text-sm font-semibold text-gray-400">' + l + '</span>' +
+        '<span class="text-sm font-semibold text-gray-300">' + l + '</span>' +
       '</div>' +
       '<div class="flex items-center justify-end gap-1.5 w-[96px] shrink-0">' +
         '<span class="w-6 text-right tabular-nums text-sm font-bold text-white">' + displayValue + '</span>' +
-        '<span class="w-12 text-right tabular-nums text-xs font-semibold text-slate-500">' + pct + '%</span>' +
+        '<span class="w-12 text-right tabular-nums text-xs font-semibold text-slate-400">' + pct + '%</span>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -281,7 +281,7 @@ function renderTrend(trend30) {
   const ctx = document.getElementById('trendChart').getContext('2d');
 
   let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-  gradient.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
+  gradient.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
   gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
 
   if (chartTrend) chartTrend.destroy();
@@ -293,7 +293,7 @@ function renderTrend(trend30) {
       datasets: [{
         label: 'Kamar Terisi',
         data: data,
-        borderColor: '#6366F1',
+        borderColor: '#818CF8',
         backgroundColor: gradient,
         fill: true,
         tension: 0.4,
@@ -316,10 +316,10 @@ function renderTrend(trend30) {
         },
         tooltip: {
           enabled: true,
-          backgroundColor: '#0F172A',
-          titleColor: '#94A3B8',
+          backgroundColor: 'rgba(255, 255, 255, 0.10)',
+          titleColor: '#CBD5E1',
           bodyColor: '#F8FAFC',
-          borderColor: '#334155',
+          borderColor: 'rgba(255, 255, 255, 0.20)',
           borderWidth: 1,
           padding: 12,
           displayColors: false,
@@ -349,13 +349,20 @@ function renderTrend(trend30) {
           max: Math.max(3, maxValue + 0.5),
           ticks: {
             stepSize: 1,
+            color: '#94A3B8',
             callback: function(value) {
               return Number.isInteger(value) ? value : '';
             }
+          },
+          grid: {
+            color: 'rgba(255, 255, 255, 0.08)'
           }
         },
 
         x: {
+          ticks: {
+            color: '#94A3B8'
+          },
           grid: { display: false }
         }
       }
@@ -415,10 +422,10 @@ function renderTodayAgenda(bookings) {
 
   if (todayEvents.length === 0) {
     div.innerHTML = '<div class="flex-1 flex flex-col items-center justify-center py-8 text-center">' +
-      '<div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mb-3 text-slate-500">' +
+      '<div class="w-12 h-12 rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center mb-3 text-slate-400">' +
         '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>' +
       '</div>' +
-      '<div class="text-gray-500 font-semibold text-sm">Tidak ada jadwal hari ini</div>' +
+      '<div class="text-gray-400 font-semibold text-sm">Tidak ada jadwal hari ini</div>' +
     '</div>';
     return;
   }
@@ -443,16 +450,18 @@ function renderTodayAgenda(bookings) {
     const guest = b.guestName || 'Tamu ' + color.label;
     const isCheckIn = getLocalDateStr(b.checkIn) === todayStr;
     const action = isCheckIn ? 'Check-in' : 'Check-out';
-    const actionColor = isCheckIn ? 'text-green-400 bg-green-500/10' : 'text-red-400 bg-red-500/10';
+    const actionColor = isCheckIn
+      ? 'text-emerald-300 bg-emerald-500/15'
+      : 'text-rose-300 bg-rose-500/15';
 
     const estafet = isEstafetHariIni(b);
 
-    return '<div class="flex items-center gap-3 px-3 rounded-xl border border-white/5 bg-[#0F172A]" style="height:60px; flex-shrink:0;">' +
+    return '<div class="flex items-center gap-3 px-3 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-md" style="height:60px; flex-shrink:0;">' +
 
-      // Badge Check-in / Check-out (sudah pas)
+      // Badge Check-in / Check-out
       '<div class="px-2.5 py-1 rounded-md flex items-center justify-center ' + actionColor + ' font-bold text-[9px] leading-none shrink-0 whitespace-nowrap">' + action + '</div>' +
 
-      // 🔧 2 baris flex (bukan grid arbitrary) supaya sejajar sempurna
+      // 2 baris flex supaya sejajar sempurna
       '<div class="flex-1 min-w-0 flex flex-col justify-center gap-1">' +
 
         // Baris 1: Unit (kiri) + OTA (kanan)
@@ -463,9 +472,9 @@ function renderTodayAgenda(bookings) {
 
         // Baris 2: Tamu (kiri) + ESTAFET (kanan)
         '<div class="flex justify-between items-center gap-2 min-w-0">' +
-          '<span class="text-[11px] font-semibold text-gray-400 truncate leading-tight">' + guest + '</span>' +
+          '<span class="text-[11px] font-semibold text-gray-300 truncate leading-tight">' + guest + '</span>' +
           (estafet
-            ? '<span class="text-[9px] font-extrabold uppercase tracking-wider shrink-0 leading-none" style="color:#F43F5E !important;">ESTAFET</span>'
+            ? '<span class="text-[9px] font-extrabold uppercase tracking-wider shrink-0 leading-none" style="color:#FB7185 !important;">ESTAFET</span>'
             : '') +
         '</div>' +
 
@@ -496,10 +505,10 @@ function renderRecent(bookings) {
 
   if (!bookings || bookings.length === 0) {
     div.innerHTML = '<div class="flex-1 flex flex-col items-center justify-center py-8 text-center">' +
-      '<div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mb-3 text-slate-500">' +
+      '<div class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center mb-3 text-slate-400">' +
         '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>' +
       '</div>' +
-      '<div class="text-gray-500 font-semibold text-sm">' +
+      '<div class="text-gray-400 font-semibold text-sm">' +
         (keyword ? 'Tidak ada OTA yang cocok dengan "' + keyword + '"' : 'Belum ada kedatangan') +
       '</div>' +
     '</div>';
@@ -520,14 +529,14 @@ function renderRecent(bookings) {
     const unitName = (b.unit && b.unit.name) || '-';
     const guestStr = b.guestName ? b.guestName : 'Tamu ' + color.label;
 
-    return '<div class="flex items-center gap-3 px-3 rounded-xl border border-white/5 bg-[#0F172A]" style="height:60px; flex-shrink:0;">' +
+    return '<div class="flex items-center gap-3 px-3 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-md" style="height:60px; flex-shrink:0;">' +
       '<div class="w-1.5 h-8 rounded-full shrink-0" style="background:' + color.bg + '"></div>' +
       '<div class="flex-1 min-w-0">' +
         '<div class="flex justify-between items-center gap-2">' +
           '<span class="text-xs sm:text-sm font-bold text-white truncate">Unit ' + unitName + '</span>' +
-          '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white/5 text-gray-300 shrink-0">' + b.status + '</span>' +
+          '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white/10 text-gray-200 border border-white/10 shrink-0">' + b.status + '</span>' +
         '</div>' +
-        '<div class="text-[11px] font-semibold text-gray-400 truncate">' + guestStr + ' &bull; ' + ci + ' &rarr; ' + co + '</div>' +
+        '<div class="text-[11px] font-semibold text-gray-300 truncate">' + guestStr + ' &bull; ' + ci + ' &rarr; ' + co + '</div>' +
       '</div>' +
     '</div>';
   }).join('');

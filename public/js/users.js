@@ -53,7 +53,10 @@ window.addEventListener('resize', function() {
   }
 });
 
-// Inject CSS pagination + autofill gelap + modal konfirmasi
+// ==============================
+// CSS PAGINATION + GLASS + AUTOFILL
+// ==============================
+
 if (!document.getElementById('user-pagination-css')) {
   const style = document.createElement('style');
   style.id = 'user-pagination-css';
@@ -74,24 +77,35 @@ if (!document.getElementById('user-pagination-css')) {
       margin: 0 !important;
       padding: 0 !important;
       z-index: 40 !important;
+      background: transparent !important;
+      border: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
 
     #userPaginationContainer button {
       pointer-events: auto !important;
       cursor: pointer !important;
+      background: transparent !important;
+      border: none !important;
     }
 
-    /* Paksa input modal tetap gelap, termasuk saat autofill Chrome/Edge */
+    /* Paksa input modal tetap gelap */
     #modalUser input,
     #modalUser select,
     #modalUser textarea {
-      background-color: #0F172A !important;
+      background-color: rgba(15,23,42,0.55) !important;
       color: #F8FAFC !important;
-      border-color: #475569 !important;
+      border-color: rgba(255,255,255,0.12) !important;
       -webkit-text-fill-color: #F8FAFC !important;
       caret-color: #F8FAFC !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      color-scheme: dark;
     }
 
+    /* Autofill tetap gelap */
     #modalUser input:-webkit-autofill,
     #modalUser input:-webkit-autofill:hover,
     #modalUser input:-webkit-autofill:focus,
@@ -111,7 +125,7 @@ if (!document.getElementById('user-pagination-css')) {
       -webkit-text-fill-color: #F8FAFC !important;
       color: #F8FAFC !important;
       caret-color: #F8FAFC !important;
-      border-color: #475569 !important;
+      border-color: rgba(255,255,255,0.12) !important;
       transition: background-color 99999s ease-in-out 0s !important;
     }
 
@@ -123,6 +137,86 @@ if (!document.getElementById('user-pagination-css')) {
     @keyframes confirmPopIn {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================================
+       iOS LIQUID GLASS THEME — USERS
+       ========================================= */
+
+    /* Table wrapper */
+    .glass-card {
+      background-color: transparent !important;
+      background-image: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.10) 0%,
+        rgba(255,255,255,0.03) 50%,
+        rgba(255,255,255,0.06) 100%
+      ) !important;
+      backdrop-filter: blur(40px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      border-radius: 24px !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 20px 50px rgba(0,0,0,0.60),
+        0 8px 20px rgba(0,0,0,0.45) !important;
+    }
+
+    .glass-card thead tr th {
+      background-color: transparent !important;
+      border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+      color: rgba(148,163,184,1) !important;
+    }
+
+    .glass-card tbody tr {
+      background-color: transparent !important;
+      border-bottom-color: rgba(255,255,255,0.06) !important;
+    }
+
+    .glass-card tbody tr:hover {
+      background-color: rgba(255,255,255,0.05) !important;
+    }
+
+    .glass-card tbody tr td {
+      border-bottom-color: rgba(255,255,255,0.06) !important;
+    }
+
+    /* Overlay modal — jangan terlalu pekat biar blob body kelihatan */
+    #modalUser {
+      background: rgba(2, 6, 23, 0.45) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+    }
+
+    /* Modal User — glass tebal + ambient tint */
+    #modalUser > div {
+      background-color: transparent !important;
+      background-image:
+        radial-gradient(circle at 0% 0%, rgba(6,182,212,0.16), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(139,92,246,0.18), transparent 45%),
+        linear-gradient(
+          160deg,
+          rgba(255,255,255,0.14) 0%,
+          rgba(255,255,255,0.05) 50%,
+          rgba(255,255,255,0.10) 100%
+        ) !important;
+      backdrop-filter: blur(44px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+      border: 1px solid rgba(255,255,255,0.18) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 24px 60px rgba(0,0,0,0.65) !important;
+    }
+
+    /* Checkbox container — glass tipis */
+    #propertyCheckboxes {
+      background-color: rgba(15,23,42,0.45) !important;
+      border-color: rgba(255,255,255,0.10) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-radius: 16px !important;
     }
 
     @media (max-width: 768px) {
@@ -272,6 +366,182 @@ function customConfirm(message, options = {}) {
 }
 
 // ==============================
+// CUSTOM SELECT (ROLE & STATUS) — GLASS DROPDOWN
+// ==============================
+
+const userSelectRefs = {};
+
+function enhanceUserSelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select || select.dataset.enhanced === '1') return;
+
+  select.dataset.enhanced = '1';
+
+  const parent = select.parentElement;
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'position: relative; width: 100%;';
+  parent.insertBefore(wrapper, select);
+  wrapper.appendChild(select);
+  select.style.display = 'none';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.style.cssText = `
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: rgba(15,23,42,0.55);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #F8FAFC;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-sizing: border-box;
+  `;
+
+  const labelSpan = document.createElement('span');
+  labelSpan.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+  const arrowSpan = document.createElement('span');
+  arrowSpan.textContent = '▼';
+  arrowSpan.style.cssText = 'opacity:.6;font-size:10px;margin-left:8px;flex-shrink:0;line-height:1;';
+
+  trigger.appendChild(labelSpan);
+  trigger.appendChild(arrowSpan);
+  wrapper.appendChild(trigger);
+
+  const dropdown = document.createElement('div');
+  dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    z-index: 10060;
+    background: linear-gradient(165deg, rgba(30,41,59,0.86) 0%, rgba(15,23,42,0.92) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.15);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    color: #F8FAFC;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-sizing: border-box;
+  `;
+  document.body.appendChild(dropdown);
+
+  function updateLabel() {
+    const opt = select.options[select.selectedIndex];
+    labelSpan.textContent = opt ? opt.textContent : '';
+  }
+
+  function closeOthers() {
+    Object.values(userSelectRefs).forEach(ref => {
+      if (ref && ref.dropdown) ref.dropdown.style.display = 'none';
+    });
+  }
+
+  function openDropdown() {
+    closeOthers();
+    const rect = trigger.getBoundingClientRect();
+    const width = rect.width;
+
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + width > window.innerWidth - 10) left = window.innerWidth - width - 10;
+    const estH = Math.min(220, 16 + select.options.length * 44);
+    if (top + estH > window.innerHeight - 10) top = rect.top - estH - 6;
+    left = Math.max(10, left);
+    top = Math.max(10, top);
+
+    dropdown.style.width = width + 'px';
+    dropdown.style.left = left + 'px';
+    dropdown.style.top = top + 'px';
+
+    dropdown.innerHTML = '';
+    Array.from(select.options).forEach(opt => {
+      const isSel = opt.value === select.value;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = (isSel ? '▸ ' : '') + opt.textContent;
+      btn.style.cssText = `
+        display: block;
+        width: 100%;
+        min-height: 40px;
+        box-sizing: border-box;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 9px;
+        border: none;
+        background: ${isSel ? 'rgba(99,102,241,0.28)' : 'transparent'};
+        color: #F8FAFC;
+        font-size: 13px;
+        font-weight: ${isSel ? '700' : '500'};
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      `;
+      btn.addEventListener('mouseenter', () => {
+        btn.style.background = 'rgba(255,255,255,0.08)';
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.background = isSel ? 'rgba(99,102,241,0.28)' : 'transparent';
+      });
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        select.value = opt.value;
+        updateLabel();
+        dropdown.style.display = 'none';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      dropdown.appendChild(btn);
+    });
+
+    dropdown.style.display = 'block';
+  }
+
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (dropdown.style.display === 'block') {
+      dropdown.style.display = 'none';
+    } else {
+      openDropdown();
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!dropdown.contains(e.target) && !trigger.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('resize', function() {
+    dropdown.style.display = 'none';
+  });
+
+  userSelectRefs[selectId] = { trigger, dropdown, labelSpan, updateLabel, select };
+  updateLabel();
+}
+
+function syncUserSelectLabels() {
+  Object.values(userSelectRefs).forEach(ref => {
+    if (ref && typeof ref.updateLabel === 'function') ref.updateLabel();
+  });
+}
+
+function closeAllUserSelects() {
+  Object.values(userSelectRefs).forEach(ref => {
+    if (ref && ref.dropdown) ref.dropdown.style.display = 'none';
+  });
+}
+
+// ==============================
 // LOAD DATA
 // ==============================
 
@@ -368,7 +638,6 @@ function renderUserPagination(totalPages) {
     'background:transparent; border:none; font-family:inherit; font-size:12px; ' +
     'line-height:1; padding:4px 6px; cursor:pointer;';
 
-  // PREV
   const prevDisabled = userPage <= 1;
   html += '<button type="button" onclick="changeUserPage(' + (userPage - 1) + ')" ' +
     (prevDisabled ? 'disabled' : '') +
@@ -377,7 +646,6 @@ function renderUserPagination(totalPages) {
     'opacity:' + (prevDisabled ? '0.4' : '1') + '; ' +
     'cursor:' + (prevDisabled ? 'not-allowed' : 'pointer') + ';">Prev</button>';
 
-  // NOMOR HALAMAN (maks 3)
   const maxVisible = 3;
   let startPage = Math.max(1, userPage - 1);
   let endPage = Math.min(pages, startPage + maxVisible - 1);
@@ -395,7 +663,6 @@ function renderUserPagination(totalPages) {
       'font-weight:' + (isActive ? '700' : '600') + ';">' + i + '</button>';
   }
 
-  // NEXT
   const nextDisabled = userPage >= pages;
   html += '<button type="button" onclick="changeUserPage(' + (userPage + 1) + ')" ' +
     (nextDisabled ? 'disabled' : '') +
@@ -438,7 +705,7 @@ function renderPropertyCheckboxes(assignedProperties = []) {
 }
 
 // ==============================
-// ROLE CHANGE
+// ROLE CHANGE (native listener tetap jalan)
 // ==============================
 
 document.getElementById('userRole').addEventListener('change', function () {
@@ -467,6 +734,7 @@ window.openAddUser = function () {
   }
 
   clearUserModalPlaceholders();
+  closeAllUserSelects();
 
   document.getElementById('formUser').reset();
   document.getElementById('editUserId').value = '';
@@ -486,6 +754,7 @@ window.openAddUser = function () {
   }
 
   renderPropertyCheckboxes([]);
+  syncUserSelectLabels();
 
   const modal = document.getElementById('modalUser');
   modal.classList.remove('hidden');
@@ -502,6 +771,7 @@ window.openEditUser = function (id) {
   }
 
   clearUserModalPlaceholders();
+  closeAllUserSelects();
 
   const u = allUsers.find(function (x) {
     return Number(x.id) === Number(id);
@@ -530,6 +800,8 @@ window.openEditUser = function (id) {
     renderPropertyCheckboxes(u.properties || []);
   }
 
+  syncUserSelectLabels();
+
   const modal = document.getElementById('modalUser');
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -541,6 +813,7 @@ window.openEditUser = function (id) {
 
 window.closeUserModal = function () {
   document.getElementById('userEmail').disabled = false;
+  closeAllUserSelects();
 
   const modal = document.getElementById('modalUser');
   modal.classList.add('hidden');
@@ -548,7 +821,7 @@ window.closeUserModal = function () {
 };
 
 // ==============================
-// DELETE USER (pakai custom confirm)
+// DELETE USER
 // ==============================
 
 window.deleteUser = async function (id) {
@@ -609,7 +882,6 @@ document.getElementById('formUser').addEventListener('submit', async function (e
     document.querySelectorAll('#propertyCheckboxes input[type="checkbox"]:checked')
   ).map(cb => Number(cb.value));
 
-  // Hanya Owner yang boleh menerima penugasan properti
   const propertyIds = selectedRole === 'owner' ? checkedProps : [];
 
   try {
@@ -655,5 +927,8 @@ document.getElementById('formUser').addEventListener('submit', async function (e
 // ==============================
 // INITIAL LOAD
 // ==============================
+
+enhanceUserSelect('userRole');
+enhanceUserSelect('userStatus');
 
 loadData();

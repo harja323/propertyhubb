@@ -171,10 +171,188 @@ function customConfirm(message, options = {}) {
 }
 
 // =========================================
+// CUSTOM SELECT GLASS (UNTUK PROPERTI DI MODAL UNIT)
+// =========================================
+const unitCustomSelects = {};
+
+function enhanceUnitSelectNative(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select || select.dataset.enhanced === '1') return;
+
+  select.dataset.enhanced = '1';
+
+  const parent = select.parentElement;
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'position: relative; width: 100%;';
+  parent.insertBefore(wrapper, select);
+  wrapper.appendChild(select);
+  select.style.display = 'none';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.style.cssText = `
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background-color: rgba(15,23,42,0.55);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #F8FAFC;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+  `;
+
+  const labelSpan = document.createElement('span');
+  labelSpan.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+  const arrowSpan = document.createElement('span');
+  arrowSpan.textContent = '▼';
+  arrowSpan.style.cssText = 'opacity:.6;font-size:10px;margin-left:8px;flex-shrink:0;line-height:1;';
+
+  trigger.appendChild(labelSpan);
+  trigger.appendChild(arrowSpan);
+  wrapper.appendChild(trigger);
+
+  const dropdown = document.createElement('div');
+  dropdown.style.cssText = `
+    display: none;
+    position: fixed;
+    z-index: 10060;
+    background: linear-gradient(165deg, rgba(30,41,59,0.86) 0%, rgba(15,23,42,0.92) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.15);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    color: #F8FAFC;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-sizing: border-box;
+  `;
+  document.body.appendChild(dropdown);
+
+  function updateLabel() {
+    const opt = select.options[select.selectedIndex];
+    labelSpan.textContent = opt ? opt.textContent : '';
+  }
+
+  function closeAllCustomSelects() {
+    Object.values(unitCustomSelects).forEach(ref => {
+      if (ref && ref.dropdown) ref.dropdown.style.display = 'none';
+    });
+  }
+
+  function openDropdown() {
+    closeAllCustomSelects();
+
+    const rect = trigger.getBoundingClientRect();
+    const width = rect.width;
+
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + width > window.innerWidth - 10) left = window.innerWidth - width - 10;
+    const estH = Math.min(240, 16 + select.options.length * 44);
+    if (top + estH > window.innerHeight - 10) top = rect.top - estH - 6;
+    left = Math.max(10, left);
+    top = Math.max(10, top);
+
+    dropdown.style.width = width + 'px';
+    dropdown.style.left = left + 'px';
+    dropdown.style.top = top + 'px';
+
+    dropdown.innerHTML = '';
+    Array.from(select.options).forEach(opt => {
+      const isSel = opt.value === select.value;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = (isSel ? '▸ ' : '') + opt.textContent;
+      btn.style.cssText = `
+        display: block;
+        width: 100%;
+        min-height: 40px;
+        box-sizing: border-box;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 9px;
+        border: none;
+        background: ${isSel ? 'rgba(99,102,241,0.28)' : 'transparent'};
+        color: #F8FAFC;
+        font-size: 13px;
+        font-weight: ${isSel ? '700' : '500'};
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      `;
+      btn.addEventListener('mouseenter', () => {
+        btn.style.background = 'rgba(255,255,255,0.08)';
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.background = isSel ? 'rgba(99,102,241,0.28)' : 'transparent';
+      });
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        select.value = opt.value;
+        updateLabel();
+        dropdown.style.display = 'none';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      dropdown.appendChild(btn);
+    });
+
+    dropdown.style.display = 'block';
+  }
+
+  trigger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (dropdown.style.display === 'block') {
+      dropdown.style.display = 'none';
+    } else {
+      openDropdown();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!dropdown.contains(e.target) && !trigger.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    dropdown.style.display = 'none';
+  });
+
+  unitCustomSelects[selectId] = { trigger, dropdown, labelSpan, updateLabel, select };
+  updateLabel();
+}
+
+function syncUnitCustomSelectLabels() {
+  Object.values(unitCustomSelects).forEach(ref => {
+    if (ref && typeof ref.updateLabel === 'function') ref.updateLabel();
+  });
+}
+
+function closeAllUnitCustomSelects() {
+  Object.values(unitCustomSelects).forEach(ref => {
+    if (ref && ref.dropdown) ref.dropdown.style.display = 'none';
+  });
+}
+
+// =========================================
 // CSS PAGINATION + HILANGKAN GARIS SCROLL
 // + HILANGKAN GLOW TOMBOL TAMBAH UNIT
 // + AUTOFILL GELAP
 // + ANIMASI CONFIRM
+// + iOS LIQUID GLASS THEME
 // =========================================
 if (!document.getElementById('unit-pagination-css')) {
   const style = document.createElement('style');
@@ -215,6 +393,11 @@ if (!document.getElementById('unit-pagination-css')) {
       margin: 0 !important;
       padding: 0 !important;
       z-index: 50 !important;
+      background: transparent !important;
+      border: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
 
     /* Hilangkan efek putih / glow / shadow di tombol + Tambah Unit */
@@ -272,6 +455,93 @@ if (!document.getElementById('unit-pagination-css')) {
     @keyframes confirmPopIn {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================================
+       iOS LIQUID GLASS THEME
+       ========================================= */
+
+    /* Table container — glass */
+    .glass-card {
+      background-color: transparent !important;
+      background-image: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.10) 0%,
+        rgba(255,255,255,0.03) 50%,
+        rgba(255,255,255,0.06) 100%
+      ) !important;
+      backdrop-filter: blur(40px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      border-radius: 24px !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 20px 50px rgba(0,0,0,0.60),
+        0 8px 20px rgba(0,0,0,0.45) !important;
+    }
+
+    /* Table header + rows */
+    .glass-card thead {
+      background-color: rgba(255,255,255,0.05) !important;
+      border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+    }
+
+    .glass-card tbody tr {
+      background-color: transparent !important;
+      border-bottom-color: rgba(255,255,255,0.06) !important;
+    }
+
+    .glass-card tbody tr:hover {
+      background-color: rgba(255,255,255,0.05) !important;
+    }
+
+    /* Modals — glass */
+    #modalAddUnit > div,
+    #modalIcal > div {
+      background-color: transparent !important;
+      background-image: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.12) 0%,
+        rgba(255,255,255,0.04) 50%,
+        rgba(255,255,255,0.08) 100%
+      ) !important;
+      backdrop-filter: blur(44px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+      border: 1px solid rgba(255,255,255,0.16) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 24px 60px rgba(0,0,0,0.65) !important;
+    }
+
+    /* Inputs inside modals — semi transparan */
+    #modalAddUnit input,
+    #modalAddUnit select,
+    #modalAddUnit textarea,
+    #modalIcal input,
+    #modalIcal select,
+    #modalIcal textarea {
+      background-color: rgba(15,23,42,0.55) !important;
+      border-color: rgba(255,255,255,0.12) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+    }
+
+    /* Owner sync button — glass */
+    #ownerSyncAllBtn {
+      background-color: transparent !important;
+      background-image: linear-gradient(
+        160deg,
+        rgba(99,102,241,0.85) 0%,
+        rgba(79,70,229,0.75) 100%
+      ) !important;
+      backdrop-filter: blur(20px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+      border: 1px solid rgba(255,255,255,0.18) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        0 12px 30px rgba(79,70,229,0.45) !important;
     }
 
     @media (max-width: 768px) {
@@ -432,6 +702,8 @@ async function loadData() {
         opt.textContent = p.name;
         propSelect.appendChild(opt);
       });
+
+      syncUnitCustomSelectLabels();
     }
 
   } catch (err) {
@@ -627,10 +899,13 @@ window.openAddUnit = function () {
   if (!isAdmin) return;
 
   clearUnitModalPlaceholders();
+  closeAllUnitCustomSelects();
 
   document.getElementById('formAddUnit').reset();
   document.getElementById('editUnitId').value = '';
   document.getElementById('unitModalTitle').textContent = 'Tambah Unit Baru';
+  syncUnitCustomSelectLabels();
+
   document.getElementById('modalAddUnit').classList.remove('hidden');
   document.getElementById('modalAddUnit').classList.add('flex');
 };
@@ -639,6 +914,7 @@ window.openEditUnit = function (id) {
   if (!isAdmin) return;
 
   clearUnitModalPlaceholders();
+  closeAllUnitCustomSelects();
 
   const u = allUnits.find(function (x) {
     return x.id === id;
@@ -653,11 +929,14 @@ window.openEditUnit = function (id) {
   document.getElementById('unitType').value = u.type;
   document.getElementById('unitRoomCount').value = u.roomCount;
   document.getElementById('unitModalTitle').textContent = 'Edit Unit ' + u.name;
+  syncUnitCustomSelectLabels();
+
   document.getElementById('modalAddUnit').classList.remove('hidden');
   document.getElementById('modalAddUnit').classList.add('flex');
 };
 
 window.closeAddUnit = function () {
+  closeAllUnitCustomSelects();
   document.getElementById('modalAddUnit').classList.add('hidden');
   document.getElementById('modalAddUnit').classList.remove('flex');
 };
@@ -945,6 +1224,7 @@ document.getElementById('formIcal').addEventListener('submit', async function (e
 });
 
 document.addEventListener('DOMContentLoaded', function () {
+  enhanceUnitSelectNative('unitPropId');
   setupOwnerSyncButton();
   loadData();
 });

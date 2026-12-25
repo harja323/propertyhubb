@@ -31,12 +31,10 @@ window.addEventListener('resize', function () {
     renderGrid();
   }
 });
-// ----------------------------------------
 
 // --- VARIABEL FILTER ---
 let searchQuery = '';
 let filterOwner = '';
-// ----------------------------------------
 
 // Fungsi keamanan: Mencegah XSS
 function escapeHTML(str) {
@@ -54,7 +52,7 @@ function escapeHTML(str) {
 }
 
 // =====================================================
-// CUSTOM CONFIRM MODAL (SERAGAM DGN UNITS/USERS)
+// CUSTOM CONFIRM MODAL (GLASS)
 // =====================================================
 function customConfirm(message, options = {}) {
   return new Promise(function (resolve) {
@@ -63,7 +61,6 @@ function customConfirm(message, options = {}) {
     const cancelText = options.cancelText || 'Batal';
     const confirmColor = options.confirmColor || '#ef4444';
 
-    // Pastikan animasi ada
     if (!document.getElementById('confirm-anim-css')) {
       const st = document.createElement('style');
       st.id = 'confirm-anim-css';
@@ -90,9 +87,9 @@ function customConfirm(message, options = {}) {
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.60);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       animation: confirmFadeIn 0.18s ease;
     `;
 
@@ -100,10 +97,14 @@ function customConfirm(message, options = {}) {
     modal.style.cssText = `
       width: 100%;
       max-width: 380px;
-      background: #1E293B;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        0 24px 60px rgba(0,0,0,0.55);
+      backdrop-filter: blur(34px) saturate(190%);
+      -webkit-backdrop-filter: blur(34px) saturate(190%);
       padding: 22px;
       box-sizing: border-box;
       animation: confirmPopIn 0.2s ease;
@@ -134,7 +135,7 @@ function customConfirm(message, options = {}) {
       <div style="
         font-size: 13px;
         line-height: 1.6;
-        color: #94A3B8;
+        color: #CBD5E1;
         margin-bottom: 20px;
         word-break: break-word;
       ">
@@ -144,10 +145,10 @@ function customConfirm(message, options = {}) {
       <div style="display:flex; justify-content:flex-end; gap:10px;">
         <button type="button" id="confirmCancelBtn" style="
           padding: 10px 16px;
-          border-radius: 10px;
-          border: 1px solid #475569;
-          background: transparent;
-          color: #CBD5E1;
+          border-radius: 0.75rem;
+          border: 1px solid rgba(255,255,255,0.14);
+          background: rgba(255,255,255,0.04);
+          color: #F8FAFC;
           font-size: 13px;
           font-weight: 700;
           cursor: pointer;
@@ -156,7 +157,7 @@ function customConfirm(message, options = {}) {
 
         <button type="button" id="confirmOkBtn" style="
           padding: 10px 16px;
-          border-radius: 10px;
+          border-radius: 0.75rem;
           border: none;
           background: ${confirmColor};
           color: #FFFFFF;
@@ -238,7 +239,6 @@ function updateSaveBtnState() {
   const btn = document.querySelector('#formProp button[type="submit"]');
   if (!btn) return;
 
-  // Jangan ganggu saat request sedang berjalan
   if (btn.dataset.saving === '1') return;
 
   const errors = getCustomFormErrors();
@@ -255,10 +255,9 @@ function updateSaveBtnState() {
     btn.title = '';
   }
 }
-// =====================================================
 
 // =====================================================
-// CSS: CARD + PAGINATION + HIDE SCROLLBAR + AUTOFILL
+// CSS: CARD + PAGINATION + HIDE SCROLLBAR + OWNER TRIGGER
 // =====================================================
 if (!document.getElementById('property-card-fix')) {
   const style = document.createElement('style');
@@ -305,15 +304,29 @@ if (!document.getElementById('property-card-fix')) {
       bottom: 20px !important;
       right: 40px !important;
       display: flex !important;
-      gap: 4px !important;
+      align-items: center !important;
+      gap: 6px !important;
       margin: 0 !important;
       padding: 0 !important;
       z-index: 40 !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
 
     #paginationContainer button {
       pointer-events: auto !important;
       cursor: pointer !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    #paginationContainer button:disabled {
+      opacity: 0.55 !important;
+      cursor: not-allowed !important;
     }
 
     #propertyList {
@@ -325,6 +338,7 @@ if (!document.getElementById('property-card-fix')) {
       height: 204px !important;
       min-height: 204px !important;
       max-height: 204px !important;
+      padding: 16px !important;
       overflow: hidden !important;
       align-self: start !important;
       display: flex !important;
@@ -332,12 +346,26 @@ if (!document.getElementById('property-card-fix')) {
       justify-content: flex-start !important;
       position: relative !important;
       isolation: isolate !important;
-      background: #1E293B !important;
-      border: 2px solid #3B82F6 !important;
-      border-radius: 12px !important;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-                  0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
-      transition: border-color 0.25s ease !important;
+      background: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.11) 0%,
+        rgba(255,255,255,0.035) 50%,
+        rgba(255,255,255,0.07) 100%
+      ) !important;
+      border: 2px solid rgba(59,130,246,0.55) !important;
+      border-radius: 24px !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        inset 1px 0 0 rgba(255,255,255,0.10),
+        inset -1px 0 0 rgba(255,255,255,0.08),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 20px 50px rgba(0,0,0,0.60),
+        0 8px 20px rgba(0,0,0,0.45) !important;
+      backdrop-filter: blur(44px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+      transition:
+        transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     #propertyList > .property-card::before {
@@ -345,10 +373,9 @@ if (!document.getElementById('property-card-fix')) {
       position: absolute;
       top: 0;
       right: 0;
-      width: 64px;
-      height: 64px;
-      background: rgba(59, 130, 246, 0.10);
-      border-bottom-left-radius: 100%;
+      width: 72px;
+      height: 72px;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.22), transparent 70%);
       pointer-events: none;
       z-index: 0;
     }
@@ -358,10 +385,56 @@ if (!document.getElementById('property-card-fix')) {
       z-index: 1;
     }
 
-    #propertyList > .property-card:hover {
-      border-color: #3B82F6 !important;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-                  0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+    @media (hover: hover) {
+      #propertyList > .property-card:hover {
+        transform: translateY(-3px) !important;
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,0.32),
+          inset 1px 0 0 rgba(255,255,255,0.14),
+          inset -1px 0 0 rgba(255,255,255,0.10),
+          inset 0 -1px 0 rgba(0,0,0,0.55),
+          0 28px 70px rgba(0,0,0,0.75),
+          0 10px 24px rgba(0,0,0,0.55) !important;
+      }
+    }
+
+    #ownerFilterTrigger {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      border-radius: 0.9rem !important;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.14) !important;
+      backdrop-filter: blur(16px) saturate(170%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.14),
+        inset 0 -1px 0 rgba(0,0,0,0.45) !important;
+      color: #F8FAFC !important;
+      cursor: pointer !important;
+      text-align: left !important;
+    }
+
+    #ownerFilterTrigger > span:first-child {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      text-align: left !important;
+    }
+
+    #ownerFilterTrigger > span:last-child {
+      opacity: 0.6 !important;
+      font-size: 10px !important;
+      flex-shrink: 0 !important;
+      line-height: 1 !important;
     }
 
     @media (max-width: 768px) {
@@ -380,7 +453,7 @@ if (!document.getElementById('property-card-fix')) {
 }
 
 // =====================================================
-// OWNER DROPDOWN (CUSTOM GELAP)
+// OWNER DROPDOWN (GLASS)
 // =====================================================
 let ownerDropdownCfg = null;
 
@@ -402,26 +475,34 @@ function buildOwnerDropdown() {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     width: 100%;
     padding: 8px 12px;
-    background-color: #0F172A;
-    border: 1px solid #334155;
-    border-radius: 8px;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 0.9rem;
+    backdrop-filter: blur(16px) saturate(170%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.14),
+      inset 0 -1px 0 rgba(0,0,0,0.45);
     color: #F8FAFC;
     font-size: 14px;
     font-family: inherit;
     cursor: pointer;
     text-align: left;
+    overflow: hidden;
   `;
 
   const label = document.createElement('span');
   label.id = 'ownerFilterLabel';
   label.textContent = 'Semua Owner';
-  label.style.cssText = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
+  label.style.cssText = 'flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;';
 
   const arrow = document.createElement('span');
-  arrow.textContent = '▾';
-  arrow.style.cssText = 'opacity: 0.6; font-size: 10px; margin-left: 8px; flex-shrink: 0;';
+  arrow.textContent = '▼';
+  arrow.style.cssText = 'opacity: 0.6; font-size: 10px; margin-left: 8px; flex-shrink: 0; line-height: 1;';
 
   trigger.appendChild(label);
   trigger.appendChild(arrow);
@@ -432,15 +513,21 @@ function buildOwnerDropdown() {
   dropdown.style.cssText = `
     display: none;
     position: fixed;
-    background-color: #1E293B;
-    border: 1px solid #475569;
-    border-radius: 10px;
+    background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
     padding: 8px;
     z-index: 99999;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 -1px 0 rgba(0,0,0,0.50),
+      0 20px 50px rgba(0,0,0,0.70);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
+    flex-direction: column;
   `;
 
   const list = document.createElement('div');
@@ -452,10 +539,10 @@ function buildOwnerDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background-color: #1E293B;
+    background: transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   `;
-  list.style.scrollbarWidth = 'none';
-  list.style.msOverflowStyle = 'none';
 
   dropdown.appendChild(list);
   document.body.appendChild(dropdown);
@@ -463,7 +550,7 @@ function buildOwnerDropdown() {
   trigger.addEventListener('click', function (e) {
     e.stopPropagation();
 
-    if (dropdown.style.display === 'block') {
+    if (dropdown.style.display === 'flex') {
       dropdown.style.display = 'none';
       return;
     }
@@ -526,24 +613,31 @@ function openOwnerDropdown() {
       box-sizing: border-box;
       text-align: left;
       padding: 10px 12px;
-      border-radius: 7px;
+      border-radius: 10px;
       color: #F1F5F9;
-      background-color: ${isSelected ? '#334155' : '#1E293B'};
+      background-color: ${isSelected ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)'};
       font-size: 13px;
       font-weight: ${isSelected ? '700' : '500'};
       cursor: pointer;
-      border: none;
+      border: 1px solid ${isSelected ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)'};
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: ${isSelected ? 'inset 0 1px 0 rgba(255,255,255,0.20)' : 'none'};
+      transition: background-color .15s ease, border-color .15s ease;
     `;
 
     btn.addEventListener('mouseenter', function () {
-      btn.style.backgroundColor = '#334155';
+      btn.style.backgroundColor = 'rgba(255,255,255,0.12)';
+      btn.style.borderColor = 'rgba(255,255,255,0.14)';
     });
 
     btn.addEventListener('mouseleave', function () {
-      btn.style.backgroundColor = select.value === opt.value ? '#334155' : '#1E293B';
+      const selNow = select.value === opt.value;
+      btn.style.backgroundColor =
+        selNow ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)';
+      btn.style.borderColor =
+        selNow ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     });
 
     btn.addEventListener('click', function (e) {
@@ -557,7 +651,7 @@ function openOwnerDropdown() {
     list.appendChild(btn);
   });
 
-  dropdown.style.display = 'block';
+  dropdown.style.display = 'flex';
 
   const dh = dropdown.getBoundingClientRect().height;
   if (top + dh > window.innerHeight - 10) {
@@ -611,7 +705,6 @@ function handleOwnerFilterChange(value) {
   currentPage = 1;
   renderGrid();
 }
-// =====================================================
 
 async function loadProperties() {
   try {
@@ -623,7 +716,8 @@ async function loadProperties() {
 
   } catch (err) {
     console.error(err);
-    document.getElementById('propertyList').innerHTML = '<div class="col-span-full text-center py-10 text-red-400 font-semibold">Gagal memuat data properti.</div>';
+    document.getElementById('propertyList').innerHTML =
+      '<div class="col-span-full text-center py-10 text-rose-300 font-semibold" style="background:linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.10); border-radius:20px;">Gagal memuat data properti.</div>';
   }
 }
 
@@ -632,7 +726,8 @@ function renderGrid() {
 
   if (allProps.length === 0) {
     currentPage = 1;
-    container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 border border-[#334155] rounded-lg font-semibold">Belum ada properti.</div>';
+    container.innerHTML =
+      '<div class="col-span-full text-center py-10 text-slate-400 font-semibold" style="background:linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.10); border-radius:20px;">Belum ada properti.</div>';
     renderPagination(1);
     return;
   }
@@ -658,7 +753,8 @@ function renderGrid() {
 
   if (filteredProps.length === 0) {
     currentPage = 1;
-    container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 border border-[#334155] rounded-lg font-semibold">Tidak ada properti yang cocok dengan filter.</div>';
+    container.innerHTML =
+      '<div class="col-span-full text-center py-10 text-slate-400 font-semibold" style="background:linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.10); border-radius:20px;">Tidak ada properti yang cocok dengan filter.</div>';
     renderPagination(1);
     return;
   }
@@ -675,10 +771,18 @@ function renderGrid() {
   container.innerHTML = paginatedProps.map(p => {
     const actionButtons = (currentUser && currentUser.role === 'admin')
       ? `
-        <div style="margin-top:auto; padding-top:8px; border-top:2px solid #64748B;">
+        <div style="margin-top:auto; padding-top:8px; border-top:1px solid rgba(255,255,255,0.10);">
           <div class="flex justify-end gap-2">
-            <button onclick="editProp(${Number(p.id)})" class="px-2.5 py-1 text-[10px] font-bold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded border border-indigo-500/30 transition">✏️ Edit</button>
-            <button onclick="deleteProp(${Number(p.id)})" class="px-2.5 py-1 text-[10px] font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded border border-red-500/30 transition">🗑️ Hapus</button>
+            <button onclick="editProp(${Number(p.id)})"
+              class="px-2.5 py-1 text-[10px] font-bold transition"
+              style="color:#A5B4FC; background:rgba(99,102,241,0.16); border:1px solid rgba(129,140,248,0.28); border-radius:0.6rem;">
+              ✏️ Edit
+            </button>
+            <button onclick="deleteProp(${Number(p.id)})"
+              class="px-2.5 py-1 text-[10px] font-bold transition"
+              style="color:#FB7185; background:rgba(244,63,94,0.14); border:1px solid rgba(251,113,133,0.28); border-radius:0.6rem;">
+              🗑️ Hapus
+            </button>
           </div>
         </div>
       ` : '';
@@ -690,36 +794,37 @@ function renderGrid() {
     const safePhone = p.phone ? escapeHTML(p.phone) : '';
 
     return `
-      <div class="property-card bg-[#1E293B] border-2 border-blue-500 rounded-xl shadow-lg p-4 flex flex-col overflow-hidden"
-           style="box-sizing:border-box; height:204px; min-height:204px; max-height:204px; justify-content:flex-start;">
+      <div class="property-card p-4 flex flex-col overflow-hidden"
+           style="background:linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.07) 100%); border:2px solid rgba(59,130,246,0.55); border-radius:24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.60), 0 8px 20px rgba(0,0,0,0.45); backdrop-filter: blur(44px) saturate(190%); -webkit-backdrop-filter: blur(44px) saturate(190%); box-sizing:border-box; height:204px; min-height:204px; max-height:204px; justify-content:flex-start;">
 
         <div class="flex items-center gap-2.5" style="margin-bottom:10px;">
-          <div class="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center flex-shrink-0">
+          <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+               style="background:rgba(99,102,241,0.16); color:#C7D2FE; border:1px solid rgba(165,180,252,0.22); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
           </div>
           <h3 class="font-bold text-base text-white truncate" title="${safeName}">${safeName}</h3>
         </div>
 
         <div class="flex flex-col gap-1.5 min-w-0">
-          <div class="text-xs text-gray-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-            <span class="font-bold text-indigo-400 truncate" title="${safeOwner}">${safeOwner}</span>
+          <div class="text-xs text-slate-300 flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            <span class="font-bold truncate" style="color:#A5B4FC !important;" title="${safeOwner}">${safeOwner}</span>
           </div>
 
-          <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          <div class="text-xs font-medium text-slate-300 flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             <span class="truncate" title="${safeAddress}">${safeAddress}</span>
           </div>
 
           ${safeEmail ? `
-          <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          <div class="text-xs font-medium text-slate-300 flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
             <span class="truncate" title="${safeEmail}">${safeEmail}</span>
           </div>` : ''}
 
           ${safePhone ? `
-          <div class="text-xs font-medium text-gray-300 flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a2 2 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+          <div class="text-xs font-medium text-slate-300 flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a2 2 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
             <span class="truncate" title="${safePhone}">${safePhone}</span>
           </div>` : ''}
         </div>
@@ -747,7 +852,8 @@ function renderPagination(totalPages) {
   let html = '';
 
   const prevDisabled = currentPage === 1;
-  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>`;
+
+  html += `<button type="button" onclick="changePage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed" style="color:${prevDisabled ? '#64748B' : '#CBD5E1'};">Prev</button>`;
 
   const maxVisible = 3;
   let startPage = Math.max(1, currentPage - 1);
@@ -759,13 +865,13 @@ function renderPagination(totalPages) {
 
   for (let i = startPage; i <= endPage; i++) {
     const isActive = currentPage === i;
-    const btnClass = isActive ? 'text-blue-400 font-bold' : 'text-slate-400 hover:text-white';
 
-    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition ${btnClass}">${i}</button>`;
+    html += `<button type="button" onclick="changePage(${i})" class="w-6 h-6 flex items-center justify-center text-xs transition" style="color:${isActive ? '#67E8F9' : '#94A3B8'}; font-weight:${isActive ? '800' : '600'};">${i}</button>`;
   }
 
   const nextDisabled = currentPage === pages;
-  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs text-slate-400 hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">Next</button>`;
+
+  html += `<button type="button" onclick="changePage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="px-2 py-1 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed" style="color:${nextDisabled ? '#64748B' : '#CBD5E1'};">Next</button>`;
 
   paginationContainer.innerHTML = html;
 }
@@ -774,7 +880,6 @@ window.changePage = function (page) {
   currentPage = page;
   renderGrid();
 };
-// ====================================
 
 // FUNGSI MENAMBAH BARIS UNIT
 window.addUnitInput = function(name = '', id = '') {
@@ -787,8 +892,11 @@ window.addUnitInput = function(name = '', id = '') {
 
   div.innerHTML = `
     <input type="hidden" class="unit-id-input" value="${safeId}">
-    <input type="text" class="unit-name-input w-full px-4 py-2 bg-[#0F172A] border border-[#475569] rounded-md text-white text-sm focus:ring-1 focus:ring-indigo-500 outline-none" value="${safeName}">
-    <button type="button" class="btn-remove-unit p-2 text-red-400 hover:bg-red-500/10 rounded transition">❌</button>
+    <input type="text" class="unit-name-input w-full px-4 py-2 text-sm focus:ring-1 focus:ring-indigo-500 outline-none"
+           value="${safeName}"
+           style="background:rgba(255,255,255,0.06) !important; border:1px solid rgba(255,255,255,0.14) !important; border-radius:0.75rem !important; color:#F8FAFC !important;">
+    <button type="button" class="btn-remove-unit p-2 transition"
+            style="color:#FB7185; background:rgba(244,63,94,0.10); border:1px solid rgba(251,113,133,0.22); border-radius:0.5rem;">❌</button>
   `;
 
   container.appendChild(div);
@@ -798,7 +906,6 @@ window.addUnitInput = function(name = '', id = '') {
   const newInput = div.querySelector('.unit-name-input');
   newInput.focus({ preventScroll: true });
 
-  // Konfirmasi sebelum hapus unit (seragam dgn customConfirm)
   const removeBtn = div.querySelector('.btn-remove-unit');
   removeBtn.addEventListener('click', async function () {
     const currentName = newInput.value.trim() || 'ini';
@@ -819,10 +926,8 @@ window.addUnitInput = function(name = '', id = '') {
     }
   });
 
-  // Update state tombol tiap user ngetik di nama unit
   newInput.addEventListener('input', updateSaveBtnState);
 
-  // Update state saat baris baru ditambah (kemungkinan masih kosong)
   updateSaveBtnState();
 };
 
@@ -839,7 +944,6 @@ window.openModal = function () {
   document.getElementById('modalProp').classList.remove('hidden');
   document.getElementById('modalProp').classList.add('flex');
 
-  // Reset state tombol
   const btn = document.querySelector('#formProp button[type="submit"]');
   if (btn) {
     btn.disabled = false;
@@ -885,13 +989,10 @@ window.editProp = function (id) {
   document.getElementById('modalProp').classList.remove('hidden');
   document.getElementById('modalProp').classList.add('flex');
 
-  // Update state tombol setelah render semua unit
   updateSaveBtnState();
 };
 
-// =====================================================
-// HAPUS PROPERTI (pakai customConfirm seragam)
-// =====================================================
+// HAPUS PROPERTI
 window.deleteProp = async function (id) {
   if (!currentUser || currentUser.role !== 'admin') {
     showToast('Anda tidak memiliki izin menghapus properti.', 'error');
@@ -951,7 +1052,6 @@ document.getElementById('formProp').addEventListener('submit', async function (e
 
   if (!btn || btn.disabled) return;
 
-  // Guard: kalau masih ada error custom, block
   const customErrors = getCustomFormErrors();
   if (customErrors.length > 0) {
     showToast(customErrors[0], 'error');
@@ -1053,7 +1153,6 @@ document.addEventListener('DOMContentLoaded', function () {
     searchInput.addEventListener('input', handleSearchInput);
   }
 
-  // Re-check tombol tiap ada input/change di form
   const formProp = document.getElementById('formProp');
   if (formProp) {
     formProp.addEventListener('input', updateSaveBtnState);

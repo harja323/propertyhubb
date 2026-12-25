@@ -11,13 +11,6 @@
 <style>
   body {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    background-color: #0F172A;
-    color: #E2E8F0;
-  }
-
-  .glass-card {
-    background-color: #1E293B;
-    border: 1px solid #334155;
   }
 
   @keyframes fadeInDown {
@@ -35,7 +28,7 @@
     animation: fadeInDown 0.2s ease-out forwards;
   }
 
-  /* FIX: Chrome Autofill tetap menggunakan tema gelap */
+  /* Chrome Autofill tetap gelap */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -49,18 +42,31 @@
     transition: background-color 9999s ease-in-out 0s;
   }
 
-  /* FIX: Select native tetap gelap di Chrome (fallback kalau custom gagal) */
   #filterOwner {
     color-scheme: dark;
   }
 
-  /* Samakan tinggi tombol Tambah dengan search/owner */
   #btnAddProperty {
     height: 38px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     white-space: nowrap;
+    border-radius: 0.9rem;
+  }
+
+  /* Owner filter: 200px desktop, 100% HP */
+  #ownerFilterWrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  @media (min-width: 640px) {
+    #ownerFilterWrap {
+      width: 200px;
+      min-width: 200px;
+      flex-shrink: 0;
+    }
   }
 </style>
 
@@ -70,24 +76,23 @@
 
 <header></header>
 
-<main class="flex-1 w-full px-6 lg:px-10 py-8">
+<main class="flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
 
-<!-- ================== TITLE (tanpa tombol) ================== -->
+<!-- TITLE -->
 <div class="mb-6">
   <h1 class="text-2xl font-bold text-white tracking-tight">Property</h1>
-  <p class="text-sm text-slate-500 mt-0.5">Kelola daftar property Anda</p>
+  <p class="text-sm text-slate-400 mt-0.5">Kelola daftar property Anda</p>
 </div>
 
-<!-- ================== FILTER BAR + TOMBOL TAMBAH (sejajar) ================== -->
+<!-- FILTER BAR + TOMBOL TAMBAH -->
 <div class="mb-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
 
-  <!-- Kiri: Search + Owner -->
   <div class="flex flex-col sm:flex-row gap-2 sm:items-center flex-1 min-w-0">
 
     <!-- Search -->
-    <div class="relative flex-1 max-w-md">
+    <div class="relative flex-1 max-w-md min-w-0">
       <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
         </svg>
       </div>
@@ -96,34 +101,30 @@
         type="text"
         id="propertySearch"
         placeholder="Cari properti..."
-        class="w-full pl-9 pr-3 py-2 bg-[#0F172A] border border-[#334155] rounded-lg text-sm text-white focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-600">
+        class="w-full pl-9 pr-3 py-2 text-sm focus:ring-1 focus:ring-indigo-500 outline-none">
     </div>
 
     <!-- Owner filter -->
-    <div id="ownerFilterWrap" class="min-w-[180px]">
-      <select
-        id="filterOwner"
-        class="w-full px-3 py-2 bg-[#0F172A] border border-[#334155] rounded-lg text-sm text-white focus:ring-1 focus:ring-indigo-500 outline-none">
+    <div id="ownerFilterWrap">
+      <select id="filterOwner">
         <option value="">Semua Owner</option>
       </select>
     </div>
   </div>
 
-  <!-- Kanan: Tombol Tambah (sejajar dengan search) -->
+  <!-- Tombol Tambah -->
   <button
     id="btnAddProperty"
     onclick="openModal()"
-    class="px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-lg transition-colors shrink-0">
+    class="px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors shrink-0">
     + Tambah Properti
   </button>
 
 </div>
-<!-- ================== /FILTER BAR ================== -->
 
 <div
   class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
   id="propertyList">
-  <!-- Diisi via JS -->
 </div>
 
 </main>
@@ -131,15 +132,15 @@
 <!-- Modal Form -->
 <div
   id="modalProp"
-  class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-start sm:items-center justify-center p-4 z-50 overflow-y-auto">
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-start sm:items-center justify-center p-4 z-50 overflow-y-auto">
 
-  <div class="bg-[#1E293B] border border-[#334155] rounded-3xl shadow-2xl w-full max-w-4xl relative my-4 sm:my-8 flex flex-col max-h-[90vh] overflow-hidden">
+  <div class="shadow-2xl w-full max-w-4xl relative my-4 sm:my-8 flex flex-col max-h-[90vh] overflow-hidden">
 
     <div class="h-2 w-full bg-indigo-500 shrink-0"></div>
 
     <form id="formProp" class="flex flex-col h-full overflow-hidden">
 
-      <div class="p-6 border-b border-[#334155] shrink-0">
+      <div class="p-6 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.10);">
         <h3 class="text-2xl font-extrabold text-white" id="modalTitle">
           Tambah Properti
         </h3>
@@ -154,75 +155,72 @@
           <div class="space-y-4">
 
             <div>
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">
                 Nama Properti
               </label>
-
               <input
                 type="text"
                 id="propName"
                 required
-                class="w-full px-4 py-3 bg-[#0F172A] border border-[#475569] rounded-xl text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                class="w-full px-4 py-3 text-sm focus:ring-1 focus:ring-indigo-500 outline-none transition">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">
                 Nama Owner
               </label>
-
               <input
                 type="text"
                 id="propOwnerName"
-                class="w-full px-4 py-3 bg-[#0F172A] border border-[#475569] rounded-xl text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                class="w-full px-4 py-3 text-sm focus:ring-1 focus:ring-indigo-500 outline-none transition">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">
                 Email
               </label>
-
               <input
                 type="email"
                 id="propEmail"
-                class="w-full px-4 py-3 bg-[#0F172A] border border-[#475569] rounded-xl text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                class="w-full px-4 py-3 text-sm focus:ring-1 focus:ring-indigo-500 outline-none transition">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">
                 No. Telepon
               </label>
-
               <input
                 type="text"
                 id="propPhone"
-                class="w-full px-4 py-3 bg-[#0F172A] border border-[#475569] rounded-xl text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                class="w-full px-4 py-3 text-sm focus:ring-1 focus:ring-indigo-500 outline-none transition">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">
                 Alamat
               </label>
-
               <textarea
                 id="propAddress"
                 rows="3"
-                class="w-full px-4 py-3 bg-[#0F172A] border border-[#475569] rounded-xl text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"></textarea>
+                class="w-full px-4 py-3 text-sm focus:ring-1 focus:ring-indigo-500 outline-none transition"></textarea>
             </div>
 
           </div>
 
-          <div class="bg-[#0F172A]/50 rounded-xl p-5 border border-[#334155] flex flex-col h-full max-h-[400px]">
+          <div class="rounded-xl p-5 flex flex-col h-full max-h-[400px]"
+               style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);">
 
             <div class="flex justify-between items-center mb-4 shrink-0">
 
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide">
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide">
                 Daftar Unit
               </label>
 
               <button
                 type="button"
                 onclick="addUnitInput()"
-                class="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition bg-indigo-500/10 px-3 py-1.5 rounded-lg border border-indigo-500/30">
+                class="text-xs font-bold px-3 py-1.5 transition"
+                style="color:#A5B4FC; background:rgba(99,102,241,0.16); border:1px solid rgba(129,140,248,0.28); border-radius:0.75rem;">
                 + Tambah Unit
               </button>
 
@@ -233,7 +231,7 @@
               class="space-y-2 overflow-y-auto pr-2 flex-1 custom-scrollbar">
             </div>
 
-            <p class="text-[10px] text-slate-500 mt-3 shrink-0">
+            <p class="text-[10px] text-slate-400 mt-3 shrink-0">
               Unit yang ditambahkan di sini akan otomatis muncul di menu "Unit & iCal".
             </p>
 
@@ -242,18 +240,21 @@
         </div>
       </div>
 
-      <div class="p-6 border-t border-[#334155] shrink-0 bg-[#1E293B] flex gap-3">
+      <div class="p-6 shrink-0 flex gap-3"
+           style="border-top: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03);">
 
         <button
           type="button"
           onclick="closeModal()"
-          class="flex-1 px-4 py-3 border border-[#475569] rounded-xl text-white font-bold hover:bg-[#334155] transition text-sm">
+          class="flex-1 px-4 py-3 font-bold transition text-sm"
+          style="border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.04); color:#F8FAFC; border-radius:0.9rem;">
           Batal
         </button>
 
         <button
           type="submit"
-          class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-none transition text-sm">
+          class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-none transition text-sm"
+          style="border-radius:0.9rem;">
           Simpan
         </button>
 
@@ -263,9 +264,9 @@
   </div>
 </div>
 
-<script src="/js/navbar.js?v=9"></script>
+<script src="/js/navbar.js?v=12"></script>
 <script src="/js/api.js"></script>
-<script src="/js/properties.js?v=3001"></script>
+<script src="/js/properties.js?v=3002"></script>
 
 </body>
 </html>
