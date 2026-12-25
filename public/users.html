@@ -48,7 +48,7 @@
   <button onclick="openAddUser()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-md transition-colors">+ Tambah Staff</button>
 </div>
 
-<div class="glass-card rounded-lg overflow-hidden overflow-x-auto">
+<div id="userTableWrap" class="glass-card rounded-lg overflow-hidden overflow-x-auto">
 <table class="w-full text-left border-collapse min-w-[600px]">
 <thead>
 <tr>
@@ -63,6 +63,10 @@
 <!-- Diisi via JS -->
 </tbody>
 </table>
+</div>
+
+<div id="userCardList">
+<!-- Mobile card list - diisi via JS -->
 </div>
 </main>
 
@@ -142,6 +146,6 @@
 
 <script src="/js/navbar.js"></script>
 <script src="/js/api.js"></script>
-<script src="/js/users.js?v=1003"></script>
+<script src="/js/users.js?v=1007"></script>
 </body>
 </html>

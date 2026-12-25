@@ -219,6 +219,144 @@ if (!document.getElementById('user-pagination-css')) {
       border-radius: 16px !important;
     }
 
+    /* =========================================
+       MOBILE CARD VIEW
+       ========================================= */
+    #userTableWrap { display: block; }
+    #userCardList { display: none; }
+
+    @media (max-width: 768px) {
+      #userTableWrap { display: none !important; }
+      #userCardList { display: block !important; }
+    }
+
+    .user-card {
+      background-image: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.10) 0%,
+        rgba(255,255,255,0.03) 50%,
+        rgba(255,255,255,0.06) 100%
+      );
+      backdrop-filter: blur(40px) saturate(190%);
+      -webkit-backdrop-filter: blur(40px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 20px 50px rgba(0,0,0,0.60);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .user-card:last-child { margin-bottom: 0; }
+
+    /* Field row: label kiri, value kanan */
+    .user-card-field {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .user-card-field + .user-card-field {
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .user-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-card-value {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #F8FAFC;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-card-role {
+      display: inline-block;
+      justify-self: start;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #A5B4FC;
+      white-space: nowrap;
+    }
+
+    .user-card-role.owner {
+      color: #CBD5E1;
+    }
+
+    .user-card-status-badge {
+      display: inline-block;
+      justify-self: start;
+      padding: 0;
+      border-radius: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border: none;
+    }
+    .user-card-status-badge.active {
+      color: #4ADE80;
+    }
+    .user-card-status-badge.inactive {
+      color: #FB7185;
+    }
+
+    .user-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+
+    .user-card-action {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .user-card-action.edit {
+      background: rgba(148,163,184,0.10);
+      border-color: rgba(148,163,184,0.22);
+      color: #CBD5E1;
+    }
+    .user-card-action.delete {
+      background: rgba(244,63,94,0.14);
+      border-color: rgba(251,113,133,0.28);
+      color: #FB7185;
+    }
+
     @media (max-width: 768px) {
       main {
         padding-bottom: 70px !important;
@@ -559,6 +697,13 @@ async function loadData() {
   } catch (err) {
     console.error(err);
     showToast('Gagal memuat data: ' + err.message, 'error');
+
+    // Fallback error di mobile card list
+    const cardList = document.getElementById('userCardList');
+    if (cardList) {
+      cardList.innerHTML =
+        '<div class="text-center py-8 text-red-400 font-semibold">Gagal memuat data.</div>';
+    }
   }
 }
 
@@ -568,9 +713,14 @@ async function loadData() {
 
 function renderTable() {
   const tbody = document.getElementById('userTableBody');
+  const cardList = document.getElementById('userCardList');
 
   if (allUsers.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-400 font-semibold">Belum ada data staff.</td></tr>';
+    if (cardList) {
+      cardList.innerHTML =
+        '<div class="text-center py-8 text-gray-400 font-semibold">Belum ada data staff.</div>';
+    }
     renderUserPagination(1);
     return;
   }
@@ -602,15 +752,59 @@ function renderTable() {
       '<td class="px-6 py-4 text-right">' +
         '<div class="flex justify-end gap-2">' +
           '<button onclick="openEditUser(' + u.id + ')" class="p-2 bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition" title="Edit">' +
-            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>' +
+            '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>' +
           '</button>' +
           '<button onclick="deleteUser(' + u.id + ')" class="p-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition" title="Hapus">' +
-            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>' +
+            '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>' +
           '</button>' +
         '</div>' +
       '</td>' +
     '</tr>';
   }).join('');
+
+  // === MOBILE CARD RENDERING (dengan label, tanpa icon rumah) ===
+  if (cardList) {
+    cardList.innerHTML = pageUsers.map(function (u) {
+      const isActive = u.status === 'active';
+
+      const isAdminRole = u.role === 'admin';
+      const roleLabel = isAdminRole ? 'Admin' : 'Owner';
+      const roleClass = isAdminRole ? 'user-card-role' : 'user-card-role owner';
+
+      const statusLabel = isActive ? 'Aktif' : 'Nonaktif';
+      const statusClass = isActive ? 'user-card-status-badge active' : 'user-card-status-badge inactive';
+
+      return '<div class="user-card">' +
+        '<div class="user-card-field">' +
+          '<span class="user-card-label">Nama Lengkap</span>' +
+          '<span class="user-card-value">' + u.fullName + '</span>' +
+        '</div>' +
+        '<div class="user-card-field">' +
+          '<span class="user-card-label">Email</span>' +
+          '<span class="user-card-value">' + u.email + '</span>' +
+        '</div>' +
+        '<div class="user-card-field">' +
+          '<span class="user-card-label">Role</span>' +
+          '<span class="' + roleClass + '">' + roleLabel + '</span>' +
+        '</div>' +
+        '<div class="user-card-field">' +
+          '<span class="user-card-label">Status</span>' +
+          '<span class="' + statusClass + '">' + statusLabel + '</span>' +
+        '</div>' +
+        '<div class="user-card-actions">' +
+          '<button onclick="openEditUser(' + u.id + ')" class="user-card-action edit">' +
+            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>' +
+            '<span>Edit</span>' +
+          '</button>' +
+          '<button onclick="deleteUser(' + u.id + ')" class="user-card-action delete">' +
+            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>' +
+            '<span>Hapus</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  // === END MOBILE CARD RENDERING ===
 
   renderUserPagination(totalPages);
 }

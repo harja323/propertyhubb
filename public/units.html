@@ -226,7 +226,7 @@
 <button onclick="openAddUnit()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">+ Tambah Unit</button>
 </div>
 
-<div class="glass-card rounded-3xl overflow-hidden overflow-x-auto">
+<div id="unitTableWrap" class="glass-card rounded-3xl overflow-hidden overflow-x-auto">
 <table class="w-full text-left border-collapse">
 <thead class="bg-gray-50/50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
 <tr>
@@ -240,6 +240,10 @@
 <tr><td colspan="4" class="text-center py-8 text-gray-400 font-semibold">Memuat data...</td></tr>
 </tbody>
 </table>
+</div>
+
+<div id="unitCardList">
+<div class="text-center py-8 text-gray-400 font-semibold">Memuat data...</div>
 </div>
 </main>
 
@@ -333,7 +337,6 @@
 
 </div>
 <div class="mt-8 flex justify-end gap-3">
-<!-- TOMBOL BATAL MODAL ICAL (SUDAH DIBENERIN) -->
 <button type="button" onclick="closeModal()" class="px-6 py-3 border border-[#475569] rounded-xl text-slate-300 font-bold hover:bg-[#334155] transition">Batal</button>
 <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan Perubahan</button>
 </div>
@@ -369,7 +372,6 @@
 </div>
 </div>
 <div class="flex gap-3 mt-8 pt-5 border-t border-white/10">
-<!-- TOMBOL BATAL MODAL ADD UNIT (SUDAH DIBENERIN) -->
 <button type="button" onclick="closeAddUnit()" class="flex-1 px-4 py-3 border border-[#475569] rounded-xl text-slate-300 font-bold hover:bg-[#334155] transition">Batal</button>
 <button type="submit" class="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan</button>
 </div>
@@ -378,7 +380,7 @@
 </div>
 
 <script src="/js/api.js"></script>
-<script src="/js/units.js?v=7"></script>
+<script src="/js/units.js?v=11"></script>
 <script src="/js/navbar.js?v=7"></script>
 </body>
 </html>

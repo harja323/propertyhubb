@@ -353,6 +353,7 @@ function closeAllUnitCustomSelects() {
 // + AUTOFILL GELAP
 // + ANIMASI CONFIRM
 // + iOS LIQUID GLASS THEME
+// + MOBILE CARD VIEW (LABELED)
 // =========================================
 if (!document.getElementById('unit-pagination-css')) {
   const style = document.createElement('style');
@@ -544,6 +545,149 @@ if (!document.getElementById('unit-pagination-css')) {
         0 12px 30px rgba(79,70,229,0.45) !important;
     }
 
+    /* =========================================
+       MOBILE CARD VIEW (LABELED FIELDS)
+       ========================================= */
+    #unitTableWrap { display: block; }
+    #unitCardList { display: none; }
+
+    @media (max-width: 768px) {
+      #unitTableWrap { display: none !important; }
+      #unitCardList { display: block !important; }
+    }
+
+    .unit-card {
+      background-image: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.10) 0%,
+        rgba(255,255,255,0.03) 50%,
+        rgba(255,255,255,0.06) 100%
+      );
+      backdrop-filter: blur(40px) saturate(190%);
+      -webkit-backdrop-filter: blur(40px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 -1px 0 rgba(0,0,0,0.55),
+        0 20px 50px rgba(0,0,0,0.60);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .unit-card:last-child { margin-bottom: 0; }
+
+    /* Field row: label kiri, value kanan */
+    .unit-card-field {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .unit-card-field + .unit-card-field {
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .unit-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .unit-card-value {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unit-card-name-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .unit-card-badge {
+      display: inline-block;
+      justify-self: start;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #F8FAFC;
+      white-space: nowrap;
+    }
+
+    .unit-card-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .unit-card-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .unit-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+
+    .unit-card-action {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .unit-card-action.ical {
+      background: rgba(99,102,241,0.16);
+      border-color: rgba(129,140,248,0.28);
+      color: #A5B4FC;
+    }
+    .unit-card-action.edit {
+      background: rgba(148,163,184,0.10);
+      border-color: rgba(148,163,184,0.22);
+      color: #CBD5E1;
+    }
+    .unit-card-action.delete {
+      background: rgba(244,63,94,0.14);
+      border-color: rgba(251,113,133,0.28);
+      color: #FB7185;
+    }
+
     @media (max-width: 768px) {
       main {
         padding-bottom: 70px !important;
@@ -711,16 +855,27 @@ async function loadData() {
 
     document.getElementById('unitTableBody').innerHTML =
       '<tr><td colspan="4" class="text-center py-8 text-red-500 font-semibold">Gagal memuat data. Cek koneksi atau login ulang.</td></tr>';
+
+    const cardList = document.getElementById('unitCardList');
+    if (cardList) {
+      cardList.innerHTML =
+        '<div class="text-center py-8 text-red-400 font-semibold">Gagal memuat data. Cek koneksi atau login ulang.</div>';
+    }
   }
 }
 
 function renderTable() {
   const tbody = document.getElementById('unitTableBody');
+  const cardList = document.getElementById('unitCardList');
   if (!tbody) return;
 
   if (allUnits.length === 0) {
     tbody.innerHTML =
       '<tr><td colspan="4" class="text-center py-8 text-gray-400 font-semibold">Belum ada unit.</td></tr>';
+    if (cardList) {
+      cardList.innerHTML =
+        '<div class="text-center py-8 text-gray-400 font-semibold">Belum ada unit.</div>';
+    }
     renderUnitPagination(1);
     return;
   }
@@ -791,6 +946,67 @@ function renderTable() {
       '</div></td></tr>';
 
   }).join('');
+
+  // === MOBILE CARD RENDERING (LABELED) ===
+  if (cardList) {
+    cardList.innerHTML = pageUnits.map(function (u) {
+      const ota = u.otaSources || [];
+      const hasAirbnb = ota.find(function (o) { return o.platform === 'airbnb'; });
+      const hasBooking = ota.find(function (o) { return o.platform === 'booking'; });
+      const hasAgoda = ota.find(function (o) { return o.platform === 'agoda'; });
+      const hasTrip = ota.find(function (o) { return o.platform === 'trip'; });
+
+      const dotStyle = function (active, color) {
+        return '<span class="unit-card-dot" style="background:' + color + ';' + (active ? '' : 'opacity:0.2;') + '"></span>';
+      };
+
+      let cardActions = '';
+      if (isAdmin) {
+        cardActions =
+          '<button onclick="openModal(' + u.id + ')" class="unit-card-action ical">' +
+            '<svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>' +
+            '<span>iCal</span>' +
+          '</button>';
+        cardActions +=
+          '<button onclick="openEditUnit(' + u.id + ')" class="unit-card-action edit">' +
+            '<svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>' +
+            '<span>Edit</span>' +
+          '</button>';
+        cardActions +=
+          '<button onclick="deleteUnit(' + u.id + ')" class="unit-card-action delete">' +
+            '<svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>' +
+            '<span>Hapus</span>' +
+          '</button>';
+      }
+
+            return '<div class="unit-card">' +
+        '<div class="unit-card-field">' +
+          '<span class="unit-card-label">Nama Unit</span>' +
+          '<span class="unit-card-value">' +
+            '<span class="unit-card-name-text">Unit ' + u.name + '</span>' +
+          '</span>' +
+        '</div>' +
+
+        '<div class="unit-card-field">' +
+          '<span class="unit-card-label">Tipe</span>' +
+          '<span class="unit-card-badge">' + (u.type || '-') + '</span>' +
+        '</div>' +
+        '<div class="unit-card-field">' +
+          '<span class="unit-card-label">Status OTA</span>' +
+          '<span class="unit-card-value">' +
+            '<span class="unit-card-dots">' +
+              dotStyle(hasAirbnb, '#FF5A5F') +
+              dotStyle(hasBooking, '#003580') +
+              dotStyle(hasAgoda, '#5B2C87') +
+              dotStyle(hasTrip, '#287DFA') +
+            '</span>' +
+          '</span>' +
+        '</div>' +
+        (cardActions ? '<div class="unit-card-actions">' + cardActions + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+  // === END MOBILE CARD RENDERING ===
 
   renderUnitPagination(totalPages);
 }
