@@ -47,6 +47,20 @@ window.addEventListener('resize', function() {
   }
 });
 
+// =========================================
+// ANTI-FOUC REVEAL
+// =========================================
+function revealTotalPage() {
+  if (window.__totalRevealed) return;
+  window.__totalRevealed = true;
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.remove('ph-page-loading');
+    });
+  });
+}
+
 // --- INJEKSI CSS PAGINATION + GLASS + FIX BOX TOTAL ---
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
@@ -121,7 +135,7 @@ if (!document.getElementById('pagination-css-fix')) {
       justify-content: flex-start !important;
     }
 
-    /* Trigger properti & unit — glass seragam + lebar konsisten */
+    /* Trigger properti & unit — glass seragam + tinggi sama kayak halaman lain */
     #filterPropertyTrigger,
     #filterUnitTrigger {
       display: flex !important;
@@ -133,6 +147,11 @@ if (!document.getElementById('pagination-css-fix')) {
       max-width: 200px !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
+      padding: 10px 12px !important;
+      min-height: 42px !important;
+      height: 42px !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
       border-radius: 0.9rem !important;
       background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
       border: 1px solid rgba(255,255,255,0.14) !important;
@@ -216,7 +235,6 @@ if (!document.getElementById('pagination-css-fix')) {
   `;
   document.head.appendChild(style);
 }
-// ---------------------------------------
 
 const now = new Date();
 const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -335,7 +353,7 @@ async function loadFilters() {
 
     const selectProp = document.getElementById('filterProperty');
 
-    selectProp.innerHTML = '<option value="">Semua Property</option>';
+    selectProp.innerHTML = '<option value="">Semua Properti</option>';
 
     allProperties.forEach(function(p) {
       const opt = document.createElement('option');
@@ -818,8 +836,10 @@ async function loadBookings() {
     const res = await apiFetch('/api/bookings');
     allBookings = res.data || [];
     renderList();
+    revealTotalPage();
   } catch (err) {
     console.error(err);
+    revealTotalPage();
   }
 }
 
@@ -903,7 +923,6 @@ function renderList() {
     else if (b.status === 'checked_out') statusText = 'CHECK OUT';
     else if (getLocalDateStr(b.checkIn) > getLocalDateStr(now)) statusText = 'UPCOMING';
 
-    // FIX: satu class attribute (sebelumnya dobel -> p-3 keabaikan -> teks kepotong)
     return '<div class="total-card p-3 flex flex-col overflow-hidden" style="background:linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.07) 100%); border:1px solid rgba(255,255,255,0.14); border-radius:24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.60), 0 8px 20px rgba(0,0,0,0.45); backdrop-filter: blur(44px) saturate(190%); -webkit-backdrop-filter: blur(44px) saturate(190%); box-sizing:border-box; height:198px; min-height:198px; max-height:198px; justify-content:flex-start;">' +
 
       '<div class="flex items-center justify-between" style="margin-bottom:8px; gap:6px;">' +
@@ -980,11 +999,23 @@ window.changePage = function(page) {
   currentPage = page;
   renderList();
 };
-// ====================================
 
+// =========================================
+// INIT
+// =========================================
 async function init() {
   await loadFilters();
   await loadBookings();
 }
+
+// Pasang trigger custom synchronous (sebelum API) biar gak ada kedip native select
+createPropertyDropdown();
+createUnitDropdown();
+enhancePropertySelect();
+enhanceUnitSelect();
+
+// Buka kunci halaman begitu UI custom siap
+revealTotalPage();
+setTimeout(revealTotalPage, 1000);
 
 init();

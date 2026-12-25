@@ -49,6 +49,20 @@ window.addEventListener('resize', function() {
 });
 
 // =========================================
+// ANTI-FOUC REVEAL
+// =========================================
+function revealCheckinPage() {
+  if (window.__checkinRevealed) return;
+  window.__checkinRevealed = true;
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.remove('ph-page-loading');
+    });
+  });
+}
+
+// =========================================
 // INJEKSI CSS PAGINATION + GLASS + FIX BOX BOOKING
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
@@ -125,7 +139,7 @@ if (!document.getElementById('pagination-css-fix')) {
       justify-content: flex-start !important;
     }
 
-    /* Trigger properti & unit — glass seragam + lebar konsisten */
+    /* Trigger properti & unit — glass seragam + tinggi sama kayak date wrapper */
     #filterPropertyTrigger,
     #filterUnitTrigger {
       display: flex !important;
@@ -137,6 +151,11 @@ if (!document.getElementById('pagination-css-fix')) {
       max-width: 200px !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
+      padding: 10px 12px !important;
+      min-height: 42px !important;
+      height: 42px !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
       border-radius: 0.9rem !important;
       background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
       border: 1px solid rgba(255,255,255,0.14) !important;
@@ -472,7 +491,7 @@ async function loadFilters() {
 
     const propSelect = document.getElementById('filterProperty');
 
-    propSelect.innerHTML = '<option value="">Semua Property</option>';
+    propSelect.innerHTML = '<option value="">Semua Properti</option>';
 
     allProperties.forEach(function(p) {
       const opt = document.createElement('option');
@@ -950,8 +969,10 @@ async function loadBookings() {
     const res = await apiFetch('/api/bookings');
     allBookings = res.data || [];
     renderList();
+    revealCheckinPage();
   } catch (err) {
     console.error(err);
+    revealCheckinPage();
   }
 }
 
@@ -1221,13 +1242,21 @@ function initDatePicker() {
       altInput: true,
       altFormat: 'd/m/Y',
       locale: 'id',
-      onChange: function() {
-        currentPage = 1;
-        renderList();
+      onChange: function(selectedDates) {
+        if (selectedDates.length === 2 || selectedDates.length === 0) {
+          currentPage = 1;
+          renderList();
+        }
+      },
+      onClose: function(selectedDates) {
+        if (selectedDates.length === 1) {
+          currentPage = 1;
+          renderList();
+        }
       }
     });
 
-    datePicker.setDate([startOfYear, endOfYear], true);
+    datePicker.setDate([startOfYear, endOfYear], false);
     resetFlatpickrInputStyle();
   }
 }
@@ -1247,8 +1276,16 @@ window.resetDateFilter = function() {
 // =========================================
 async function init() {
   await loadFilters();
-  initDatePicker();
   await loadBookings();
 }
+
+// Pasang trigger custom synchronous (sebelum API) biar gak ada kedip native select
+enhancePropertySelect();
+enhanceUnitSelect();
+initDatePicker();
+
+// Buka kunci halaman begitu UI custom + datepicker siap
+revealCheckinPage();
+setTimeout(revealCheckinPage, 1000);
 
 init();

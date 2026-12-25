@@ -30,13 +30,26 @@ window.addEventListener('resize', function() {
 });
 
 // =========================================
+// ANTI-FOUC REVEAL
+// =========================================
+function revealAvailabilityPage() {
+  if (window.__availRevealed) return;
+  window.__availRevealed = true;
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.remove('ph-page-loading');
+    });
+  });
+}
+
+// =========================================
 // INJEKSI CSS PAGINATION + HIDE SCROLLBAR + FLATPICKR GLASS
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
   style.id = 'pagination-css-fix';
   style.innerHTML = `
-    /* Hilangkan garis scrollbar global */
     ::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
@@ -108,7 +121,7 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     /* ============================================
-       TRIGGER PROPERTI & UNIT — LEBAR KONSISTEN
+       TRIGGER PROPERTI & UNIT — TINGGI SAMA DENGAN DATE WRAPPER
        ============================================ */
     #filterPropertyTrigger,
     #filterUnitTrigger {
@@ -121,6 +134,11 @@ if (!document.getElementById('pagination-css-fix')) {
       max-width: 200px !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
+      padding: 10px 12px !important;
+      min-height: 42px !important;
+      height: 42px !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
       border-radius: 0.9rem !important;
       background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
       border: 1px solid rgba(255,255,255,0.14) !important;
@@ -269,7 +287,7 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     /* ============================================
-       MODEL CARD AVAILABILITY (SESUAI SCREENSHOT)
+       MODEL CARD AVAILABILITY
        ============================================ */
     .avail-unit-card {
       position: relative;
@@ -668,11 +686,24 @@ function enhancePropertySelect() {
 }
 
 // =========================================
-// LOAD DATA
+// LOAD DATA (PARALEL)
 // =========================================
 async function loadData() {
   try {
-    const props = await apiFetch('/api/properties');
+    const results = await Promise.all([
+      apiFetch('/api/properties'),
+      apiFetch('/api/units'),
+      apiFetch('/api/bookings'),
+      apiFetch('/api/blocks').catch(function() {
+        return { data: [] };
+      })
+    ]);
+
+    const props = results[0];
+    const units = results[1];
+    const bookings = results[2];
+    const blocks = results[3];
+
     allProperties = props.data || [];
 
     const propSelect = document.getElementById('filterProperty');
@@ -688,7 +719,7 @@ async function loadData() {
       propSelect.appendChild(opt);
     });
 
-    const units = await apiFetch('/api/units');
+    updatePropertyTriggerLabel();
 
     allUnits = (units.data || []).filter(function(u) {
       return allowedPropIds.includes(String(u.propertyId));
@@ -696,15 +727,8 @@ async function loadData() {
 
     currentUnitOptions = allUnits;
 
-    const bookings = await apiFetch('/api/bookings');
     allBookings = bookings.data || [];
-
-    try {
-      const blocks = await apiFetch('/api/blocks');
-      allBlocks = blocks.data || [];
-    } catch(e) {
-      allBlocks = [];
-    }
+    allBlocks = blocks.data || [];
 
     enhancePropertySelect();
     enhanceUnitSelect();
@@ -725,14 +749,19 @@ async function loadData() {
       renderList();
     });
 
-    initDatePicker();
+    if (!datePicker) {
+      initDatePicker();
+    }
+
     renderList();
+    revealAvailabilityPage();
 
   } catch(err) {
     console.error('Gagal load data:', err);
     document.getElementById('availabilityList').innerHTML =
       '<div class="col-span-full text-center py-10 text-rose-300 font-semibold">Gagal memuat data: ' +
       err.message + '</div>';
+    revealAvailabilityPage();
   }
 }
 
@@ -1051,13 +1080,21 @@ function initDatePicker() {
       altInput: true,
       altFormat: "d/m/Y",
       locale: "id",
-      onChange: function() {
-        currentPage = 1;
-        renderList();
+      onChange: function(selectedDates) {
+        if (selectedDates.length === 2 || selectedDates.length === 0) {
+          currentPage = 1;
+          renderList();
+        }
+      },
+      onClose: function(selectedDates) {
+        if (selectedDates.length === 1) {
+          currentPage = 1;
+          renderList();
+        }
       }
     });
 
-    datePicker.setDate([todayStr, todayStr]);
+    datePicker.setDate([todayStr, todayStr], false);
     resetFlatpickrInputStyle();
   } else {
     console.warn('Flatpickr tidak dimuat dari CDN');
@@ -1275,5 +1312,14 @@ window.changePage = function(page) {
   renderList();
 };
 
-// Jalankan
+// =========================================
+// INIT UI DULU (ANTI KEDIP) → BARU LOAD DATA
+// =========================================
+enhancePropertySelect();
+enhanceUnitSelect();
+initDatePicker();
+
+revealAvailabilityPage();
+setTimeout(revealAvailabilityPage, 1000);
+
 loadData();

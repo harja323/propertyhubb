@@ -74,6 +74,14 @@ if (!document.getElementById('reports-global-css')) {
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* Paksa sub-filter non-aktif benar-benar hilang sebelum JS/Tailwind telat load */
+    #inputMonthly.hidden,
+    #inputYearly.hidden,
+    #inputRange.hidden,
+    #inputCustom.hidden {
+      display: none !important;
+    }
+
     /* =========================================
        MOBILE FILTER GRID — ANTI PENUH DI HP
        ========================================= */
@@ -94,7 +102,6 @@ if (!document.getElementById('reports-global-css')) {
         grid-column: 1 / -1 !important;
       }
 
-      /* Sub-filter (Monthly / Yearly / Range / Custom) → 2 kolom */
       .reports-mobile-grid .reports-subgrid {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -108,14 +115,12 @@ if (!document.getElementById('reports-global-css')) {
         min-width: 0 !important;
       }
 
-      /* Tahun di mode Range & Yearly → full width di baris bawah */
       .reports-mobile-grid .reports-subgrid > .reports-span-2,
       .reports-mobile-grid .reports-subgrid > *:has(#rangeYear),
       .reports-mobile-grid .reports-subgrid > *:has(#yearOnly) {
         grid-column: 1 / -1 !important;
       }
 
-      /* Rampingkan select di HP */
       #filterProperty,
       #filterUnit,
       #filterOta,
@@ -386,7 +391,6 @@ function openCustomDropdown(cfg) {
   let left, top;
 
   if (isMobile) {
-    // MOBILE: center di layar, lebar minimal 260px biar opsi gak kepotong
     const width = Math.min(Math.max(dropdownWidth, 260), window.innerWidth - 24);
     left = (window.innerWidth - width) / 2;
     top = Math.max(10, (window.innerHeight - estimatedHeight) / 2);
@@ -634,7 +638,6 @@ function setupReportsMobileLayout() {
   const reportType = document.getElementById('reportType');
   if (!propSelect) return;
 
-  // Cari container filter utama (yang membungkus property + reportType)
   let container = propSelect.parentElement;
   let guard = 0;
 
@@ -656,15 +659,12 @@ function setupReportsMobileLayout() {
   const unitSelect = document.getElementById('filterUnit');
   const otaSelect = document.getElementById('filterOta');
 
-  // Property, Unit → full width di HP (2 kolom penuh)
   markDirectChildForGrid(container, propSelect, true);
   if (unitSelect) markDirectChildForGrid(container, unitSelect, true);
 
-  // OTA & Jenis Laporan → 1 kolom masing-masing (sejajar 2 kolom)
   if (otaSelect) markDirectChildForGrid(container, otaSelect, false);
   if (reportType) markDirectChildForGrid(container, reportType, false);
 
-  // Field tahun di dalam range & yearly → full width di baris bawah subgrid
   const rangeYear = document.getElementById('rangeYear');
   if (rangeYear && rangeYear.parentElement) {
     rangeYear.parentElement.classList.add('reports-span-2');
@@ -711,29 +711,44 @@ window.updateUnitOptions = function (showDropdown = true) {
 // ==================
 // DEFAULT NILAI INPUT
 // ==================
-const now = new Date();
-const currentMonth = now.getMonth() + 1;
-const currentYear = now.getFullYear();
+function applyDefaultDateValues() {
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
 
-document.getElementById('monthSingle').value = currentMonth;
-document.getElementById('yearSingle').value = currentYear;
-document.getElementById('yearOnly').value = currentYear;
-document.getElementById('rangeStartMonth').value = 1;
-document.getElementById('rangeEndMonth').value = currentMonth;
-document.getElementById('rangeYear').value = currentYear;
+  const monthSingle = document.getElementById('monthSingle');
+  const yearSingle = document.getElementById('yearSingle');
+  const yearOnly = document.getElementById('yearOnly');
+  const rangeStartMonth = document.getElementById('rangeStartMonth');
+  const rangeEndMonth = document.getElementById('rangeEndMonth');
+  const rangeYear = document.getElementById('rangeYear');
 
-const yyyy = now.getFullYear();
-const mm = String(now.getMonth() + 1).padStart(2, '0');
-const dd = String(now.getDate()).padStart(2, '0');
+  if (monthSingle) monthSingle.value = currentMonth;
+  if (yearSingle) yearSingle.value = currentYear;
+  if (yearOnly) yearOnly.value = currentYear;
+  if (rangeStartMonth) rangeStartMonth.value = 1;
+  if (rangeEndMonth) rangeEndMonth.value = currentMonth;
+  if (rangeYear) rangeYear.value = currentYear;
 
-document.getElementById('customStartDate').value = `${yyyy}-${mm}-01`;
-document.getElementById('customEndDate').value = `${yyyy}-${mm}-${dd}`;
+  const yyyy = currentYear;
+  const mm = String(currentMonth).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+
+  const customStart = document.getElementById('customStartDate');
+  const customEnd = document.getElementById('customEndDate');
+
+  if (customStart) customStart.value = `${yyyy}-${mm}-01`;
+  if (customEnd) customEnd.value = `${yyyy}-${mm}-${dd}`;
+}
 
 // ==================
-// TOGGLE JENIS LAPORAN
+// APPLY JENIS LAPORAN UI (TANPA FETCH OPSIONAL)
 // ==================
-window.toggleReportType = function () {
-  const type = document.getElementById('reportType').value;
+function applyReportTypeUI(shouldFetch) {
+  const typeEl = document.getElementById('reportType');
+  if (!typeEl) return;
+
+  const type = typeEl.value;
 
   const ids = ['inputMonthly', 'inputYearly', 'inputRange', 'inputCustom'];
 
@@ -758,7 +773,16 @@ window.toggleReportType = function () {
     }
   }
 
-  fetchReport();
+  if (shouldFetch) {
+    fetchReport();
+  }
+}
+
+// ==================
+// TOGGLE JENIS LAPORAN
+// ==================
+window.toggleReportType = function () {
+  applyReportTypeUI(true);
 };
 
 // ==================
@@ -925,21 +949,17 @@ function startAutoRefresh() {
 // INIT
 // ==================
 async function init() {
-  await loadFilters();
+  // 1) SYNC: pasang layout & sembunyikan sub-filter non-aktif SEBELUM await / paint
+  applyDefaultDateValues();
   setupReportsMobileLayout();
+  applyReportTypeUI(false);
 
-  // Pastikan sub-filter yang aktif saat ini juga dapat class reports-subgrid
-  const currentType = document.getElementById('reportType').value;
-  const map = {
-    monthly: 'inputMonthly',
-    yearly: 'inputYearly',
-    range: 'inputRange',
-    custom: 'inputCustom'
-  };
-  if (map[currentType]) {
-    const activeEl = document.getElementById(map[currentType]);
-    if (activeEl) activeEl.classList.add('reports-subgrid');
-  }
+  // 2) Baru load data dari API
+  await loadFilters();
+
+  // 3) Re-apply (idempotent) setelah API selesai
+  setupReportsMobileLayout();
+  applyReportTypeUI(false);
 
   bindCustomDropdownTriggers();
   bindAutoCalculate();

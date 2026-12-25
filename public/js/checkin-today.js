@@ -46,6 +46,20 @@ window.addEventListener('resize', function () {
 });
 
 // =========================================
+// ANTI-FOUC REVEAL
+// =========================================
+function revealCheckinPage() {
+  if (window.__checkinRevealed) return;
+  window.__checkinRevealed = true;
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      document.documentElement.classList.remove('ph-page-loading');
+    });
+  });
+}
+
+// =========================================
 // INJEKSI CSS PAGINATION + GLASS + FIX BOX CHECK-IN
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
@@ -132,6 +146,11 @@ if (!document.getElementById('pagination-css-fix')) {
       max-width: 200px !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
+      padding: 10px 12px !important;
+      min-height: 42px !important;
+      height: 42px !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
       border-radius: 0.9rem !important;
       background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
       border: 1px solid rgba(255,255,255,0.14) !important;
@@ -814,8 +833,10 @@ async function loadBookings() {
     const res = await apiFetch('/api/bookings');
     allBookings = res.data || [];
     renderList();
+    revealCheckinPage();
   } catch (err) {
     console.error(err);
+    revealCheckinPage();
   }
 }
 
@@ -913,7 +934,6 @@ function renderList() {
     if (b.status === 'checked_in') statusText = 'CHECKED IN';
     else if (b.status === 'checked_out') statusText = 'CHECKED OUT';
 
-    // FIX: satu class attribute (sebelumnya dobel -> p-3 keabaikan -> teks kepotong)
     return '<div class="checkin-card p-3 flex flex-col overflow-hidden" style="background:linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.07) 100%); border:1px solid rgba(255,255,255,0.14); border-radius:24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.60), 0 8px 20px rgba(0,0,0,0.45); backdrop-filter: blur(44px) saturate(190%); -webkit-backdrop-filter: blur(44px) saturate(190%); box-sizing:border-box; height:198px; min-height:198px; max-height:198px; justify-content:flex-start;">' +
 
       '<div class="flex items-center justify-between" style="margin-bottom:8px; gap:6px;">' +
@@ -1000,5 +1020,13 @@ async function init() {
   await loadFilters();
   await loadBookings();
 }
+
+// Pasang trigger custom secara synchronous (sebelum API) biar gak ada kedip native select
+enhancePropertySelect();
+enhanceUnitSelect();
+
+// Reveal halaman begitu trigger custom & placeholder siap
+revealCheckinPage();
+setTimeout(revealCheckinPage, 1000);
 
 init();
