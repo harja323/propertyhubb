@@ -4,11 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Availability Search - PropertyHub</title>
-
-<script>
-  document.documentElement.classList.add('ph-page-loading');
-</script>
-
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/output.css">
 
@@ -17,30 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
 
 <style>
-  html.ph-page-loading body { opacity: 0 !important; }
-  body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    transition: opacity 0.15s ease;
-  }
-
-  /* Sembunyikan select native sebelum JS bikin custom trigger (anti panah lama kedip) */
-  #filterProperty,
-  #filterUnit {
-    display: none !important;
-  }
-
-  /* Tinggi area list stabil biar gak "ceper" lalu melar */
-  #availabilityList {
-    min-height: 320px;
-  }
-  @media (max-width: 768px) {
-    #availabilityList { min-height: 380px; }
-  }
-
-  #dateFilterWrapper {
-    min-height: 42px;
-    box-sizing: border-box;
-  }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
   /* Paksa Kalender ke Tengah Layar di HP */
   @media (max-width: 768px) {
@@ -120,13 +92,11 @@
     </div>
   </div>
 
-  <div id="availabilityList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-    <div class="col-span-full text-center py-10 text-slate-400 font-semibold">Memuat data...</div>
-  </div>
+  <div id="availabilityList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
 </main>
 
 <script src="/js/navbar.js?v=12"></script>
 <script src="/js/api.js"></script>
-<script src="/js/availability.js?v=13"></script>
+<script src="/js/availability.js?v=10"></script>
 </body>
 </html>
