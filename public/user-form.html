@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id" class="nav-pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tambah User - PropertyHub</title>
+
+<!-- FOUC FIX -->
+<style>
+  html.nav-pending { background-color: #0F172A; }
+  html.nav-pending body { visibility: hidden; }
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/output.css">
+
+<style>
+  html, body {
+    background-color: #0B1120;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #E2E8F0;
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Background fixed pakai pseudo-element (anti flicker sidebar) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #0B1120;
+    background-image:
+      radial-gradient(650px circle at 8% 8%, rgba(6, 182, 212, 0.24), transparent 55%),
+      radial-gradient(700px circle at 92% 18%, rgba(99, 102, 241, 0.30), transparent 55%),
+      radial-gradient(800px circle at 50% 100%, rgba(139, 92, 246, 0.20), transparent 60%);
+  }
+
+  /* ===== PAGE WRAP — FULL WIDTH ===== */
+  .page-wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #formUser {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== PAGE HEADER ===== */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex-wrap: wrap;
+  }
+
+  .page-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .page-header-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* ===== GLASS PANEL ===== */
+  .glass-panel {
+    background: linear-gradient(
+      165deg,
+      rgba(255,255,255,0.09) 0%,
+      rgba(255,255,255,0.025) 50%,
+      rgba(255,255,255,0.05) 100%
+    ), rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(255,255,255,0.11) !important;
+    border-radius: 22px !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      inset 0 -1px 0 rgba(0,0,0,0.55),
+      0 20px 50px rgba(0,0,0,0.55),
+      0 8px 20px rgba(0,0,0,0.35) !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* ===== PANEL HEADING ===== */
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex-shrink: 0;
+  }
+
+  .panel-heading-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #E2E8F0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+
+  .panel-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #C7D2FE;
+    background: rgba(99, 102, 241, 0.18);
+    border: 1px solid rgba(129, 140, 248, 0.32);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    min-width: 96px;
+    text-align: center;
+    display: inline-block;
+  }
+
+  /* ===== INPUT ===== */
+  .glass-input {
+    background: rgba(15, 23, 42, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: #F8FAFC !important;
+    border-radius: 12px !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+    caret-color: #F8FAFC !important;
+    outline: none !important;
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .glass-input::placeholder {
+    color: #64748B !important;
+    -webkit-text-fill-color: #64748B !important;
+    opacity: 1;
+  }
+  .glass-input:focus {
+    border-color: rgba(99, 102, 241, 0.75) !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22) !important;
+  }
+  .glass-input[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #E2E8F0 !important;
+    -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+    box-shadow: 0 0 0 1000px #0F172A inset !important;
+    caret-color: #E2E8F0;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* ===== TOMBOL BACK DESKTOP (DISAMAKAN DENGAN UNIT-ICAL.HTML) ===== */
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #CBD5E1 !important;
+    background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    border-radius: 9999px !important;
+    backdrop-filter: blur(14px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(170%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 18px rgba(0,0,0,0.35) !important;
+    transition: all 0.2s ease !important;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-back:hover {
+    color: #FFFFFF !important;
+    background: linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%) !important;
+  }
+
+  .btn-back svg {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  /* Back mobile */
+  .btn-back-mobile { display: none; }
+
+  /* ===== BUTTONS ===== */
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,0.16) !important;
+    background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
+    color: #F8FAFC !important;
+    border-radius: 0.75rem !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 6px 16px rgba(0,0,0,0.30) !important;
+    transition: background 0.2s ease, transform 0.15s ease;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-ghost:hover {
+    background: linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%) !important;
+  }
+  .btn-ghost:active { transform: translateY(1px); }
+
+  .btn-primary {
+    border: 1px solid rgba(255,255,255,0.20) !important;
+    background: linear-gradient(160deg, rgba(99,102,241,0.95) 0%, rgba(79,70,229,0.88) 100%) !important;
+    color: #FFFFFF !important;
+    border-radius: 0.75rem !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -1px 0 rgba(0,0,0,0.25), 0 10px 24px rgba(79,70,229,0.45) !important;
+    transition: filter 0.2s ease, transform 0.15s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.10); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  /* ===== GRID — STRETCH FULL HEIGHT ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: stretch;
+    flex: 1 1 auto;
+  }
+  @media (min-width: 768px) {
+    .form-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  .form-grid.single-col { grid-template-columns: 1fr !important; }
+
+  /* ===== FIELDS ===== */
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .field-group { margin-bottom: 16px; }
+  .field-group:last-child { margin-bottom: 0; }
+
+  .role-status-row {
+    display: flex;
+    gap: 14px;
+  }
+  .role-status-row > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .role-status-row .hidden {
+    display: none !important;
+  }
+
+  /* ===== PASSWORD ===== */
+  .password-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .password-wrap .glass-input {
+    padding-right: 44px !important;
+  }
+  .pwd-toggle-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .pwd-toggle-btn:hover {
+    color: #F8FAFC;
+    background: rgba(255,255,255,0.06);
+  }
+
+  /* ===== PROPERTY CHECKBOXES ===== */
+  #propertyCheckboxes {
+    flex: 1 1 auto;
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-content: start;
+    overflow-y: auto;
+    min-height: 120px;
+  }
+  #propertyCheckboxes::-webkit-scrollbar { display: none; width: 0; }
+  #propertyCheckboxes { scrollbar-width: none; -ms-overflow-style: none; }
+
+  .prop-checkbox-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.09);
+    background-color: rgba(15, 23, 42, 0.42);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+    min-width: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  .prop-checkbox-label:hover {
+    background-color: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.18);
+  }
+
+  .prop-checkbox-label input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .prop-check-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(255,255,255,0.26);
+    background-color: rgba(15,23,42,0.6);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+    box-sizing: border-box;
+  }
+  .prop-check-box svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
+  .prop-checkbox-label input:checked + .prop-check-box {
+    background-color: #6366f1;
+    border-color: #a5b4fc;
+  }
+  .prop-checkbox-label input:checked + .prop-check-box svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .prop-checkbox-label:has(input:checked) {
+    background-color: rgba(99, 102, 241, 0.20);
+    border-color: rgba(129, 140, 248, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+
+  .prop-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #CBD5E1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .prop-checkbox-label:has(input:checked) .prop-name {
+    color: #FFFFFF;
+  }
+
+  .prop-empty {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    color: #64748B;
+    padding: 10px 4px;
+  }
+
+  /* ===== INFO BOX ===== */
+  .info-box {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #94A3B8;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+  .info-box-icon {
+    color: #818CF8;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== FOOTER (BAWAH) ===== */
+  .form-footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  @media (min-width: 640px) {
+    .form-footer {
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: center;
+    }
+  }
+  .form-footer .btn-ghost,
+  .form-footer .btn-primary {
+    width: 100%;
+    padding: 9px 22px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  @media (min-width: 640px) {
+    .form-footer .btn-ghost { width: auto; min-width: 102px; }
+    .form-footer .btn-primary { width: auto; min-width: 124px; }
+  }
+
+  /* ===== MOBILE (<=767px) ===== */
+  @media (max-width: 767px) {
+    .page-header > .btn-back { display: none !important; }
+
+    .glass-panel { padding: 16px !important; }
+
+    .form-grid { flex: 0 0 auto; }
+
+    #propertyCheckboxes {
+      grid-template-columns: 1fr;
+      min-height: 100px;
+    }
+
+    .form-footer {
+      order: -1;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      width: 100% !important;
+      margin: 0 0 16px 0 !important;
+      padding: 0 !important;
+      align-items: stretch !important;
+    }
+
+    .form-footer .btn-back-mobile {
+      display: inline-flex !important;
+    }
+
+    .form-footer .btn-back-mobile,
+    .form-footer .btn-ghost,
+    .form-footer .btn-primary {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 4px !important;
+      margin: 0 !important;
+      border-radius: 12px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+      gap: 5px !important;
+    }
+
+    .form-footer .btn-back-mobile svg {
+      width: 12px !important;
+      height: 12px !important;
+    }
+  }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<header></header>
+
+<main class="flex-1 w-full" style="padding: 24px 20px 16px; display: flex; flex-direction: column;">
+  <div class="page-wrap">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-text">
+          <h1 id="pageTitle" style="font-size: 1.5rem; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin: 0;">
+            Tambah User
+          </h1>
+          <p id="pageSubtitle" style="font-size: 0.875rem; color: #94A3B8; margin-top: 3px; margin-bottom: 0; font-weight: 500;">
+            Isi data user dan atur hak akses properti
+          </p>
+        </div>
+      </div>
+
+      <a href="/users" class="btn-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back</span>
+      </a>
+    </div>
+
+    <form id="formUser" novalidate autocomplete="off">
+      <input type="hidden" id="editUserId">
+
+      <div class="form-grid">
+
+        <!-- LEFT: DATA USER -->
+        <div class="glass-panel" id="leftFormPanel" style="padding: 20px 22px;">
+
+          <div class="panel-heading">
+            <div class="panel-heading-left">
+              <span class="panel-title">Data User</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="userName">Nama Lengkap</label>
+            <input type="text" id="userName" required class="glass-input" autocomplete="off">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="userEmail">Email</label>
+            <input type="email" id="userEmail" required class="glass-input" autocomplete="off">
+          </div>
+
+          <div class="field-group" id="passwordContainer">
+            <label class="field-label" for="userPassword">Password (Min. 6)</label>
+            <div class="password-wrap">
+              <input type="password" id="userPassword" class="glass-input" autocomplete="new-password">
+              <button type="button" onclick="togglePwd('userPassword', this)" class="pwd-toggle-btn" title="Tampilkan/Sembunyikan">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="role-status-row">
+              <div>
+                <label class="field-label" for="userRole">Role</label>
+                <select id="userRole" class="glass-input" autocomplete="off">
+                  <option value="owner">Owner</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div id="statusContainer" class="hidden">
+                <label class="field-label" for="userStatus">Status</label>
+                <select id="userStatus" class="glass-input" autocomplete="off">
+                  <option value="active">Aktif</option>
+                  <option value="inactive">Nonaktif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: AKSES PROPERTI -->
+        <div class="glass-panel" id="propertyContainer" style="padding: 20px 22px;">
+          <div class="panel-heading">
+            <div class="panel-heading-left">
+              <span class="panel-title">Akses Properti</span>
+            </div>
+            <span class="panel-badge" id="propertyCountBadge">0 / 0 dipilih</span>
+          </div>
+
+          <div id="propertyCheckboxes">
+            <p class="prop-empty">Memuat properti...</p>
+          </div>
+
+          <div class="info-box" style="margin-top: 16px;">
+            <span class="info-box-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </span>
+            <span>Centang properti yang bisa dikelola oleh user ini (hanya untuk role Owner).</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="form-footer">
+        <a href="/users" class="btn-back btn-back-mobile">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          <span>Back</span>
+        </a>
+        <a href="/users" class="btn-ghost">Batal</a>
+        <button type="submit" class="btn-primary">Simpan</button>
+      </div>
+
+    </form>
+
+  </div>
+</main>
+
+<script src="/js/navbar.js?v=12"></script>
+<script>document.documentElement.classList.remove('nav-pending');</script>
+<script>
+  setTimeout(function () {
+    document.documentElement.classList.remove('nav-pending');
+  }, 2000);
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/user-form.js?v=6"></script>
+
+</body>
+</html>

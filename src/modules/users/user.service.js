@@ -1,4 +1,3 @@
-
 const prisma = require('../../config/prisma');
 const bcrypt = require('bcryptjs');
 
@@ -14,6 +13,10 @@ function normalizePropertyIds(propertyIds) {
   }
 
   return ids;
+}
+
+function isValidEmail(str) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
 }
 
 async function assignProperties(tx, userId, propertyIds) {
@@ -48,8 +51,16 @@ async function createUser(data) {
     throw e;
   }
 
+  const email = String(data.email).trim();
+
+  if (!isValidEmail(email)) {
+    const e = new Error('Format email tidak valid');
+    e.statusCode = 400;
+    throw e;
+  }
+
   const existing = await prisma.user.findUnique({
-    where: { email: data.email }
+    where: { email }
   });
 
   if (existing) {
@@ -68,7 +79,7 @@ async function createUser(data) {
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
       data: {
-        email: data.email,
+        email,
         fullName: data.fullName,
         passwordHash,
         role,
@@ -106,42 +117,105 @@ async function listUsers() {
 }
 
 async function updateUser(id, data) {
-  return prisma.$transaction(async (tx) => {
-    const currentUser = await tx.user.findUnique({
-      where: { id },
-      select: { role: true }
-    });
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const currentUser = await tx.user.findUnique({
+        where: { id },
+        select: { role: true, email: true }
+      });
 
-    if (!currentUser) {
-      const e = new Error('User tidak ditemukan');
-      e.statusCode = 404;
-      throw e;
-    }
-
-    const newRole = data.role || currentUser.role;
-
-    const user = await tx.user.update({
-      where: { id },
-      data: {
-        fullName: data.fullName,
-        role: data.role,
-        status: data.status
+      if (!currentUser) {
+        const e = new Error('User tidak ditemukan');
+        e.statusCode = 404;
+        throw e;
       }
+
+      // Bangun patch — hanya field yang dikirim yang di-update
+      const patch = {};
+
+      // --- fullName ---
+      if (data.fullName !== undefined) {
+        const fullName = String(data.fullName).trim();
+        if (!fullName) {
+          const e = new Error('Nama lengkap wajib diisi');
+          e.statusCode = 400;
+          throw e;
+        }
+        patch.fullName = fullName;
+      }
+
+      // --- email (SEKARANG BISA DIEDIT) ---
+      if (data.email !== undefined) {
+        const email = String(data.email).trim();
+
+        if (!email) {
+          const e = new Error('Email wajib diisi');
+          e.statusCode = 400;
+          throw e;
+        }
+
+        if (!isValidEmail(email)) {
+          const e = new Error('Format email tidak valid');
+          e.statusCode = 400;
+          throw e;
+        }
+
+        // Cek duplikat HANYA kalau email berubah
+        if (email !== currentUser.email) {
+          const existing = await tx.user.findUnique({
+            where: { email },
+            select: { id: true }
+          });
+
+          if (existing && Number(existing.id) !== Number(id)) {
+            const e = new Error('Email sudah dipakai user lain');
+            e.statusCode = 409;
+            throw e;
+          }
+        }
+
+        patch.email = email;
+      }
+
+      // --- role & status ---
+      if (data.role !== undefined) patch.role = data.role;
+      if (data.status !== undefined) patch.status = data.status;
+
+      const newRole = data.role || currentUser.role;
+
+      const user = await tx.user.update({
+        where: { id },
+        data: patch
+      });
+
+      // Sync properties
+      if (newRole !== 'owner') {
+        await assignProperties(tx, id, []);
+      } else if (data.propertyIds !== undefined) {
+        await assignProperties(
+          tx,
+          id,
+          normalizePropertyIds(data.propertyIds)
+        );
+      }
+
+      return user;
     });
+  } catch (err) {
+    // Safety net: kalau race condition bikin Prisma lempar unique constraint
+    if (err.code === 'P2002') {
+      const target = Array.isArray(err.meta?.target)
+        ? err.meta.target.join(',')
+        : String(err.meta?.target || '');
 
-    if (newRole !== 'owner') {
-      // Admin dan role selain Owner tidak boleh memiliki properti
-      await assignProperties(tx, id, []);
-    } else if (data.propertyIds !== undefined) {
-      await assignProperties(
-        tx,
-        id,
-        normalizePropertyIds(data.propertyIds)
-      );
+      if (target.includes('email')) {
+        const e = new Error('Email sudah dipakai user lain');
+        e.statusCode = 409;
+        throw e;
+      }
     }
-
-    return user;
-  });
+    throw err;
+  }
 }
 
 async function removeUser(id, currentUserId) {
