@@ -4,7 +4,23 @@
   console.error('[calendar]', msg);
 }
 
-if (typeof FullCalendar === 'undefined') { showCalendarError('Library gagal dimuat'); throw new Error('FC not loaded'); }
+function revealCalendarPage() {
+  if (window.__calendarRevealed) return;
+  window.__calendarRevealed = true;
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      document.documentElement.classList.remove('ph-page-loading');
+    });
+  });
+}
+
+if (typeof FullCalendar === 'undefined') {
+  showCalendarError('Library gagal dimuat');
+  revealCalendarPage();
+  throw new Error('FC not loaded');
+}
+
 if (!requireAuth()) throw new Error('Not logged in');
 
 // =========================================
@@ -29,7 +45,6 @@ if (!document.getElementById('hide-scrollbar-css')) {
   `;
   document.head.appendChild(style);
 }
-// =========================================
 
 // =========================================
 // LIQUID GLASS — FULLCALENDAR OVERRIDES
@@ -76,7 +91,6 @@ if (!document.getElementById('fc-liquid-glass-css')) {
       background: transparent !important;
     }
 
-    /* KUNCI: harness multi-hari melebar penuh, gak kepotong 1 sel */
     .fc .fc-daygrid-event-harness,
     .fc .fc-daygrid-event-harness-abs,
     .fc .fc-daygrid-event {
@@ -91,7 +105,7 @@ if (!document.getElementById('fc-liquid-glass-css')) {
       box-shadow: none !important;
     }
 
-        .fc .fc-event-main {
+    .fc .fc-event-main {
       overflow: hidden !important;
       text-overflow: ellipsis !important;
       white-space: nowrap !important;
@@ -241,7 +255,7 @@ if (!document.getElementById('fc-liquid-glass-css')) {
        PC / DESKTOP: TAHUN VIEW KOMPAK
        ========================================== */
     @media (min-width: 769px) {
-            .fc.fc-multiMonthYear-view .fc-event-main,
+      .fc.fc-multiMonthYear-view .fc-event-main,
       .fc.fc-dayGridMonth-view .fc-event-main {
         font-size: 7px !important;
         font-weight: 600 !important;
@@ -278,7 +292,6 @@ if (!document.getElementById('fc-liquid-glass-css')) {
         color: #E2E8F0 !important;
       }
 
-      /* Event jadi strip tipis + teks di atas */
       .fc.fc-multiMonthYear-view .fc-daygrid-event {
         height: 16px !important;
         min-height: 16px !important;
@@ -384,7 +397,6 @@ if (!document.getElementById('fc-liquid-glass-css')) {
         color: #CBD5E1 !important;
       }
 
-      /* Event jadi strip tipis + teks di atas */
       .fc .fc-dayGridMonth-view .fc-daygrid-event {
         height: 16px !important;
         min-height: 16px !important;
@@ -712,9 +724,15 @@ function enhancePropertySelect() {
     justify-content: space-between;
     text-align: left;
     cursor: pointer;
+    padding: 10px 12px;
+    min-height: 42px;
+    height: 42px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 0.9rem;
+    box-sizing: border-box;
     background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
     border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 0.9rem;
     backdrop-filter: blur(16px) saturate(170%);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
     box-shadow:
@@ -989,9 +1007,15 @@ function enhanceUnitSelect() {
     justify-content: space-between;
     text-align: left;
     cursor: pointer;
+    padding: 10px 12px;
+    min-height: 42px;
+    height: 42px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 0.9rem;
+    box-sizing: border-box;
     background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
     border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 0.9rem;
     backdrop-filter: blur(16px) saturate(170%);
     -webkit-backdrop-filter: blur(16px) saturate(170%);
     box-shadow:
@@ -1232,6 +1256,9 @@ async function initApp() {
   enhancePropertySelect();
   enhanceUnitSelect();
 
+  // Buka kunci layar SEBELUM nunggu API
+  revealCalendarPage();
+
   await loadFilters();
 
   try {
@@ -1319,3 +1346,4 @@ async function initApp() {
 }
 
 initApp();
+setTimeout(revealCalendarPage, 1200);

@@ -8,8 +8,14 @@ async function create(data) {
   let unitsData = [];
   if (data.units && Array.isArray(data.units)) {
     unitsData = data.units
-      .map(function(u) { return { name: (u.name || '').trim() }; })
-      .filter(function(u) { return u.name !== ''; });
+      .map(function (u) {
+        const name = (u.name || '').trim();
+        const type = (u.type || '').trim() || 'Standard';
+        const roomRaw = Number(u.roomCount);
+        const roomCount = (Number.isInteger(roomRaw) && roomRaw >= 1) ? roomRaw : 1;
+        return { name, type, roomCount };
+      })
+      .filter(function (u) { return u.name !== ''; });
   }
 
   return prisma.property.create({
@@ -145,16 +151,33 @@ async function update(id, data, user) {
         }
       }
 
-      // 2b) Update / create unit dari payload
+      // 2b) Update / create unit dari payload (termasuk type + roomCount)
       for (const u of data.units) {
+        const name = (u.name || '').trim();
+
+        const typeRaw = u.type !== undefined ? String(u.type).trim() : '';
+        const roomRaw = u.roomCount !== undefined ? Number(u.roomCount) : NaN;
+        const hasValidRoom = Number.isInteger(roomRaw) && roomRaw >= 1;
+
         if (u.id) {
+          // Update: cuma update field yang memang dikirim (biar kalau payload
+          // nggak bawa type/roomCount, data lama nggak ke-reset ke default)
+          const patchUnit = { name };
+          if (typeRaw !== '') patchUnit.type = typeRaw;
+          if (hasValidRoom) patchUnit.roomCount = roomRaw;
+
           await tx.unit.update({
             where: { id: Number(u.id) },
-            data: { name: (u.name || '').trim() }
+            data: patchUnit
           });
         } else {
           await tx.unit.create({
-            data: { name: (u.name || '').trim(), propertyId: Number(id) }
+            data: {
+              name,
+              propertyId: Number(id),
+              type: typeRaw || 'Standard',
+              roomCount: hasValidRoom ? roomRaw : 1
+            }
           });
         }
       }

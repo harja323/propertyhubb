@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id" class="nav-pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atur iCal - PropertyHub</title>
+
+<style>
+  html.nav-pending { background-color: #0F172A; }
+  html.nav-pending body { visibility: hidden; }
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/output.css">
+
+<style>
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #0F172A !important;
+    color: #E2E8F0;
+  }
+
+  main { width: 100%; }
+
+  /* ===== HEADER (TANPA BOX) ===== */
+  .page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .page-header-text { width: 100%; min-width: 0; }
+
+  .header-actions {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
+
+  /* ===== CARD OTA (LIQUID GLASS) ===== */
+  .ota-card {
+    background: linear-gradient(
+      160deg,
+      rgba(255,255,255,0.11) 0%,
+      rgba(255,255,255,0.035) 50%,
+      rgba(255,255,255,0.07) 100%
+    ) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    border-radius: 18px !important;
+    padding: 18px !important;
+    backdrop-filter: blur(44px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.22),
+      inset 0 -1px 0 rgba(0,0,0,0.55),
+      0 20px 50px rgba(0,0,0,0.55),
+      0 8px 20px rgba(0,0,0,0.40) !important;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* ===== INPUT GLASS ===== */
+  .glass-input {
+    background: rgba(15, 23, 42, 0.60) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #F8FAFC !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border-radius: 0.9rem !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+    caret-color: #F8FAFC !important;
+    outline: none !important;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .glass-input:focus {
+    border-color: rgba(99, 102, 241, 0.65) !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+  }
+  .glass-input[readonly] {
+    background: rgba(255,255,255,0.04) !important;
+    color: #CBD5E1 !important;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #E2E8F0 !important;
+    -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+    box-shadow: 0 0 0 1000px #0F172A inset !important;
+    caret-color: #E2E8F0;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* ===== TOMBOL BACK DESKTOP ===== */
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #CBD5E1 !important;
+    background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    border-radius: 9999px !important;
+    backdrop-filter: blur(14px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(170%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 18px rgba(0,0,0,0.35) !important;
+    transition: all 0.2s ease !important;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-back:hover {
+    color: #FFFFFF !important;
+    background: linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%) !important;
+  }
+
+  .btn-back svg {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .btn-back-mobile { display: none; }
+
+  /* ===== TOMBOL SYNC & COPY ===== */
+  .btn-sync {
+    padding: 6px 12px;
+    border-radius: 0.6rem;
+    background: rgba(99,102,241,0.16);
+    border: 1px solid rgba(129,140,248,0.28);
+    color: #A5B4FC;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-sync:hover { background: rgba(99,102,241,0.26); }
+  .btn-sync:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-copy {
+    padding: 9px 14px;
+    border-radius: 0.6rem;
+    background: rgba(6,182,212,0.16);
+    border: 1px solid rgba(34,211,238,0.28);
+    color: #67E8F9;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-copy:hover { background: rgba(6,182,212,0.26); }
+
+  /* ===== GRID OTA ===== */
+  .ota-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .ota-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+
+  .field-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  /* ===== FORM WRAPPER FLEX ===== */
+  #formIcal {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  /* ===== TOMBOL AKSI (DESKTOP: BAWAH KANAN) ===== */
+  .form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    margin-left: auto;
+    padding-top: 24px;
+    width: fit-content;
+  }
+
+  .form-footer .btn-ghost,
+  .form-footer .btn-primary {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 0.65rem !important;
+    white-space: nowrap;
+  }
+
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,0.16) !important;
+    background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%) !important;
+    color: #F8FAFC !important;
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 6px 16px rgba(0,0,0,0.30) !important;
+    transition: background 0.2s ease, transform 0.15s ease;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-ghost:hover {
+    background: linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%) !important;
+  }
+  .btn-ghost:active { transform: translateY(1px); }
+
+  .btn-primary {
+    border: 1px solid rgba(255,255,255,0.20) !important;
+    background: linear-gradient(160deg, rgba(99,102,241,0.90) 0%, rgba(79,70,229,0.82) 100%) !important;
+    color: #FFFFFF !important;
+    backdrop-filter: blur(20px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -1px 0 rgba(0,0,0,0.25), 0 10px 24px rgba(79,70,229,0.42) !important;
+    transition: filter 0.2s ease, transform 0.15s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.10); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  /* ===== MOBILE (HP): 3 TOMBOL SIMETRIS 3 KOLOM SEJAJAR ===== */
+  @media (max-width: 767px) {
+    .page-header {
+      order: 1;
+      margin-bottom: 14px;
+    }
+
+    .header-actions { display: none; }
+    .btn-back-mobile { display: inline-flex; }
+
+    .ota-card {
+      padding: 14px !important;
+      border-radius: 16px !important;
+    }
+
+    .ota-grid {
+      order: 3;
+    }
+
+    .form-footer {
+      order: 2;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      width: 100% !important;
+      margin: 0 0 16px 0 !important;
+      padding: 0 !important;
+      align-items: stretch !important;
+    }
+
+    .form-footer .btn-back-mobile,
+    .form-footer .btn-ghost,
+    .form-footer .btn-primary {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 4px !important;
+      margin: 0 !important;
+      border-radius: 12px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+      gap: 5px !important;
+    }
+
+    /* Gap back button mobile lebih rapat biar muat 3 kolom */
+    .form-footer .btn-back-mobile svg {
+      width: 12px !important;
+      height: 12px !important;
+    }
+  }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<header></header>
+
+<main class="flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8 flex flex-col">
+
+  <form id="formIcal">
+    <input type="hidden" id="icalUnitId">
+
+    <!-- HEADER TANPA BOX -->
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 id="pageTitle" style="font-size:1.5rem;font-weight:700;color:#FFFFFF;letter-spacing:-0.02em;margin:0;">
+          Atur iCal
+        </h1>
+        <p style="font-size:0.875rem;color:#94A3B8;margin-top:4px;margin-bottom:0;">
+          Atur URL import/export iCal OTA untuk unit ini
+        </p>
+      </div>
+      <div class="header-actions">
+        <a href="/units" class="btn-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- GRID OTA -->
+    <div class="ota-grid">
+
+      <!-- Airbnb -->
+      <div class="ota-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:12px;height:12px;border-radius:999px;background:#FF5A5F;display:inline-block;"></span>
+            <span style="font-weight:700;color:#F8FAFC;">Airbnb</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="statusAirbnb" style="font-size:11px;color:#64748B;font-weight:700;"></span>
+            <button type="button" onclick="syncOta('airbnb', this)" class="btn-sync">🔄 Sync</button>
+          </div>
+        </div>
+        <label class="field-label">URL Import (dari Airbnb)</label>
+        <input type="url" id="urlAirbnb" class="glass-input" placeholder="https://www.airbnb.com/calendar/ical/...">
+        <label class="field-label" style="margin-top:12px;">URL Export (paste ke Airbnb)</label>
+        <div style="display:flex;gap:8px;align-items:center;width:100%;">
+          <input type="text" id="exportAirbnb" readonly class="glass-input" style="flex:1 1 auto;min-width:0;">
+          <button type="button" onclick="copyToClipboard('exportAirbnb')" class="btn-copy">Copy</button>
+        </div>
+      </div>
+
+      <!-- Booking -->
+      <div class="ota-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:12px;height:12px;border-radius:999px;background:#003580;display:inline-block;"></span>
+            <span style="font-weight:700;color:#F8FAFC;">Booking.com</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="statusBooking" style="font-size:11px;color:#64748B;font-weight:700;"></span>
+            <button type="button" onclick="syncOta('booking', this)" class="btn-sync">🔄 Sync</button>
+          </div>
+        </div>
+        <label class="field-label">URL Import (dari Booking)</label>
+        <input type="url" id="urlBooking" class="glass-input" placeholder="https://ical.booking.com/v1/export?...">
+        <label class="field-label" style="margin-top:12px;">URL Export (paste ke Booking)</label>
+        <div style="display:flex;gap:8px;align-items:center;width:100%;">
+          <input type="text" id="exportBooking" readonly class="glass-input" style="flex:1 1 auto;min-width:0;">
+          <button type="button" onclick="copyToClipboard('exportBooking')" class="btn-copy">Copy</button>
+        </div>
+      </div>
+
+      <!-- Agoda -->
+      <div class="ota-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:12px;height:12px;border-radius:999px;background:#5B2C87;display:inline-block;"></span>
+            <span style="font-weight:700;color:#F8FAFC;">Agoda</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="statusAgoda" style="font-size:11px;color:#64748B;font-weight:700;"></span>
+            <button type="button" onclick="syncOta('agoda', this)" class="btn-sync">🔄 Sync</button>
+          </div>
+        </div>
+        <label class="field-label">URL Import (dari Agoda)</label>
+        <input type="url" id="urlAgoda" class="glass-input" placeholder="https://ycs.agoda.com/...">
+        <label class="field-label" style="margin-top:12px;">URL Export (paste ke Agoda)</label>
+        <div style="display:flex;gap:8px;align-items:center;width:100%;">
+          <input type="text" id="exportAgoda" readonly class="glass-input" style="flex:1 1 auto;min-width:0;">
+          <button type="button" onclick="copyToClipboard('exportAgoda')" class="btn-copy">Copy</button>
+        </div>
+      </div>
+
+      <!-- Trip.com -->
+      <div class="ota-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:12px;height:12px;border-radius:999px;background:#287DFA;display:inline-block;"></span>
+            <span style="font-weight:700;color:#F8FAFC;">Trip.com</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="statusTrip" style="font-size:11px;color:#64748B;font-weight:700;"></span>
+            <button type="button" onclick="syncOta('trip', this)" class="btn-sync">🔄 Sync</button>
+          </div>
+        </div>
+        <label class="field-label">URL Import (dari Trip.com)</label>
+        <input type="url" id="urlTrip" class="glass-input" placeholder="https://ebooking.trip.com/ical/...">
+        <label class="field-label" style="margin-top:12px;">URL Export (paste ke Trip.com)</label>
+        <div style="display:flex;gap:8px;align-items:center;width:100%;">
+          <input type="text" id="exportTrip" readonly class="glass-input" style="flex:1 1 auto;min-width:0;">
+          <button type="button" onclick="copyToClipboard('exportTrip')" class="btn-copy">Copy</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TOMBOL AKSI -->
+    <div class="form-footer">
+      <a href="/units" class="btn-back btn-back-mobile">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back</span>
+      </a>
+      <a href="/units" class="btn-ghost">Batal</a>
+      <button type="submit" class="btn-primary">Simpan</button>
+    </div>
+
+  </form>
+
+</main>
+
+<script src="/js/navbar.js?v=12"></script>
+<script>document.documentElement.classList.remove('nav-pending');</script>
+<script>
+  setTimeout(function () {
+    document.documentElement.classList.remove('nav-pending');
+  }, 2000);
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/unit-ical.js?v=2"></script>
+
+</body>
+</html>

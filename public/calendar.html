@@ -4,13 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kalender - PropertyHub</title>
+
+<script>
+  document.documentElement.classList.add('ph-page-loading');
+</script>
+
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/output.css">
 <script src="/js/fullcalendar.min.js"></script>
 
 <style>
+  html.ph-page-loading body { opacity: 0 !important; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: opacity 0.15s ease;
+  }
+
+  /* Sembunyikan select native sebelum JS bikin trigger custom (anti panah lama kedip) */
+  #filterProperty,
+  #filterUnit {
+    display: none !important;
+  }
+
   *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: 'Plus Jakarta Sans', sans-serif; }
   main { max-width: 100%; overflow-x: clip; }
 
   /* ========================================== */
@@ -158,6 +174,11 @@
       color: #94A3B8 !important;
     }
   }
+
+  /* area kalender stabil biar gak "ceper" sebelum FullCalendar render */
+  #calendarWrap {
+    min-height: 420px;
+  }
 </style>
 </head>
 <body class="flex flex-col" style="min-height:100vh;min-height:100dvh;">
@@ -207,7 +228,7 @@
 </div>
 
 <!-- CALENDAR WRAPPER — glass -->
-<div class="p-3 sm:p-4"
+<div id="calendarWrap" class="p-3 sm:p-4"
      style="
        background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%);
        border: 1px solid rgba(255,255,255,0.14);
@@ -222,7 +243,9 @@
        overflow-x: hidden;
      ">
   <div id="calendarError" class="hidden bg-red-500/10 border border-red-500/30 text-red-300 p-3 rounded-xl text-sm font-semibold mb-3"></div>
-  <div id="calendar" class="w-full"></div>
+  <div id="calendar" class="w-full">
+    <div class="text-center py-14 text-slate-400 font-semibold">Memuat kalender...</div>
+  </div>
 </div>
 </main>
 
@@ -274,6 +297,6 @@
 
 <script src="/js/navbar.js?v=12"></script>
 <script src="/js/api.js"></script>
-<script src="/js/calendar.js?v=12"></script>
+<script src="/js/calendar.js?v=13"></script>
 </body>
 </html>

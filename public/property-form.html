@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id" class="nav-pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tambah Properti - PropertyHub</title>
+
+<!-- FOUC FIX -->
+<style>
+  html.nav-pending {
+    background-color: #0F172A;
+  }
+
+  html.nav-pending body {
+    visibility: hidden;
+  }
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/output.css">
+
+<style>
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #0F172A;
+    color: #E2E8F0;
+  }
+
+  /* Ambient blob background */
+  body {
+    background-color: #0F172A !important;
+    background-image:
+      radial-gradient(900px circle at 8% 8%, rgba(6, 182, 212, 0.32), transparent 55%),
+      radial-gradient(800px circle at 92% 18%, rgba(99, 102, 241, 0.36), transparent 55%),
+      radial-gradient(1000px circle at 50% 100%, rgba(139, 92, 246, 0.28), transparent 60%),
+      radial-gradient(600px circle at 88% 92%, rgba(6, 182, 212, 0.26), transparent 55%) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+  }
+
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in-down {
+    animation: fadeInDown 0.2s ease-out forwards;
+  }
+
+  /* Page wrapper */
+  .page-wrap {
+    max-width: none;
+    margin: 0;
+    width: 100%;
+    padding: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #formProp {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Page header */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .page-header-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Glass Panel */
+  .glass-panel {
+    background: linear-gradient(
+      160deg,
+      rgba(255,255,255,0.12) 0%,
+      rgba(255,255,255,0.035) 50%,
+      rgba(255,255,255,0.08) 100%
+    ) !important;
+
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    border-radius: 24px !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 1px 0 0 rgba(255,255,255,0.10),
+      inset -1px 0 0 rgba(255,255,255,0.08),
+      inset 0 -1px 0 rgba(0,0,0,0.55),
+      0 20px 50px rgba(0,0,0,0.60),
+      0 8px 20px rgba(0,0,0,0.45) !important;
+
+    backdrop-filter: blur(44px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+
+    box-sizing: border-box;
+  }
+
+  /* Input Glass */
+  .glass-input {
+    background: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #F8FAFC !important;
+
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+
+    border-radius: 0.9rem !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+    caret-color: #F8FAFC !important;
+
+    outline: none !important;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .glass-input:focus {
+    border-color: rgba(99, 102, 241, 0.65) !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+  }
+
+  /* Autofill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #E2E8F0 !important;
+    -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+    box-shadow: 0 0 0 1000px #0F172A inset !important;
+    caret-color: #E2E8F0;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* Hide scrollbar unit list */
+  #unitInputsContainer::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+
+  #unitInputsContainer {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Back Button */
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #CBD5E1 !important;
+
+    background: linear-gradient(
+      160deg,
+      rgba(255,255,255,0.10) 0%,
+      rgba(255,255,255,0.04) 100%
+    ) !important;
+
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    border-radius: 9999px !important;
+
+    backdrop-filter: blur(14px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(170%) !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      0 6px 18px rgba(0,0,0,0.35) !important;
+
+    transition: all 0.2s ease !important;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-back:hover {
+    color: #FFFFFF !important;
+
+    background: linear-gradient(
+      160deg,
+      rgba(255,255,255,0.16) 0%,
+      rgba(255,255,255,0.06) 100%
+    ) !important;
+  }
+
+  .btn-back svg {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  /* Back mobile (tampil cuma di HP, di dalam form-footer) */
+  .btn-back-mobile { display: none; }
+
+  /* Ghost Button */
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,0.16) !important;
+
+    background: linear-gradient(
+      160deg,
+      rgba(255,255,255,0.08) 0%,
+      rgba(255,255,255,0.03) 100%
+    ) !important;
+
+    color: #F8FAFC !important;
+    border-radius: 0.75rem !important;
+
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.20),
+      0 6px 16px rgba(0,0,0,0.30) !important;
+
+    transition: background 0.2s ease, transform 0.15s ease;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-ghost:hover {
+    background: linear-gradient(
+      160deg,
+      rgba(255,255,255,0.14) 0%,
+      rgba(255,255,255,0.05) 100%
+    ) !important;
+  }
+
+  .btn-ghost:active {
+    transform: translateY(1px);
+  }
+
+  /* Primary Button */
+  .btn-primary {
+    border: 1px solid rgba(255,255,255,0.20) !important;
+
+    background: linear-gradient(
+      160deg,
+      rgba(99,102,241,0.90) 0%,
+      rgba(79,70,229,0.82) 100%
+    ) !important;
+
+    color: #FFFFFF !important;
+    border-radius: 0.75rem !important;
+
+    backdrop-filter: blur(20px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.32),
+      inset 0 -1px 0 rgba(0,0,0,0.25),
+      0 10px 24px rgba(79,70,229,0.42) !important;
+
+    transition: filter 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.10);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  /* Add Unit Button */
+  .btn-add-unit {
+    color: #A5B4FC !important;
+    background: rgba(99,102,241,0.16) !important;
+    border: 1px solid rgba(129,140,248,0.28) !important;
+    border-radius: 0.75rem !important;
+
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+
+    transition: background 0.15s ease;
+    cursor: pointer;
+  }
+
+  .btn-add-unit:hover {
+    background: rgba(99,102,241,0.26) !important;
+  }
+
+  /* Remove Unit Button */
+  .btn-remove-unit {
+    color: #FB7185 !important;
+    background: rgba(244,63,94,0.10) !important;
+    border: 1px solid rgba(251,113,133,0.22) !important;
+    border-radius: 0.6rem !important;
+
+    transition: background 0.15s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-sizing: border-box !important;
+  }
+
+  .btn-remove-unit:hover {
+    background: rgba(244,63,94,0.20) !important;
+  }
+
+  /* Form Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Right Panel */
+  .unit-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    overflow: hidden;
+    max-height: 560px;
+  }
+
+  #unitInputsContainer {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding-right: 4px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* ========================================== */
+  /* UNIT ROW — DESKTOP 1 BARIS                 */
+  /* ========================================== */
+
+  .unit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .unit-row .unit-name-input,
+  .unit-row .unit-type-input {
+    background: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #F8FAFC !important;
+    border-radius: 0.75rem !important;
+    padding: 10px 14px !important;
+    font-size: 14px !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+
+  .unit-row .unit-name-input:focus,
+  .unit-row .unit-type-input:focus {
+    border-color: rgba(99, 102, 241, 0.65) !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.20) !important;
+  }
+
+  /* Room count field + prefix "Kamar" */
+  .unit-row .unit-room-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 0.75rem !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+    min-width: 0 !important;
+  }
+
+  .unit-row .unit-room-wrap:focus-within {
+    border-color: rgba(99, 102, 241, 0.65) !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.20) !important;
+  }
+
+  .unit-row .unit-room-prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .unit-row .unit-roomcount-input {
+    width: 100% !important;
+    background: transparent !important;
+    border: none !important;
+    color: #F8FAFC !important;
+    padding: 10px 12px 10px 56px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-align: right !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .unit-row .unit-roomcount-input::-webkit-outer-spin-button,
+  .unit-row .unit-roomcount-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .unit-row .btn-remove-unit {
+    width: 38px !important;
+    height: 40px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    flex: 0 0 38px !important;
+  }
+
+  /* Desktop: 1 baris */
+  .unit-row .unit-name-input { flex: 2 1 0 !important; }
+  .unit-row .unit-type-input { flex: 1.2 1 0 !important; }
+  .unit-row .unit-room-wrap  { flex: 0 0 110px !important; }
+
+  /* ========================================== */
+  /* MOBILE (<900px): KARTU PER UNIT (2 BARIS)  */
+  /* Baris 1: [ Nama Unit ] [ ❌ ]              */
+  /* Baris 2: [ Tipe      ] [ KAMAR 1 ]         */
+  /* ========================================== */
+  @media (max-width: 899px) {
+    .unit-row {
+      display: grid;
+      grid-template-columns: 1fr 75px 38px;
+      grid-template-rows: auto auto;
+      gap: 8px;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 4px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .unit-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .unit-row .unit-name-input {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      width: 100% !important;
+    }
+
+    .unit-row .btn-remove-unit {
+      grid-column: 3 / 4;
+      grid-row: 1;
+      justify-self: end;
+      width: 38px !important;
+      height: 38px !important;
+    }
+
+    .unit-row .unit-type-input {
+      grid-column: 1 / 2;
+      grid-row: 2;
+      width: 100% !important;
+    }
+
+    .unit-row .unit-room-wrap {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      width: 100% !important;
+    }
+  }
+
+  /* Footer */
+  .form-footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  @media (min-width: 640px) {
+    .form-footer {
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: center;
+    }
+  }
+
+  .form-footer .btn-ghost,
+  .form-footer .btn-primary {
+    width: 100%;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 38px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  @media (min-width: 640px) {
+    .form-footer .btn-ghost {
+      width: auto;
+      min-width: 96px;
+    }
+
+    .form-footer .btn-primary {
+      width: auto;
+      min-width: 116px;
+    }
+  }
+
+  /* MOBILE: Batasi tinggi panel unit + scroll internal */
+  @media (max-width: 767px) {
+    .unit-panel {
+      max-height: 440px !important;
+      padding: 16px !important;
+      overflow: hidden !important;
+    }
+
+    #unitInputsContainer {
+      overflow-y: auto !important;
+      padding-right: 4px !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* Sembunyikan tombol Back lama di header (kiri atas) */
+    .page-header > .btn-back {
+      display: none !important;
+    }
+
+    /* Form-footer pindah ke atas form-grid, 3 kolom sejajar */
+    .form-footer {
+      order: -1;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      width: 100% !important;
+      margin: 0 0 16px 0 !important;
+      padding: 0 !important;
+      align-items: stretch !important;
+    }
+
+    /* Tampilkan Back mobile (di dalam footer) */
+    .form-footer .btn-back-mobile {
+      display: inline-flex !important;
+    }
+
+    .form-footer .btn-back-mobile,
+    .form-footer .btn-ghost,
+    .form-footer .btn-primary {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 4px !important;
+      margin: 0 !important;
+      border-radius: 12px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+      gap: 5px !important;
+    }
+
+    .form-footer .btn-back-mobile svg {
+      width: 12px !important;
+      height: 12px !important;
+    }
+  }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<header></header>
+
+<main class="flex-1 w-full" style="padding: 24px 16px 16px; display: flex; flex-direction: column;">
+  <div class="page-wrap">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1
+          id="pageTitle"
+          style="
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: -0.02em;
+            margin: 0;
+          "
+        >
+          Tambah Properti
+        </h1>
+
+        <p style="
+          font-size: 0.875rem;
+          color: #94A3B8;
+          margin-top: 4px;
+          margin-bottom: 0;
+        ">
+          Isi data properti dan daftar unit
+        </p>
+      </div>
+
+      <a href="/properties" class="btn-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back</span>
+      </a>
+    </div>
+
+    <form id="formProp">
+      <input type="hidden" id="propId">
+
+      <div class="form-grid">
+
+        <!-- LEFT: FORM PROPERTI -->
+        <div
+          class="glass-panel"
+          id="leftFormPanel"
+          style="padding: 24px;"
+        >
+
+          <div style="margin-bottom: 16px;">
+            <label style="
+              display:block;
+              font-size:11px;
+              font-weight:700;
+              color:#94A3B8;
+              text-transform:uppercase;
+              letter-spacing:0.05em;
+              margin-bottom:8px;
+            ">
+              Nama Properti
+            </label>
+
+            <input
+              type="text"
+              id="propName"
+              required
+              class="glass-input"
+            >
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="
+              display:block;
+              font-size:11px;
+              font-weight:700;
+              color:#94A3B8;
+              text-transform:uppercase;
+              letter-spacing:0.05em;
+              margin-bottom:8px;
+            ">
+              Nama Owner
+            </label>
+
+            <input
+              type="text"
+              id="propOwnerName"
+              class="glass-input"
+            >
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="
+              display:block;
+              font-size:11px;
+              font-weight:700;
+              color:#94A3B8;
+              text-transform:uppercase;
+              letter-spacing:0.05em;
+              margin-bottom:8px;
+            ">
+              Email
+            </label>
+
+            <input
+              type="email"
+              id="propEmail"
+              class="glass-input"
+            >
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="
+              display:block;
+              font-size:11px;
+              font-weight:700;
+              color:#94A3B8;
+              text-transform:uppercase;
+              letter-spacing:0.05em;
+              margin-bottom:8px;
+            ">
+              No. Telepon
+            </label>
+
+            <input
+              type="text"
+              id="propPhone"
+              class="glass-input"
+            >
+          </div>
+
+          <div>
+            <label style="
+              display:block;
+              font-size:11px;
+              font-weight:700;
+              color:#94A3B8;
+              text-transform:uppercase;
+              letter-spacing:0.05em;
+              margin-bottom:8px;
+            ">
+              Alamat
+            </label>
+
+            <textarea
+              id="propAddress"
+              rows="3"
+              class="glass-input"
+              style="resize: vertical;"
+            ></textarea>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: DAFTAR UNIT -->
+        <div
+          class="glass-panel unit-panel"
+          id="rightUnitPanel"
+        >
+
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:16px;
+            flex-shrink:0;
+          ">
+            <label style="
+              display:block;
+              font-size:11px;
+              font-weight:700;
+              color:#94A3B8;
+              text-transform:uppercase;
+              letter-spacing:0.05em;
+            ">
+              Daftar Unit
+            </label>
+
+            <button
+              type="button"
+              onclick="addUnitInput()"
+              class="btn-add-unit"
+              style="
+                font-size:12px;
+                font-weight:700;
+                padding:6px 12px;
+              "
+            >
+              + Tambah Unit
+            </button>
+          </div>
+
+          <div id="unitInputsContainer"></div>
+
+          <p style="
+            font-size:10px;
+            color:#64748B;
+            margin-top:12px;
+            flex-shrink:0;
+          ">
+            Unit yang ditambahkan di sini akan otomatis muncul di menu "Unit & iCal".
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="form-footer">
+        <a href="/properties" class="btn-back btn-back-mobile">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          <span>Back</span>
+        </a>
+
+        <a href="/properties" class="btn-ghost">
+          Batal
+        </a>
+
+        <button type="submit" class="btn-primary">
+          Simpan
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</main>
+
+<!-- NAVBAR -->
+<script src="/js/navbar.js?v=12"></script>
+
+<script>
+  document.documentElement.classList.remove('nav-pending');
+</script>
+
+<script>
+  // Fallback jika navbar.js gagal atau lambat.
+  setTimeout(function () {
+    document.documentElement.classList.remove('nav-pending');
+  }, 2000);
+</script>
+
+<script src="/js/api.js"></script>
+<script src="/js/property-form.js?v=5"></script>
+
+<!-- SYNC TINGGI PANEL KANAN DENGAN PANEL KIRI: DESKTOP -->
+<script>
+(function () {
+  function syncUnitPanelHeight() {
+    var grid = document.querySelector('.form-grid');
+    var left = document.getElementById('leftFormPanel');
+    var right = document.getElementById('rightUnitPanel');
+
+    if (!grid || !left || !right) return;
+
+    right.style.height = '';
+
+    if (window.innerWidth < 768) {
+      return;
+    }
+
+    var prevDisplay = right.style.display;
+
+    right.style.display = 'none';
+
+    var leftNaturalH = left.getBoundingClientRect().height;
+
+    right.style.display = prevDisplay || '';
+
+    if (leftNaturalH > 0) {
+      right.style.height = leftNaturalH + 'px';
+    }
+  }
+
+  function initSync() {
+    syncUnitPanelHeight();
+
+    window.addEventListener('resize', syncUnitPanelHeight);
+
+    if (window.ResizeObserver) {
+      var left = document.getElementById('leftFormPanel');
+
+      if (left) {
+        var ro = new ResizeObserver(function () {
+          syncUnitPanelHeight();
+        });
+
+        ro.observe(left);
+      }
+    }
+
+    var unitContainer = document.getElementById('unitInputsContainer');
+
+    if (unitContainer && window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        syncUnitPanelHeight();
+      });
+
+      mo.observe(unitContainer, {
+        childList: true
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSync);
+  } else {
+    initSync();
+  }
+})();
+</script>
+
+</body>
+</html>
