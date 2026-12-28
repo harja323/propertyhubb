@@ -214,14 +214,15 @@ if (!document.getElementById('pagination-css-fix')) {
       color: rgba(248,250,252,0.45) !important;
     }
 
+    /* KALENDER LIQUID GLASS - MENYESUAIKAN UPCOMING */
     .flatpickr-calendar {
-      background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%) !important;
+      background: linear-gradient(165deg, rgba(30,41,59,0.96) 0%, rgba(15,23,42,0.98) 100%) !important;
       border: 1px solid rgba(255,255,255,0.16) !important;
       border-radius: 18px !important;
-      backdrop-filter: blur(34px) saturate(190%) !important;
-      -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+      backdrop-filter: blur(30px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
       box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.24),
+        inset 0 1px 0 rgba(255,255,255,0.12),
         inset 0 -1px 0 rgba(0,0,0,0.50),
         0 20px 50px rgba(0,0,0,0.70) !important;
       color: #E2E8F0 !important;
@@ -230,7 +231,9 @@ if (!document.getElementById('pagination-css-fix')) {
     .flatpickr-calendar.arrowTop:before,
     .flatpickr-calendar.arrowTop:after,
     .flatpickr-calendar.arrowBottom:before,
-    .flatpickr-calendar.arrowBottom:after { display: none !important; }
+    .flatpickr-calendar.arrowBottom:after {
+      display: none !important;
+    }
 
     .flatpickr-months .flatpickr-month,
     .flatpickr-months .flatpickr-prev-month,
@@ -255,8 +258,14 @@ if (!document.getElementById('pagination-css-fix')) {
       font-weight: 700 !important;
     }
 
-    .flatpickr-weekdays { background: transparent !important; }
-    .flatpickr-weekday { color: #94A3B8 !important; font-weight: 700 !important; }
+    .flatpickr-weekdays {
+      background: transparent !important;
+    }
+
+    .flatpickr-weekday {
+      color: #94A3B8 !important;
+      font-weight: 700 !important;
+    }
 
     .flatpickr-day {
       color: #E2E8F0 !important;
@@ -276,25 +285,35 @@ if (!document.getElementById('pagination-css-fix')) {
     .flatpickr-day.selected:hover,
     .flatpickr-day.startRange:hover,
     .flatpickr-day.endRange:hover {
-      background: rgba(99,102,241,0.65) !important;
+      background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%) !important;
       border-color: rgba(129,140,248,0.85) !important;
       color: #FFFFFF !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.25) !important;
     }
 
     .flatpickr-day.inRange {
-      background: rgba(99,102,241,0.20) !important;
+      background: rgba(99,102,241,0.18) !important;
       border-color: transparent !important;
       box-shadow: none !important;
+      color: #E2E8F0 !important;
     }
 
-    .flatpickr-day.today { border-color: rgba(255,255,255,0.30) !important; }
-    .flatpickr-day.today:hover { background: rgba(255,255,255,0.10) !important; }
+    .flatpickr-day.today {
+      border-color: rgba(255,255,255,0.30) !important;
+    }
+
+    .flatpickr-day.today:hover {
+      background: rgba(255,255,255,0.10) !important;
+    }
 
     .flatpickr-day.prevMonthDay,
-    .flatpickr-day.nextMonthDay { color: #475569 !important; }
+    .flatpickr-day.nextMonthDay {
+      color: #64748B !important;
+    }
 
-    .flatpickr-day.flatpickr-disabled { color: #334155 !important; }
+    .flatpickr-day.flatpickr-disabled {
+      color: #334155 !important;
+    }
 
     #fpMobileBackdrop {
       display: none;
@@ -307,7 +326,9 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     @media (max-width: 768px) {
-      main { padding-bottom: 70px !important; }
+      main {
+        padding-bottom: 70px !important;
+      }
 
       #paginationContainer {
         right: 20px !important;
@@ -1104,6 +1125,8 @@ function renderList() {
   const filterProp = document.getElementById('filterProperty').value;
   const filterUnit = document.getElementById('filterUnit').value;
 
+  // Default tetap menggunakan tahun berjalan
+  // jika belum ada tanggal yang dipilih.
   let startFilter = year + '-01-01';
   let endFilter = year + '-12-31';
 
@@ -1336,11 +1359,6 @@ function resetFlatpickrInputStyle() {
 // =========================================
 function initDatePicker() {
   if (typeof flatpickr !== 'undefined') {
-    const currentYear = new Date().getFullYear();
-
-    const startOfYear = new Date(currentYear, 0, 1);
-    const endOfYear = new Date(currentYear, 11, 31);
-
     datePicker = flatpickr('#dateRangePicker', {
       mode: 'range',
       dateFormat: 'Y-m-d',
@@ -1383,7 +1401,9 @@ function initDatePicker() {
       }
     });
 
-    datePicker.setDate([startOfYear, endOfYear], false);
+    // Tidak ada setDate otomatis.
+    // Kalender mulai tanpa tanggal terpilih.
+    // renderList() tetap menggunakan filter tahun berjalan.
 
     resetFlatpickrInputStyle();
 
@@ -1413,14 +1433,14 @@ function initDatePicker() {
   }
 }
 
+// =========================================
+// RESET DATE FILTER
+// =========================================
 window.resetDateFilter = function() {
   if (datePicker) {
-    const currentYear = new Date().getFullYear();
-
-    const startOfYear = new Date(currentYear, 0, 1);
-    const endOfYear = new Date(currentYear, 11, 31);
-
-    datePicker.setDate([startOfYear, endOfYear], true);
+    // Hapus pilihan tanggal.
+    // Filter otomatis kembali ke tahun berjalan.
+    datePicker.clear();
   }
 };
 
