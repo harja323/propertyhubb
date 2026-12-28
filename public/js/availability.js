@@ -422,7 +422,7 @@ if (!document.getElementById('pagination-css-fix')) {
       .flatpickr-calendar {
         left: 50% !important;
         transform: translateX(-50%) !important;
-        margin-top: 14px !important;
+        margin-top: 15px !important;
         width: 90vw !important;
         max-width: 320px !important;
       }
