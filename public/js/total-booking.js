@@ -219,11 +219,51 @@ if (!document.getElementById('pagination-css-fix')) {
         max-height: 198px !important;
       }
 
+      /* Baris filter jadi 1 baris: Properti | Unit | Total */
+      .filter-divider {
+        flex-direction: row !important;
+        align-items: stretch !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+
+      #filterPropertyTrigger,
+      #filterUnitTrigger,
+      #summaryBadge {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        border-radius: 0.9rem !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+
       #filterPropertyTrigger,
       #filterUnitTrigger {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+      }
+
+      #summaryBadge {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+      }
+
+      #summaryBadge > span:last-child {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
       }
     }
 

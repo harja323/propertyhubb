@@ -29,6 +29,84 @@
   @media (max-width: 768px) {
     #totalList { min-height: 380px; }
   }
+
+  /* GARIS BAWAH DI BARIS FILTER (Semua Properti / Semua Unit / Total) */
+  .filter-divider {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+
+  /* ===== MOBILE: SEMUA FILTER JADI SATU BARIS & TINGGI SAMA ===== */
+  @media (max-width: 767px) {
+    .filter-divider {
+      flex-direction: row !important;
+      align-items: stretch !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
+    }
+
+    /* Semua item langsung (wrapper trigger properti, wrapper unit, badge total) */
+    .filter-divider > * {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      width: auto !important;
+      display: flex !important;
+      align-items: center !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Trigger custom (button di dalam wrapper atau langsung) */
+    .filter-divider button,
+    .filter-divider [role="button"],
+    .filter-divider .custom-select-trigger,
+    .filter-divider > select {
+      width: 100% !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 10px !important;
+      font-size: 11.5px !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+
+    /* Teks di dalam trigger */
+    .filter-divider button > span,
+    .filter-divider [role="button"] > span {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    /* Badge total: tinggi, padding, font, alignment disamakan */
+    #summaryBadge {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 8px !important;
+      font-size: 11.5px !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      box-sizing: border-box !important;
+    }
+
+    #summaryBadge > span:first-child {
+      margin-right: 4px !important;
+    }
+  }
 </style>
 </head>
 <body class="flex flex-col" style="min-height:100vh;min-height:100dvh;">
@@ -42,8 +120,8 @@
     </div>
   </div>
 
-  <!-- FILTER: PROPERTI & UNIT -->
-  <div class="mb-6 flex flex-col md:flex-row gap-3 md:items-center">
+  <!-- FILTER: PROPERTI & UNIT (dengan garis bawah) -->
+  <div class="filter-divider flex flex-col md:flex-row gap-3 md:items-center">
     <select id="filterProperty" class="px-4 py-2.5 text-sm font-medium text-slate-200 focus:outline-none cursor-pointer">
       <option value="">Semua Properti</option>
     </select>
@@ -64,6 +142,6 @@
 
 <script src="/js/navbar.js?v=12"></script>
 <script src="/js/api.js"></script>
-<script src="/js/total-booking.js?v=9001"></script>
+<script src="/js/total-booking.js?v=9002"></script>
 </body>
 </html>

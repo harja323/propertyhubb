@@ -25,13 +25,20 @@
     background-color: #0F172A !important; border: 1px solid #475569 !important; border-radius: 6px !important; color: white !important; font-size: 0.875rem !important;
   }
   input:focus, select:focus, textarea:focus { border-color: #4F46E5 !important; outline: none !important; box-shadow: 0 0 0 1px #4F46E5 !important; }
+
+  /* GARIS BAWAH HEADER (SAMA SEPERTI EDIT USER) */
+  .page-header-divider {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
 </style>
 </head>
 <body class="flex flex-col" style="min-height:100vh;min-height:100dvh;">
 <header></header>
 
 <main class="flex-1 w-full px-6 lg:px-10 py-8">
-<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="page-header-divider flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
   <div>
     <h1 class="text-2xl font-bold text-white tracking-tight">Manajemen Akses</h1>
     <p class="text-sm text-slate-500 mt-0.5">Atur hak akses pengguna, delegasikan properti, dan kelola peran tim secara terpusat</p>

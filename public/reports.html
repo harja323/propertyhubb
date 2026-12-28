@@ -28,6 +28,13 @@
     main { padding: 2rem 2.5rem; }
   }
 
+  /* GARIS BAWAH HEADER (SAMA SEPERTI EDIT USER) */
+  .page-header-divider {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+
   /* Card utama Reports — Liquid Glass gelap */
   .report-card {
     position: relative;
@@ -196,8 +203,8 @@
 <header></header>
 
 <main class="flex-1 w-full">
-  <!-- Judul -->
-  <div class="mb-6">
+  <!-- Judul + GARIS BAWAH -->
+  <div class="page-header-divider">
     <h1 class="text-2xl font-extrabold text-white tracking-tight">Reports Booking</h1>
     <p class="text-sm text-slate-400 mt-1">Pilih rentang waktu untuk melihat total bookingan</p>
   </div>

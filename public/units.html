@@ -146,6 +146,13 @@
     outline: none !important;
     box-shadow: 0 0 0 1px #4F46E5 !important;
   }
+
+  /* GARIS BAWAH HEADER (SAMA SEPERTI EDIT USER) */
+  .page-header-divider {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0A0E1A] text-[#E2E8F0]">
@@ -171,7 +178,7 @@
 </header>
 
 <main class="flex-1 w-full px-6 lg:px-10 py-8">
-<div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="page-header-divider flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 <div>
 <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Kelola Unit</h1>
 <p class="text-gray-500 font-medium mt-1">Atur data unit dan integrasi iCal OTA</p>

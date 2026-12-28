@@ -18,16 +18,108 @@
     transition: opacity 0.15s ease;
   }
 
-  /* Sembunyikan select native sebelum JS bikin custom trigger (anti panah lama kedip) */
+  /* Sembunyikan select native sebelum JS bikin custom trigger */
   #filterProperty,
   #filterUnit {
     display: none !important;
   }
 
-  /* Tinggi area list stabil biar gak "ceper" lalu melar */
+  /* Tinggi area list stabil */
   #inhouseList { min-height: 320px; }
   @media (max-width: 768px) {
     #inhouseList { min-height: 380px; }
+  }
+
+  /* Garis pemisah di bawah baris filter */
+  #filterBar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+  }
+
+  /* ===== MOBILE: Properti + Unit + Total SEJAJAR 1 BARIS ===== */
+  @media (max-width: 767px) {
+    body #filterBar {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      padding-bottom: 14px !important;
+      margin-bottom: 18px !important;
+    }
+
+    body #filterPropertyTrigger,
+    body #filterUnitTrigger {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      max-height: 42px !important;
+      padding: 0 8px !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      border-radius: 0.75rem !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 4px !important;
+    }
+
+    body #filterPropertyTrigger > span:first-child,
+    body #filterUnitTrigger > span:first-child {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      text-align: left !important;
+    }
+
+    body #filterPropertyTrigger > span:last-child,
+    body #filterUnitTrigger > span:last-child {
+      flex-shrink: 0 !important;
+      font-size: 9px !important;
+      line-height: 1 !important;
+      opacity: 0.6 !important;
+    }
+
+    body #summaryBadge {
+      grid-column: auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      max-height: 42px !important;
+      padding: 0 6px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      border-radius: 0.75rem !important;
+      box-sizing: border-box !important;
+    }
+
+    body #summaryBadge > span:first-child {
+      margin-right: 3px !important;
+      flex-shrink: 0 !important;
+    }
+
+    body #summaryBadge > span:last-child {
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
   }
 </style>
 </head>
@@ -43,8 +135,8 @@
     </div>
   </div>
 
-  <!-- FILTER: PROPERTI & UNIT -->
-  <div class="mb-6 flex flex-col md:flex-row gap-3 md:items-center">
+  <!-- FILTER: PROPERTI & UNIT + TOTAL (SEJAJAR DI HP) -->
+  <div id="filterBar" class="flex flex-col md:flex-row gap-3 md:items-center">
     <select id="filterProperty" class="px-4 py-2.5 text-sm font-medium text-slate-200 focus:outline-none cursor-pointer">
       <option value="">Semua Properti</option>
     </select>

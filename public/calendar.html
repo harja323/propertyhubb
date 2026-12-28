@@ -20,7 +20,7 @@
     transition: opacity 0.15s ease;
   }
 
-  /* Sembunyikan select native sebelum JS bikin trigger custom (anti panah lama kedip) */
+  /* Sembunyikan select native sebelum JS bikin trigger custom */
   #filterProperty,
   #filterUnit {
     display: none !important;
@@ -30,21 +30,20 @@
   main { max-width: 100%; overflow-x: clip; }
 
   /* ========================================== */
-  /* FILTER: PC kanan sejajar judul, HP full    */
+  /* FILTER: HP 1 BARIS, PC 180px kanan judul */
   /* ========================================== */
   #calendarFilterGroup {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 0.5rem;
     width: 100%;
   }
 
-  #filterProperty,
-  #filterUnit,
   #filterPropertyTrigger,
   #filterUnitTrigger {
-    width: 100% !important;
+    flex: 1 1 0 !important;
     min-width: 0 !important;
+    width: auto !important;
     max-width: 100% !important;
   }
 
@@ -56,10 +55,9 @@
       margin-left: auto;
     }
 
-    #filterProperty,
-    #filterUnit,
     #filterPropertyTrigger,
     #filterUnitTrigger {
+      flex: 0 0 auto !important;
       width: 180px !important;
       min-width: 180px !important;
       max-width: 180px !important;
@@ -67,12 +65,33 @@
   }
 
   /* ========================================== */
-  /* LEGENDA: 1 BARIS DI HP, RAPAT & KOMPAK     */
+  /* HEADER + GARIS BAWAH */
+  /* ========================================== */
+  .page-header-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  @media (min-width: 768px) {
+    .page-header-wrap {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+  }
+
+  /* ========================================== */
+  /* LEGENDA: judul diam, item OTA scroll loop infinite */
   /* ========================================== */
   .legend-bar {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 14px;
     padding: 10px 14px;
     margin-bottom: 18px;
     background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%);
@@ -84,8 +103,7 @@
       inset 0 1px 0 rgba(255,255,255,0.20),
       inset 0 -1px 0 rgba(0,0,0,0.45),
       0 8px 24px rgba(0,0,0,0.45);
-    overflow-x: auto;
-    white-space: nowrap;
+    overflow: hidden;
   }
 
   .legend-title {
@@ -95,6 +113,33 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     flex-shrink: 0;
+  }
+
+  .legend-track-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .legend-track {
+    display: flex;
+    width: max-content;
+    animation: legendScroll 10s linear infinite;
+    will-change: transform;
+  }
+
+  .legend-set {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-right: 20px;
+    flex-shrink: 0;
+  }
+
+  @keyframes legendScroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
   }
 
   .legend-item {
@@ -128,6 +173,10 @@
       font-size: 8.5px !important;
       letter-spacing: 0.04em !important;
     }
+    .legend-set {
+      gap: 8px;
+      padding-right: 8px;
+    }
     .legend-item {
       gap: 4px !important;
     }
@@ -150,9 +199,7 @@
     }
   }
 
-  /* ========================================== */
-  /* SAMAKAN UKURAN TULISAN HARI = ANGKA TANGGAL */
-  /* ========================================== */
+  /* Samakan ukuran tulisan hari = angka tanggal */
   #calendar .fc-col-header-cell-cushion {
     font-size: 9px !important;
     font-weight: 500 !important;
@@ -175,9 +222,17 @@
     }
   }
 
-  /* area kalender stabil biar gak "ceper" sebelum FullCalendar render */
   #calendarWrap {
     min-height: 420px;
+  }
+
+  /* HP: rapatkan filter & legenda ke garis */
+  @media (max-width: 767px) {
+    .page-header-wrap {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
   }
 </style>
 </head>
@@ -186,7 +241,7 @@
 
 <main class="flex-1 w-full px-4 sm:px-6 py-6 sm:py-8">
 
-<div class="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div class="page-header-wrap">
   <div>
     <h1 class="text-2xl font-bold text-white tracking-tight">Availability Kalender</h1>
     <p class="text-sm text-slate-400 mt-0.5">Pantau ketersediaan unit dari berbagai OTA</p>
@@ -202,28 +257,52 @@
   </div>
 </div>
 
-<!-- LEGENDA 1 BARIS -->
+<!-- LEGENDA: judul diam + item OTA scroll loop infinite -->
 <div class="legend-bar">
   <span class="legend-title">Legenda:</span>
 
-  <div class="legend-item">
-    <span class="legend-dot" style="background:#FF5A5F;"></span>
-    <span class="legend-label" style="color:#FF5A5F;">Airbnb</span>
-  </div>
+  <div class="legend-track-wrap">
+    <div class="legend-track">
+      <!-- Set 1 -->
+      <div class="legend-set">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#FF5A5F;"></span>
+          <span class="legend-label" style="color:#FF5A5F;">Airbnb</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#60A5FA;"></span>
+          <span class="legend-label" style="color:#60A5FA;">Booking.com</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#A855F7;"></span>
+          <span class="legend-label" style="color:#A855F7;">Agoda</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#287DFA;"></span>
+          <span class="legend-label" style="color:#287DFA;">Trip.com</span>
+        </div>
+      </div>
 
-  <div class="legend-item">
-    <span class="legend-dot" style="background:#60A5FA;"></span>
-    <span class="legend-label" style="color:#60A5FA;">Booking.com</span>
-  </div>
-
-  <div class="legend-item">
-    <span class="legend-dot" style="background:#A855F7;"></span>
-    <span class="legend-label" style="color:#A855F7;">Agoda</span>
-  </div>
-
-  <div class="legend-item">
-    <span class="legend-dot" style="background:#287DFA;"></span>
-    <span class="legend-label" style="color:#287DFA;">Trip.com</span>
+      <!-- Set 2 (base duplicate untuk loop) -->
+      <div class="legend-set" aria-hidden="true">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#FF5A5F;"></span>
+          <span class="legend-label" style="color:#FF5A5F;">Airbnb</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#60A5FA;"></span>
+          <span class="legend-label" style="color:#60A5FA;">Booking.com</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#A855F7;"></span>
+          <span class="legend-label" style="color:#A855F7;">Agoda</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#287DFA;"></span>
+          <span class="legend-label" style="color:#287DFA;">Trip.com</span>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -298,5 +377,59 @@
 <script src="/js/navbar.js?v=12"></script>
 <script src="/js/api.js"></script>
 <script src="/js/calendar.js?v=13"></script>
+<script>
+  // Auto-fill legend track: clone set sampai cukup lebar (genap) buat loop -50% seamless
+  (function () {
+    function fillLegendTrack() {
+      var track = document.querySelector('.legend-track');
+      var wrap = document.querySelector('.legend-track-wrap');
+      if (!track || !wrap) return;
+
+      var baseSet = track.querySelector('.legend-set');
+      if (!baseSet) return;
+
+      // Reset ke 2 set dulu (base)
+      while (track.children.length > 2) {
+        track.removeChild(track.lastElementChild);
+      }
+
+      var baseSetWidth = baseSet.getBoundingClientRect().width || baseSet.offsetWidth;
+      if (!baseSetWidth) return;
+
+      var wrapWidth = wrap.offsetWidth;
+      var currentWidth = track.scrollWidth || (baseSetWidth * 2);
+
+      // Target minimal 2x lebar wrap biar gak ada ruang kosong pas translate -50%
+      var minNeeded = wrapWidth * 2 + baseSetWidth;
+
+      if (currentWidth < minNeeded) {
+        var extra = Math.ceil((minNeeded - currentWidth) / baseSetWidth);
+        for (var i = 0; i < extra; i++) {
+          var clone = baseSet.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          track.appendChild(clone);
+        }
+      }
+
+      // Pastikan jumlah set genap (biar -50% pas setengah track)
+      if (track.children.length % 2 !== 0) {
+        var clone2 = baseSet.cloneNode(true);
+        clone2.setAttribute('aria-hidden', 'true');
+        track.appendChild(clone2);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fillLegendTrack);
+    } else {
+      fillLegendTrack();
+    }
+
+    window.addEventListener('resize', fillLegendTrack);
+    // Kadang font belum ke-load pas DOMContentLoaded → re-run
+    setTimeout(fillLegendTrack, 400);
+  })();
+</script>
+
 </body>
 </html>

@@ -70,7 +70,7 @@
     flex-direction: column;
   }
 
-  /* Page header */
+  /* Page header + GARIS DI BAWAH HEADER (PC) */
   .page-header {
     display: flex;
     align-items: flex-end;
@@ -78,6 +78,8 @@
     gap: 16px;
     margin-bottom: 22px;
     flex-wrap: wrap;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
   }
 
   .page-header-text {
@@ -454,8 +456,6 @@
 
   /* ========================================== */
   /* MOBILE (<900px): KARTU PER UNIT (2 BARIS)  */
-  /* Baris 1: [ Nama Unit ] [ ❌ ]              */
-  /* Baris 2: [ Tipe      ] [ KAMAR 1 ]         */
   /* ========================================== */
   @media (max-width: 899px) {
     .unit-row {
@@ -502,26 +502,27 @@
     }
   }
 
-  /* Footer */
+  /* ===================================================== */
+  /* FOOTER (DESKTOP): TOMBOL DIDORONG KE BAWAH (DI ATAS   */
+  /* GARIS FOOTER)                                         */
+  /* ===================================================== */
   .form-footer {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
     gap: 10px;
+    order: 0;
     margin-top: auto;
-    padding-top: 24px;
-  }
-
-  @media (min-width: 640px) {
-    .form-footer {
-      flex-direction: row;
-      justify-content: flex-end;
-      align-items: center;
-    }
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top: none;
+    border-bottom: none;
   }
 
   .form-footer .btn-ghost,
   .form-footer .btn-primary {
-    width: 100%;
     padding: 8px 20px;
     font-size: 13px;
     font-weight: 700;
@@ -545,8 +546,22 @@
     }
   }
 
+  /* Desktop: padding bawah main dirapatkan biar tombol makin mepet footer */
+  @media (min-width: 768px) {
+    main {
+      padding-bottom: 16px !important;
+    }
+  }
+
   /* MOBILE: Batasi tinggi panel unit + scroll internal */
   @media (max-width: 767px) {
+    /* Di HP, garis header dimatikan karena tombol 3 kolom yang di atas form punya garis sendiri di bawahnya */
+    .page-header {
+      border-bottom: none !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 22px !important;
+    }
+
     .unit-panel {
       max-height: 440px !important;
       padding: 16px !important;
@@ -565,16 +580,18 @@
       display: none !important;
     }
 
-    /* Form-footer pindah ke atas form-grid, 3 kolom sejajar */
+    /* Mobile: footer 3 kolom sejajar di ATAS form, garis di BAWAH tombol */
     .form-footer {
       order: -1;
       display: grid !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       gap: 8px !important;
       width: 100% !important;
-      margin: 0 0 16px 0 !important;
-      padding: 0 !important;
+      margin: 0 0 24px 0 !important;
+      padding: 0 0 18px 0 !important;
       align-items: stretch !important;
+      border-top: none !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
 
     /* Tampilkan Back mobile (di dalam footer) */
@@ -617,7 +634,7 @@
 <main class="flex-1 w-full" style="padding: 24px 16px 16px; display: flex; flex-direction: column;">
   <div class="page-wrap">
 
-    <!-- HEADER -->
+    <!-- HEADER + GARIS DI BAWAH (DESKTOP) -->
     <div class="page-header">
       <div class="page-header-text">
         <h1
@@ -820,7 +837,7 @@
 
       </div>
 
-      <!-- FOOTER -->
+      <!-- FOOTER: DIDORONG KE BAWAH (desktop), 3 KOLOM DI ATAS (mobile) -->
       <div class="form-footer">
         <a href="/properties" class="btn-back btn-back-mobile">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

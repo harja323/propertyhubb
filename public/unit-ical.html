@@ -22,21 +22,27 @@
 
   main { width: 100%; }
 
-  /* ===== HEADER (TANPA BOX) ===== */
+  /* ===== HEADER (TANPA BOX) + GARIS BAWAH + BACK SEJAJAR JUDUL ===== */
   .page-header {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
     margin-bottom: 20px;
     width: 100%;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 18px;
   }
 
-  .page-header-text { width: 100%; min-width: 0; }
+  .page-header-text { flex: 1 1 auto; min-width: 0; }
 
   .header-actions {
     display: flex;
     justify-content: flex-end;
-    width: 100%;
+    align-items: flex-end;
+    flex-shrink: 0;
+    width: auto;
   }
 
   /* ===== CARD OTA (LIQUID GLASS) ===== */
@@ -251,6 +257,9 @@
   /* ===== MOBILE (HP): 3 TOMBOL SIMETRIS 3 KOLOM SEJAJAR ===== */
   @media (max-width: 767px) {
     .page-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
       order: 1;
       margin-bottom: 14px;
     }
@@ -298,7 +307,6 @@
       gap: 5px !important;
     }
 
-    /* Gap back button mobile lebih rapat biar muat 3 kolom */
     .form-footer .btn-back-mobile svg {
       width: 12px !important;
       height: 12px !important;
@@ -316,7 +324,7 @@
   <form id="formIcal">
     <input type="hidden" id="icalUnitId">
 
-    <!-- HEADER TANPA BOX -->
+    <!-- HEADER TANPA BOX + GARIS BAWAH + BACK SEJAJAR -->
     <div class="page-header">
       <div class="page-header-text">
         <h1 id="pageTitle" style="font-size:1.5rem;font-weight:700;color:#FFFFFF;letter-spacing:-0.02em;margin:0;">
