@@ -214,7 +214,7 @@ if (!document.getElementById('pagination-css-fix')) {
       color: rgba(248,250,252,0.45) !important;
     }
 
-    /* KALENDER LIQUID GLASS - MENYESUAIKAN UPCOMING */
+    /* KALENDER LIQUID GLASS */
     .flatpickr-calendar {
       background: linear-gradient(165deg, rgba(30,41,59,0.96) 0%, rgba(15,23,42,0.98) 100%) !important;
       border: 1px solid rgba(255,255,255,0.16) !important;
@@ -315,14 +315,12 @@ if (!document.getElementById('pagination-css-fix')) {
       color: #334155 !important;
     }
 
+    /* BACKDROP DIMATIKAN */
     #fpMobileBackdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 999990;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      display: none !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
 
     @media (max-width: 768px) {
@@ -422,7 +420,8 @@ function applyDatePickerMode(instance) {
   if (!instance || !instance.calendarContainer) return;
 
   const cal = instance.calendarContainer;
-  const bd = ensureDateBackdrop();
+
+  ensureDateBackdrop();
 
   if (cal.parentNode !== document.body) {
     document.body.appendChild(cal);
@@ -430,13 +429,16 @@ function applyDatePickerMode(instance) {
 
   if (isMobileDateViewport()) {
     cal.classList.add('fp-mobile-centered');
-    bd.style.display = 'block';
   } else {
     cal.classList.remove('fp-mobile-centered');
-    bd.style.display = 'none';
   }
+
+  // Tidak menampilkan backdrop gelap atau blur.
 }
 
+// =========================================
+// HIDE DATE BACKDROP
+// =========================================
 function hideDateBackdrop() {
   const bd = document.getElementById('fpMobileBackdrop');
   if (bd) bd.style.display = 'none';
@@ -1401,7 +1403,6 @@ function initDatePicker() {
       }
     });
 
-    // Tidak ada setDate otomatis.
     // Kalender mulai tanpa tanggal terpilih.
     // renderList() tetap menggunakan filter tahun berjalan.
 
