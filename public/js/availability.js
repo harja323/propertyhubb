@@ -1091,12 +1091,15 @@ function initDatePicker() {
       altInput: true,
       altFormat: "d/m/Y",
       locale: "id",
+      disableMobile: true,
+
       onChange: function(selectedDates) {
         if (selectedDates.length === 2 || selectedDates.length === 0) {
           currentPage = 1;
           renderList();
         }
       },
+
       onClose: function(selectedDates) {
         if (selectedDates.length === 1) {
           currentPage = 1;
@@ -1107,6 +1110,7 @@ function initDatePicker() {
 
     datePicker.setDate([todayStr, todayStr], false);
     resetFlatpickrInputStyle();
+
   } else {
     console.warn('Flatpickr tidak dimuat dari CDN');
     document.getElementById('dateRangePicker').value = todayStr;
