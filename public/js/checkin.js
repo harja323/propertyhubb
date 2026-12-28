@@ -350,7 +350,7 @@ if (!document.getElementById('pagination-css-fix')) {
       body .flatpickr-calendar.fp-mobile-centered,
       body .flatpickr-calendar.fp-mobile-centered.open {
         position: fixed !important;
-        top: 50% !important;
+        top: 42% !important;
         left: 50% !important;
         right: auto !important;
         bottom: auto !important;
