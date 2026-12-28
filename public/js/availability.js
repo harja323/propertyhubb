@@ -408,12 +408,22 @@ if (!document.getElementById('pagination-css-fix')) {
       white-space: nowrap;
     }
 
+    /* ============================================
+       MOBILE — FILTER & POSISI KALENDER
+       ============================================ */
     @media (max-width: 768px) {
       #filterPropertyTrigger,
       #filterUnitTrigger {
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
+      }
+
+      .flatpickr-calendar {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 90vw !important;
+        max-width: 320px !important;
       }
     }
   `;
