@@ -11,12 +11,16 @@ let currentUnitOptions = [];
 let currentPage = 1;
 let itemsPerPage = 12;
 
+// --- KONSTANTA ---
+const POPUP_GAP = 6;
+const LIST_MAX_ITEMS = 4;
+const ITEM_MIN_HEIGHT = 44;
+const ITEM_GAP = 4;
+const LIST_MAX_HEIGHT = (LIST_MAX_ITEMS * ITEM_MIN_HEIGHT) + ((LIST_MAX_ITEMS - 1) * ITEM_GAP); // 188px
+const ESTIMATED_POPUP_MAX_HEIGHT = LIST_MAX_HEIGHT + 76;
+
 function updateItemsPerPage() {
-  if (window.innerWidth <= 768) {
-    itemsPerPage = 5;
-  } else {
-    itemsPerPage = 12;
-  }
+  itemsPerPage = window.innerWidth <= 768 ? 5 : 12;
 }
 updateItemsPerPage();
 
@@ -44,12 +48,15 @@ function revealAvailabilityPage() {
 }
 
 // =========================================
-// INJEKSI CSS PAGINATION + HIDE SCROLLBAR + FLATPICKR GLASS
+// INJEKSI CSS
 // =========================================
 if (!document.getElementById('pagination-css-fix')) {
   const style = document.createElement('style');
   style.id = 'pagination-css-fix';
   style.innerHTML = `
+    /* ============================================
+       HIDE SCROLLBAR GLOBAL (PC & HP)
+       ============================================ */
     ::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
@@ -63,6 +70,8 @@ if (!document.getElementById('pagination-css-fix')) {
 
     html, body {
       overflow-x: clip !important;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
     }
 
     main {
@@ -72,6 +81,9 @@ if (!document.getElementById('pagination-css-fix')) {
       padding-bottom: 90px !important;
     }
 
+    /* ============================================
+       PAGINATION
+       ============================================ */
     #paginationContainer {
       position: absolute !important;
       bottom: 20px !important;
@@ -106,7 +118,6 @@ if (!document.getElementById('pagination-css-fix')) {
       main {
         padding-bottom: 70px !important;
       }
-
       #paginationContainer {
         right: 20px !important;
         bottom: 15px !important;
@@ -114,14 +125,8 @@ if (!document.getElementById('pagination-css-fix')) {
       }
     }
 
-    #propertyPickerList::-webkit-scrollbar,
-    #unitPickerList::-webkit-scrollbar {
-      display: none;
-      width: 0;
-    }
-
     /* ============================================
-       TRIGGER PROPERTI & UNIT — TINGGI SAMA DENGAN DATE WRAPPER
+       TRIGGER PROPERTI & UNIT
        ============================================ */
     #filterPropertyTrigger,
     #filterUnitTrigger {
@@ -171,7 +176,7 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     /* ============================================
-       FIX INPUT TANGGAL (FLATPICKR ALT INPUT)
+       FIX INPUT TANGGAL
        ============================================ */
     #dateRangePicker,
     #dateRangePicker.flatpickr-input,
@@ -213,49 +218,177 @@ if (!document.getElementById('pagination-css-fix')) {
         inset 0 -1px 0 rgba(0,0,0,0.50),
         0 20px 50px rgba(0,0,0,0.70) !important;
       color: #E2E8F0 !important;
+      box-sizing: border-box !important;
+      color-scheme: dark !important;
     }
+
     .flatpickr-calendar.arrowTop:before,
     .flatpickr-calendar.arrowTop:after,
     .flatpickr-calendar.arrowBottom:before,
     .flatpickr-calendar.arrowBottom:after {
       display: none !important;
     }
-    .flatpickr-months .flatpickr-month,
+
+    /* ============================================
+       FLATPICKR HEADER — BULAN KIRI, TAHUN KANAN
+       ============================================ */
+    .flatpickr-months {
+      display: flex !important;
+      align-items: center !important;
+      height: 40px !important;
+      padding: 4px 6px 0 6px !important;
+      box-sizing: border-box !important;
+      background: transparent !important;
+    }
+
     .flatpickr-months .flatpickr-prev-month,
     .flatpickr-months .flatpickr-next-month {
+      position: static !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      flex: 0 0 30px !important;
       color: #E2E8F0 !important;
       fill: #E2E8F0 !important;
+      background: transparent !important;
+      border-radius: 8px !important;
     }
-    .flatpickr-months .flatpickr-prev-month:hover svg,
-    .flatpickr-months .flatpickr-next-month:hover svg {
-      fill: #FFFFFF !important;
+
+    .flatpickr-months .flatpickr-prev-month:hover,
+    .flatpickr-months .flatpickr-next-month:hover {
+      background: rgba(255,255,255,0.08) !important;
     }
-    .flatpickr-current-month .flatpickr-monthDropdown-months {
+
+    .flatpickr-months .flatpickr-prev-month svg,
+    .flatpickr-months .flatpickr-next-month svg {
+      width: 14px !important;
+      height: 14px !important;
+      fill: #E2E8F0 !important;
+    }
+
+    .flatpickr-months .flatpickr-month {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      height: 30px !important;
+      display: flex !important;
+      align-items: center !important;
+      overflow: visible !important;
       background: transparent !important;
       color: #E2E8F0 !important;
-      font-weight: 700 !important;
     }
-    .flatpickr-current-month input.cur-year {
+
+    .flatpickr-current-month {
+      position: static !important;
+      left: auto !important;
+      width: 100% !important;
+      height: 30px !important;
+      padding: 0 6px !important;
+      margin: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
       color: #E2E8F0 !important;
-      font-weight: 700 !important;
+      box-sizing: border-box !important;
     }
+
+    .flatpickr-current-month span.cur-month {
+      position: static !important;
+      display: inline-block !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #E2E8F0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      white-space: nowrap !important;
+    }
+
+    .flatpickr-current-month .numInputWrapper {
+      position: static !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .flatpickr-current-month input.cur-year {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #E2E8F0 !important;
+      -webkit-text-fill-color: #E2E8F0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: 24px !important;
+      width: 46px !important;
+      text-align: right !important;
+      line-height: 24px !important;
+      cursor: default !important;
+    }
+
+    .flatpickr-current-month .numInputWrapper span.arrowUp,
+    .flatpickr-current-month .numInputWrapper span.arrowDown {
+      display: none !important;
+    }
+
+    /* Fallback kalau dropdown bulan masih dipakai */
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+      background: transparent !important;
+      border: none !important;
+      color: #E2E8F0 !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      padding: 0 !important;
+      height: auto !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+
     .flatpickr-weekdays {
       background: transparent !important;
     }
+
     .flatpickr-weekday {
       color: #94A3B8 !important;
       font-weight: 700 !important;
     }
+
     .flatpickr-day {
       color: #E2E8F0 !important;
       border-radius: 10px !important;
       border-color: transparent !important;
     }
+
     .flatpickr-day:hover,
     .flatpickr-day:focus {
       background: rgba(255,255,255,0.10) !important;
       border-color: rgba(255,255,255,0.14) !important;
     }
+
     .flatpickr-day.selected,
     .flatpickr-day.startRange,
     .flatpickr-day.endRange,
@@ -267,23 +400,65 @@ if (!document.getElementById('pagination-css-fix')) {
       color: #FFFFFF !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.25) !important;
     }
+
     .flatpickr-day.inRange {
       background: rgba(99,102,241,0.20) !important;
       border-color: transparent !important;
       box-shadow: none !important;
     }
+
     .flatpickr-day.today {
       border-color: rgba(255,255,255,0.30) !important;
     }
+
     .flatpickr-day.today:hover {
       background: rgba(255,255,255,0.10) !important;
     }
+
     .flatpickr-day.prevMonthDay,
     .flatpickr-day.nextMonthDay {
       color: #475569 !important;
     }
+
     .flatpickr-day.flatpickr-disabled {
       color: #334155 !important;
+    }
+
+    /* ============================================
+       POPUP PROPERTY & UNIT — AUTO HEIGHT + MAX 4 ITEM SCROLL
+       ============================================ */
+    #propertyPickerDropdown,
+    #unitPickerDropdown {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      display: none;
+      flex-direction: column !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+
+    #propertyPickerPinned,
+    #unitPickerPinned {
+      flex-shrink: 0 !important;
+    }
+
+    #propertyPickerList,
+    #unitPickerList {
+      flex: 0 1 auto !important;
+      min-height: 0 !important;
+      max-height: ${LIST_MAX_HEIGHT}px !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    #propertyPickerList::-webkit-scrollbar,
+    #unitPickerList::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
     }
 
     /* ============================================
@@ -309,6 +484,7 @@ if (!document.getElementById('pagination-css-fix')) {
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       overflow: hidden;
     }
+
     @media (hover: hover) {
       .avail-unit-card:hover {
         transform: translateY(-2px);
@@ -325,6 +501,7 @@ if (!document.getElementById('pagination-css-fix')) {
       gap: 12px;
       min-width: 0;
     }
+
     .avail-card-icon {
       width: 44px;
       height: 44px;
@@ -338,17 +515,21 @@ if (!document.getElementById('pagination-css-fix')) {
       flex-shrink: 0;
       color: #67E8F9;
     }
+
     .avail-card-icon svg { width: 22px; height: 22px; }
+
     .avail-card-vline {
       width: 1px;
       height: 36px;
       background: rgba(255,255,255,0.10);
       flex-shrink: 0;
     }
+
     .avail-card-title-col {
       min-width: 0;
       flex: 1;
     }
+
     .avail-card-label {
       font-size: 10px;
       font-weight: 700;
@@ -358,6 +539,7 @@ if (!document.getElementById('pagination-css-fix')) {
       line-height: 1.3;
       margin-bottom: 2px;
     }
+
     .avail-card-unit-name {
       font-size: 17px;
       font-weight: 800;
@@ -380,11 +562,14 @@ if (!document.getElementById('pagination-css-fix')) {
       gap: 12px;
       align-items: start;
     }
+
     .avail-bottom-col { min-width: 0; }
+
     .avail-bottom-col.right {
       padding-left: 12px;
       border-left: 1px solid rgba(255,255,255,0.08);
     }
+
     .avail-bottom-label {
       display: flex;
       align-items: center;
@@ -397,7 +582,14 @@ if (!document.getElementById('pagination-css-fix')) {
       line-height: 1.3;
       margin-bottom: 5px;
     }
-    .avail-bottom-label svg { width: 13px; height: 13px; color: #94A3B8; flex-shrink: 0; }
+
+    .avail-bottom-label svg {
+      width: 13px;
+      height: 13px;
+      color: #94A3B8;
+      flex-shrink: 0;
+    }
+
     .avail-bottom-value {
       font-size: 14px;
       font-weight: 700;
@@ -409,7 +601,7 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     /* ============================================
-       MOBILE — FILTER & POSISI KALENDER
+       MOBILE (KECILKAN TEKS FILTER & TANGGAL SAJA)
        ============================================ */
     @media (max-width: 768px) {
       #filterPropertyTrigger,
@@ -417,6 +609,16 @@ if (!document.getElementById('pagination-css-fix')) {
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
+        font-size: 10px !important;
+      }
+
+      #dateRangePicker,
+      #dateRangePicker.flatpickr-input,
+      .flatpickr-input,
+      input.flatpickr-input,
+      input.flatpickr-input.form-control,
+      input.flatpickr-input.input {
+        font-size: 10px !important;
       }
 
       .flatpickr-calendar {
@@ -446,6 +648,113 @@ function getLocalDateStr(dateStr) {
 const todayStr = getLocalDateStr(new Date());
 
 // =========================================
+// POSISI POPUP — TURUN DARI TRIGGER + FLIP UP
+// =========================================
+function getPopupTop(trigger) {
+  const rect = trigger.getBoundingClientRect();
+  let top = rect.bottom + POPUP_GAP;
+
+  if (top + ESTIMATED_POPUP_MAX_HEIGHT > window.innerHeight - 10) {
+    top = rect.top - ESTIMATED_POPUP_MAX_HEIGHT - POPUP_GAP;
+  }
+
+  return Math.max(10, top);
+}
+
+// =========================================
+// KHUSUS PC: SEJAJARKAN KALENDER DENGAN POPUP LAIN
+// =========================================
+function getDateAnchorElement() {
+  const input =
+    (datePicker && datePicker.altInput) ||
+    document.getElementById('dateRangePicker');
+  if (!input) return null;
+
+  let el = input;
+  let rect = el.getBoundingClientRect();
+  let guard = 0;
+
+  while (el.parentElement && guard < 4 && rect.height < 38) {
+    el = el.parentElement;
+    rect = el.getBoundingClientRect();
+    guard++;
+  }
+  return el;
+}
+
+// Cari tepi kiri wrapper pill tanggal (yang berisi label "TGL:" + input)
+function getDatePillLeft(input) {
+  if (!input) return 0;
+
+  const inputRect = input.getBoundingClientRect();
+  let el = input.parentElement;
+  let guard = 0;
+
+  while (el && el !== document.body && guard < 4) {
+    const r = el.getBoundingClientRect();
+
+    if (
+      r.width > inputRect.width + 8 &&
+      r.left < inputRect.left - 1 &&
+      r.width < 420
+    ) {
+      return r.left;
+    }
+
+    el = el.parentElement;
+    guard++;
+  }
+
+  return inputRect.left;
+}
+
+function alignCalendarToPopups(instance) {
+  // HP tidak disentuh sama sekali
+  if (window.innerWidth <= 768) return;
+
+  const calendar = instance.calendarContainer;
+  const input = instance.altInput || instance.input;
+  if (!calendar || !input) return;
+
+  const rowTrigger =
+    document.getElementById('filterUnitTrigger') ||
+    document.getElementById('filterPropertyTrigger') ||
+    getDateAnchorElement();
+  const dateAnchor = getDateAnchorElement();
+
+  if (!rowTrigger || !dateAnchor) return;
+
+  const rowRect = rowTrigger.getBoundingClientRect();
+  const dateRect = dateAnchor.getBoundingClientRect();
+  const calRect = calendar.getBoundingClientRect();
+  const calWidth = calRect.width || 320;
+  const calHeight = calRect.height || 340;
+
+  // TOP: sejajarkan dengan popup (bottom trigger baris yang sama + POPUP_GAP)
+  const baseBottom = Math.min(rowRect.bottom, dateRect.bottom);
+
+  // LEFT: ikut tepi kiri pill tanggal supaya sejajar dengan pill & popup
+  let leftViewport = getDatePillLeft(input);
+  if (leftViewport + calWidth > window.innerWidth - 10) {
+    leftViewport = window.innerWidth - calWidth - 10;
+  }
+  leftViewport = Math.max(10, leftViewport);
+
+  let topViewport = baseBottom + POPUP_GAP;
+  if (topViewport + calHeight > window.innerHeight - 10) {
+    topViewport = rowRect.top - calHeight - POPUP_GAP;
+  }
+  topViewport = Math.max(10, topViewport);
+
+  // Flatpickr absolute di document coords
+  const leftDoc = leftViewport + window.scrollX;
+  const topDoc = topViewport + window.scrollY;
+
+  calendar.style.left = leftDoc + 'px';
+  calendar.style.top = topDoc + 'px';
+}
+
+// =========================================
 // PROPERTY DROPDOWN
 // =========================================
 function createPropertyDropdown() {
@@ -457,8 +766,6 @@ function createPropertyDropdown() {
   dropdown.style.cssText = `
     display: none;
     position: fixed;
-    max-height: 300px;
-    overflow: hidden;
     background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
     border: 1px solid rgba(255,255,255,0.16);
     border-radius: 16px;
@@ -478,7 +785,6 @@ function createPropertyDropdown() {
 
   const pinned = document.createElement('div');
   pinned.id = 'propertyPickerPinned';
-
   pinned.style.cssText = `
     background: transparent;
     border-bottom: 1px solid rgba(255,255,255,0.10);
@@ -492,9 +798,7 @@ function createPropertyDropdown() {
 
   const list = document.createElement('div');
   list.id = 'propertyPickerList';
-
   list.style.cssText = `
-    max-height: 240px;
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -546,6 +850,8 @@ function openPropertyDropdown() {
   createPropertyDropdown();
   closeUnitDropdown();
 
+  if (datePicker && datePicker.isOpen) datePicker.close();
+
   const dropdown = document.getElementById('propertyPickerDropdown');
   const list = document.getElementById('propertyPickerList');
   const pinned = document.getElementById('propertyPickerPinned');
@@ -558,12 +864,11 @@ function openPropertyDropdown() {
   const dropdownWidth = rect.width;
 
   let left = rect.left;
-  let top = rect.bottom + 8;
+  let top = getPopupTop(trigger);
 
   if (left + dropdownWidth > window.innerWidth - 10) {
     left = window.innerWidth - dropdownWidth - 10;
   }
-
   left = Math.max(10, left);
 
   pinned.innerHTML = '';
@@ -580,7 +885,7 @@ function openPropertyDropdown() {
     button.style.cssText = `
       display: block;
       width: 100%;
-      min-height: 44px;
+      min-height: ${ITEM_MIN_HEIGHT}px;
       flex-shrink: 0;
       box-sizing: border-box;
       text-align: left;
@@ -620,9 +925,7 @@ function openPropertyDropdown() {
       updatePropertyTriggerLabel();
       closePropertyDropdown();
 
-      select.dispatchEvent(new Event('change', {
-        bubbles: true
-      }));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
 
       if (value !== '') {
         setTimeout(function() {
@@ -642,15 +945,8 @@ function openPropertyDropdown() {
 
   dropdown.style.width = dropdownWidth + 'px';
   dropdown.style.left = left + 'px';
-  dropdown.style.display = 'flex';
-
-  const actualHeight = dropdown.offsetHeight;
-
-  if (top + actualHeight > window.innerHeight - 10) {
-    top = rect.top - actualHeight - 8;
-  }
-
   dropdown.style.top = Math.max(10, top) + 'px';
+  dropdown.style.display = 'flex';
 }
 
 // =========================================
@@ -683,6 +979,8 @@ function enhancePropertySelect() {
   trigger.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
+
+    if (datePicker && datePicker.isOpen) datePicker.close();
 
     const dropdown = document.getElementById('propertyPickerDropdown');
 
@@ -718,7 +1016,6 @@ async function loadData() {
     allProperties = props.data || [];
 
     const propSelect = document.getElementById('filterProperty');
-
     const allowedPropIds = allProperties.map(function(p) {
       return String(p.id);
     });
@@ -737,7 +1034,6 @@ async function loadData() {
     });
 
     currentUnitOptions = allUnits;
-
     allBookings = bookings.data || [];
     allBlocks = blocks.data || [];
 
@@ -788,8 +1084,6 @@ function createUnitDropdown() {
   dropdown.style.cssText = `
     display: none;
     position: fixed;
-    width: auto;
-    max-width: none;
     background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.06) 100%);
     border: 1px solid rgba(255,255,255,0.16);
     border-radius: 16px;
@@ -804,11 +1098,11 @@ function createUnitDropdown() {
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
+    flex-direction: column;
   `;
 
   const pinned = document.createElement('div');
   pinned.id = 'unitPickerPinned';
-
   pinned.style.cssText = `
     background: transparent;
     border-bottom: 1px solid rgba(255,255,255,0.10);
@@ -817,13 +1111,12 @@ function createUnitDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    flex-shrink: 0;
   `;
 
   const list = document.createElement('div');
   list.id = 'unitPickerList';
-
   list.style.cssText = `
-    max-height: 240px;
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -864,10 +1157,7 @@ function createUnitDropdown() {
 
 function closeUnitDropdown() {
   const dropdown = document.getElementById('unitPickerDropdown');
-
-  if (dropdown) {
-    dropdown.style.display = 'none';
-  }
+  if (dropdown) dropdown.style.display = 'none';
 }
 
 function updateUnitTriggerLabel() {
@@ -883,6 +1173,8 @@ function updateUnitTriggerLabel() {
 function openUnitDropdown(units) {
   createUnitDropdown();
 
+  if (datePicker && datePicker.isOpen) datePicker.close();
+
   const dropdown = document.getElementById('unitPickerDropdown');
   const list = document.getElementById('unitPickerList');
   const pinned = document.getElementById('unitPickerPinned');
@@ -894,12 +1186,11 @@ function openUnitDropdown(units) {
   const dropdownWidth = rect.width;
 
   let left = rect.left;
-  let top = rect.bottom + 8;
+  let top = getPopupTop(anchor);
 
   if (left + dropdownWidth > window.innerWidth - 10) {
     left = window.innerWidth - dropdownWidth - 10;
   }
-
   left = Math.max(10, left);
 
   pinned.innerHTML = '';
@@ -916,7 +1207,7 @@ function openUnitDropdown(units) {
     button.style.cssText = `
       display: block;
       width: 100%;
-      min-height: 44px;
+      min-height: ${ITEM_MIN_HEIGHT}px;
       flex-shrink: 0;
       box-sizing: border-box;
       text-align: left;
@@ -948,7 +1239,10 @@ function openUnitDropdown(units) {
         selNow ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     });
 
-    button.addEventListener('click', function() {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
       unitSelect.value = value;
       updateUnitTriggerLabel();
       closeUnitDropdown();
@@ -967,15 +1261,8 @@ function openUnitDropdown(units) {
 
   dropdown.style.width = dropdownWidth + 'px';
   dropdown.style.left = left + 'px';
-  dropdown.style.display = 'block';
-
-  const actualHeight = dropdown.offsetHeight;
-
-  if (top + actualHeight > window.innerHeight - 10) {
-    top = rect.top - actualHeight - 8;
-  }
-
   dropdown.style.top = Math.max(10, top) + 'px';
+  dropdown.style.display = 'flex';
 }
 
 // =========================================
@@ -1009,9 +1296,11 @@ function enhanceUnitSelect() {
     e.preventDefault();
     e.stopPropagation();
 
+    if (datePicker && datePicker.isOpen) datePicker.close();
+
     const dropdown = document.getElementById('unitPickerDropdown');
 
-    if (dropdown && dropdown.style.display === 'block') {
+    if (dropdown && dropdown.style.display === 'flex') {
       closeUnitDropdown();
       return;
     }
@@ -1056,6 +1345,26 @@ function updateUnitOptions(showDropdown = false) {
 // =========================================
 // DATE PICKER
 // =========================================
+function applyDateInputFontSize() {
+  if (!datePicker) return;
+
+  const size = window.innerWidth <= 768 ? '10px' : '';
+  const targets = [
+    datePicker.altInput,
+    datePicker.input,
+    document.getElementById('dateRangePicker')
+  ];
+
+  targets.forEach(function(el) {
+    if (!el) return;
+    if (size) {
+      el.style.setProperty('font-size', size, 'important');
+    } else {
+      el.style.removeProperty('font-size');
+    }
+  });
+}
+
 function resetFlatpickrInputStyle() {
   if (!datePicker) return;
 
@@ -1081,6 +1390,8 @@ function resetFlatpickrInputStyle() {
     el.style.setProperty('height', 'auto', 'important');
     el.style.setProperty('border-radius', '0', 'important');
   });
+
+  applyDateInputFontSize();
 }
 
 function initDatePicker() {
@@ -1092,6 +1403,24 @@ function initDatePicker() {
       altFormat: "d/m/Y",
       locale: "id",
       disableMobile: true,
+      monthSelectorType: "static",
+
+      onOpen: function(selectedDates, dateStr, instance) {
+        closePropertyDropdown();
+        closeUnitDropdown();
+
+        applyDateInputFontSize();
+
+        // PC saja: turunkan & sejajarkan kalender dengan popup lain
+        if (window.innerWidth > 768) {
+          alignCalendarToPopups(instance);
+          requestAnimationFrame(function() {
+            if (instance.isOpen && window.innerWidth > 768) {
+              alignCalendarToPopups(instance);
+            }
+          });
+        }
+      },
 
       onChange: function(selectedDates) {
         if (selectedDates.length === 2 || selectedDates.length === 0) {
@@ -1110,6 +1439,14 @@ function initDatePicker() {
 
     datePicker.setDate([todayStr, todayStr], false);
     resetFlatpickrInputStyle();
+
+    window.addEventListener('resize', function() {
+      applyDateInputFontSize();
+
+      if (datePicker && datePicker.isOpen && window.innerWidth > 768) {
+        alignCalendarToPopups(datePicker);
+      }
+    });
 
   } else {
     console.warn('Flatpickr tidak dimuat dari CDN');

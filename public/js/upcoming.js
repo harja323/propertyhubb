@@ -17,6 +17,8 @@ let currentUnitOptions = [];
 let currentPage = 1;
 let itemsPerPage = 12;
 
+const POPUP_GAP = 8;
+
 function updateItemsPerPage() {
   if (window.innerWidth <= 768) {
     itemsPerPage = 5;
@@ -71,6 +73,8 @@ if (!document.getElementById('pagination-css-fix')) {
 
     html, body {
       overflow-x: clip !important;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
     }
 
     main {
@@ -230,49 +234,177 @@ if (!document.getElementById('pagination-css-fix')) {
         inset 0 -1px 0 rgba(0,0,0,0.50),
         0 20px 50px rgba(0,0,0,0.70) !important;
       color: #E2E8F0 !important;
+      box-sizing: border-box !important;
+      color-scheme: dark !important;
     }
+
     .flatpickr-calendar.arrowTop:before,
     .flatpickr-calendar.arrowTop:after,
     .flatpickr-calendar.arrowBottom:before,
     .flatpickr-calendar.arrowBottom:after {
       display: none !important;
     }
-    .flatpickr-months .flatpickr-month,
+
+    /* ============================================
+       FLATPICKR HEADER — BULAN KIRI, TAHUN KANAN
+       ============================================ */
+    .flatpickr-months {
+      display: flex !important;
+      align-items: center !important;
+      height: 40px !important;
+      padding: 4px 6px 0 6px !important;
+      box-sizing: border-box !important;
+      background: transparent !important;
+    }
+
     .flatpickr-months .flatpickr-prev-month,
     .flatpickr-months .flatpickr-next-month {
+      position: static !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      flex: 0 0 30px !important;
       color: #E2E8F0 !important;
       fill: #E2E8F0 !important;
+      background: transparent !important;
+      border-radius: 8px !important;
     }
-    .flatpickr-months .flatpickr-prev-month:hover svg,
-    .flatpickr-months .flatpickr-next-month:hover svg {
-      fill: #FFFFFF !important;
+
+    .flatpickr-months .flatpickr-prev-month:hover,
+    .flatpickr-months .flatpickr-next-month:hover {
+      background: rgba(255,255,255,0.08) !important;
     }
-    .flatpickr-current-month .flatpickr-monthDropdown-months {
+
+    .flatpickr-months .flatpickr-prev-month svg,
+    .flatpickr-months .flatpickr-next-month svg {
+      width: 14px !important;
+      height: 14px !important;
+      fill: #E2E8F0 !important;
+    }
+
+    .flatpickr-months .flatpickr-month {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      height: 30px !important;
+      display: flex !important;
+      align-items: center !important;
+      overflow: visible !important;
       background: transparent !important;
       color: #E2E8F0 !important;
-      font-weight: 700 !important;
     }
-    .flatpickr-current-month input.cur-year {
+
+    .flatpickr-current-month {
+      position: static !important;
+      left: auto !important;
+      width: 100% !important;
+      height: 30px !important;
+      padding: 0 6px !important;
+      margin: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
       color: #E2E8F0 !important;
-      font-weight: 700 !important;
+      box-sizing: border-box !important;
     }
+
+    .flatpickr-current-month span.cur-month {
+      position: static !important;
+      display: inline-block !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #E2E8F0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      white-space: nowrap !important;
+    }
+
+    .flatpickr-current-month .numInputWrapper {
+      position: static !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .flatpickr-current-month input.cur-year {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #E2E8F0 !important;
+      -webkit-text-fill-color: #E2E8F0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: 24px !important;
+      width: 46px !important;
+      text-align: right !important;
+      line-height: 24px !important;
+      cursor: default !important;
+    }
+
+    .flatpickr-current-month .numInputWrapper span.arrowUp,
+    .flatpickr-current-month .numInputWrapper span.arrowDown {
+      display: none !important;
+    }
+
+    /* Fallback kalau dropdown bulan masih dipakai */
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+      background: transparent !important;
+      border: none !important;
+      color: #E2E8F0 !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      padding: 0 !important;
+      height: auto !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+
     .flatpickr-weekdays {
       background: transparent !important;
     }
+
     .flatpickr-weekday {
       color: #94A3B8 !important;
       font-weight: 700 !important;
     }
+
     .flatpickr-day {
       color: #E2E8F0 !important;
       border-radius: 10px !important;
       border-color: transparent !important;
     }
+
     .flatpickr-day:hover,
     .flatpickr-day:focus {
       background: rgba(255,255,255,0.10) !important;
       border-color: rgba(255,255,255,0.14) !important;
     }
+
     .flatpickr-day.selected,
     .flatpickr-day.startRange,
     .flatpickr-day.endRange,
@@ -284,21 +416,26 @@ if (!document.getElementById('pagination-css-fix')) {
       color: #FFFFFF !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.25) !important;
     }
+
     .flatpickr-day.inRange {
       background: rgba(99,102,241,0.20) !important;
       border-color: transparent !important;
       box-shadow: none !important;
     }
+
     .flatpickr-day.today {
       border-color: rgba(255,255,255,0.30) !important;
     }
+
     .flatpickr-day.today:hover {
       background: rgba(255,255,255,0.10) !important;
     }
+
     .flatpickr-day.prevMonthDay,
     .flatpickr-day.nextMonthDay {
       color: #475569 !important;
     }
+
     .flatpickr-day.flatpickr-disabled {
       color: #334155 !important;
     }
@@ -325,14 +462,30 @@ if (!document.getElementById('pagination-css-fix')) {
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
+        font-size: 10px !important;
       }
 
-      .flatpickr-calendar {
-        left: 50% !important;
-          transform: translate(-50%, 7px) !important;
+      #datePicker,
+      #datePicker.flatpickr-input,
+      .flatpickr-input,
+      input.flatpickr-input,
+      input.flatpickr-input.form-control,
+      input.flatpickr-input.input {
+        font-size: 10px !important;
+      }
+
+      body .flatpickr-calendar.fp-upcoming-mobile,
+      body .flatpickr-calendar.fp-upcoming-mobile.open {
+        position: fixed !important;
+        left: 10px !important;
+        top: 10px !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translateX(-35px) !important;
         width: 90vw !important;
         max-width: 320px !important;
-        margin-top: 10px;
+        margin: 0 !important;
+        z-index: 9999999 !important;
       }
     }
 
@@ -540,6 +693,29 @@ function closePropertyDropdown() {
   if (dropdown) dropdown.style.display = 'none';
 }
 
+// =========================================
+// POSISI TOP KALENDER UNTUK DISELARASKAN
+// =========================================
+function getUpcomingCalendarTop(instance) {
+  if (!instance || !instance.calendarContainer) return null;
+
+  const cal = instance.calendarContainer;
+  const input = instance.altInput || instance.input;
+
+  if (!input) return null;
+
+  const rect = input.getBoundingClientRect();
+  const calendarHeight = cal.offsetHeight || 320;
+
+  let top = rect.bottom + 19;
+
+  if (top + calendarHeight > window.innerHeight - 10) {
+    top = rect.top - calendarHeight - 8;
+  }
+
+  return Math.max(10, top);
+}
+
 function openPropertyDropdown() {
   const dropdown = document.getElementById('propertyPickerDropdown');
   const trigger = document.getElementById('filterPropertyTrigger');
@@ -549,6 +725,13 @@ function openPropertyDropdown() {
 
   if (!dropdown || !trigger || !select || !list || !pinned) return;
 
+  let mobileCalendarTop = null;
+  if (window.innerWidth <= 768 && datePicker) {
+    mobileCalendarTop = getUpcomingCalendarTop(datePicker);
+  }
+
+  if (datePicker && datePicker.isOpen) datePicker.close();
+
   pinned.innerHTML = '';
   list.innerHTML = '';
 
@@ -556,7 +739,11 @@ function openPropertyDropdown() {
   const dropdownWidth = rect.width;
 
   let left = rect.left;
-  let top = rect.bottom + 8;
+  let top = rect.bottom + POPUP_GAP;
+
+  if (mobileCalendarTop !== null) {
+    top = mobileCalendarTop;
+  }
 
   if (left + dropdownWidth > window.innerWidth - 10) {
     left = window.innerWidth - dropdownWidth - 10;
@@ -647,8 +834,11 @@ function openPropertyDropdown() {
 
   const actualHeight = dropdown.getBoundingClientRect().height;
 
-  if (top + actualHeight > window.innerHeight - 10) {
-    top = rect.top - actualHeight - 8;
+  if (
+    window.innerWidth > 768 &&
+    top + actualHeight > window.innerHeight - 10
+  ) {
+    top = rect.top - actualHeight - POPUP_GAP;
     if (top < 10) top = 10;
     dropdown.style.top = top + 'px';
   }
@@ -682,6 +872,7 @@ function createUnitDropdown() {
     box-sizing: border-box;
     color: #F1F5F9;
     overscroll-behavior: contain;
+    flex-direction: column;
   `;
 
   const pinned = document.createElement('div');
@@ -694,6 +885,7 @@ function createUnitDropdown() {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    flex-shrink: 0;
   `;
 
   const list = document.createElement('div');
@@ -778,7 +970,7 @@ function enhanceUnitSelect() {
     e.stopPropagation();
 
     const dropdown = document.getElementById('unitPickerDropdown');
-    if (dropdown && dropdown.style.display === 'block') {
+    if (dropdown && dropdown.style.display === 'flex') {
       closeUnitDropdown();
       return;
     }
@@ -790,6 +982,13 @@ function enhanceUnitSelect() {
 
 function openUnitDropdown(units) {
   createUnitDropdown();
+
+  let mobileCalendarTop = null;
+  if (window.innerWidth <= 768 && datePicker) {
+    mobileCalendarTop = getUpcomingCalendarTop(datePicker);
+  }
+
+  if (datePicker && datePicker.isOpen) datePicker.close();
 
   const dropdown = document.getElementById('unitPickerDropdown');
   const list = document.getElementById('unitPickerList');
@@ -806,7 +1005,11 @@ function openUnitDropdown(units) {
   const dropdownWidth = rect.width;
 
   let left = rect.left;
-  let top = rect.bottom + 8;
+  let top = rect.bottom + POPUP_GAP;
+
+  if (mobileCalendarTop !== null) {
+    top = mobileCalendarTop;
+  }
 
   if (left + dropdownWidth > window.innerWidth - 10) {
     left = window.innerWidth - dropdownWidth - 10;
@@ -884,12 +1087,16 @@ function openUnitDropdown(units) {
     addOptionTo(list, 'Unit ' + u.name, String(u.id));
   });
 
-  dropdown.style.display = 'block';
+  dropdown.style.display = 'flex';
 
   const actualHeight = dropdown.getBoundingClientRect().height;
 
-  if (top + actualHeight > window.innerHeight - 10) {
-    top = Math.max(10, window.innerHeight - actualHeight - 10);
+  if (
+    window.innerWidth > 768 &&
+    top + actualHeight > window.innerHeight - 10
+  ) {
+    top = rect.top - actualHeight - POPUP_GAP;
+    if (top < 10) top = 10;
     dropdown.style.top = top + 'px';
   }
 }
@@ -978,8 +1185,13 @@ function renderList() {
 
     const bStart = getLocalDateStr(b.checkIn);
     const inDateRange = (!startFilter || bStart >= startFilter);
+
+    const unitObj = b.unit || allUnits.find(function(u) {
+      return String(u.id) === String(b.unitId);
+    });
+
     const matchProp = !filterProp ||
-      (b.unit && String(b.unit.propertyId) === filterProp);
+      (unitObj && String(unitObj.propertyId) === filterProp);
     const matchUnit = !filterUnit ||
       String(b.unitId) === filterUnit;
 
@@ -1110,6 +1322,26 @@ window.changePage = function(page) {
 // =========================================
 // DATE PICKER
 // =========================================
+function applyDateInputFontSize() {
+  if (!datePicker) return;
+
+  const size = window.innerWidth <= 768 ? '10px' : '';
+  const targets = [
+    datePicker.altInput,
+    datePicker.input,
+    document.getElementById('datePicker')
+  ];
+
+  targets.forEach(function(el) {
+    if (!el) return;
+    if (size) {
+      el.style.setProperty('font-size', size, 'important');
+    } else {
+      el.style.removeProperty('font-size');
+    }
+  });
+}
+
 function resetFlatpickrInputStyle() {
   if (!datePicker) return;
 
@@ -1135,6 +1367,115 @@ function resetFlatpickrInputStyle() {
     el.style.setProperty('height', 'auto', 'important');
     el.style.setProperty('border-radius', '0', 'important');
   });
+
+  applyDateInputFontSize();
+}
+
+// Cari tepi kiri wrapper pill tanggal (yang berisi label "TGL:" + input)
+function getDatePillLeft(input) {
+  if (!input) return 0;
+
+  const inputRect = input.getBoundingClientRect();
+  let el = input.parentElement;
+  let guard = 0;
+
+  while (el && el !== document.body && guard < 4) {
+    const r = el.getBoundingClientRect();
+
+    if (
+      r.width > inputRect.width + 8 &&
+      r.left < inputRect.left - 1 &&
+      r.width < 420
+    ) {
+      return r.left;
+    }
+
+    el = el.parentElement;
+    guard++;
+  }
+
+  return inputRect.left;
+}
+
+// Posisi kalender Upcoming: HP (lama) + PC (sejajar popup + sejajar pill tanggal)
+function positionUpcomingCalendar(instance) {
+  if (!instance || !instance.calendarContainer) return;
+
+  const cal = instance.calendarContainer;
+  const input = instance.altInput || instance.input;
+
+  if (!input) return;
+
+  if (cal.parentNode !== document.body) {
+    document.body.appendChild(cal);
+  }
+
+  const isMobile = window.innerWidth <= 768;
+
+  if (isMobile) {
+    cal.classList.add('fp-upcoming-mobile');
+
+    const rect = input.getBoundingClientRect();
+    const calendarWidth = Math.min(320, window.innerWidth * 0.9);
+
+    let left = rect.left;
+    left = Math.max(45, Math.min(
+      left,
+      window.innerWidth - calendarWidth - 10
+    ));
+
+    const top = getUpcomingCalendarTop(instance);
+
+    cal.style.setProperty('position', 'fixed', 'important');
+    cal.style.setProperty('left', left + 'px', 'important');
+    cal.style.setProperty('top', top + 'px', 'important');
+    cal.style.setProperty('right', 'auto', 'important');
+    cal.style.setProperty('bottom', 'auto', 'important');
+    cal.style.setProperty('width', calendarWidth + 'px', 'important');
+    cal.style.setProperty('max-width', '90vw', 'important');
+    cal.style.setProperty('transform', 'translateX(-39px)', 'important');
+    cal.style.setProperty('margin', '0', 'important');
+    cal.style.setProperty('z-index', '9999999', 'important');
+    return;
+  }
+
+  // ===== PC: sejajarkan TOP & LEFT dengan popup Property/Unit =====
+  cal.classList.remove('fp-upcoming-mobile');
+
+  const calRect = cal.getBoundingClientRect();
+  const calWidth = calRect.width || 320;
+  const calHeight = calRect.height || 320;
+
+  const rowAnchor =
+    document.getElementById('filterUnitTrigger') ||
+    document.getElementById('filterPropertyTrigger') ||
+    input;
+  const rowRect = rowAnchor.getBoundingClientRect();
+
+  // LEFT: ikut tepi kiri pill tanggal supaya sejajar dengan pill & popup
+  let left = getDatePillLeft(input);
+
+  if (left + calWidth > window.innerWidth - 10) {
+    left = window.innerWidth - calWidth - 10;
+  }
+  left = Math.max(10, left);
+
+  let top = rowRect.bottom + POPUP_GAP;
+  if (top + calHeight > window.innerHeight - 10) {
+    top = rowRect.top - calHeight - POPUP_GAP;
+  }
+  top = Math.max(10, top);
+
+  cal.style.setProperty('position', 'fixed', 'important');
+  cal.style.setProperty('left', left + 'px', 'important');
+  cal.style.setProperty('top', top + 'px', 'important');
+  cal.style.setProperty('right', 'auto', 'important');
+  cal.style.setProperty('bottom', 'auto', 'important');
+  cal.style.setProperty('width', calWidth + 'px', 'important');
+  cal.style.setProperty('max-width', 'none', 'important');
+  cal.style.setProperty('transform', 'none', 'important');
+  cal.style.setProperty('margin', '0', 'important');
+  cal.style.setProperty('z-index', '9999999', 'important');
 }
 
 function initDatePicker() {
@@ -1147,6 +1488,7 @@ function initDatePicker() {
     datePicker = flatpickr("#datePicker", {
       mode: "single",
       disableMobile: true,
+      monthSelectorType: "static",
       dateFormat: "Y-m-d",
       altInput: true,
       altFormat: "d/m/Y",
@@ -1155,13 +1497,61 @@ function initDatePicker() {
       defaultDate: tomorrowStr,
       position: "below",
       static: false,
+      appendTo: document.body,
+
+      onOpen: function(selectedDates, dateStr, instance) {
+        closePropertyDropdown();
+        closeUnitDropdown();
+
+        applyDateInputFontSize();
+
+        positionUpcomingCalendar(instance);
+
+        requestAnimationFrame(function() {
+          if (instance.isOpen) {
+            positionUpcomingCalendar(instance);
+            requestAnimationFrame(function() {
+              if (instance.isOpen) positionUpcomingCalendar(instance);
+            });
+          }
+        });
+      },
+
       onChange: function() {
         currentPage = 1;
         renderList();
+      },
+
+      onClose: function(selectedDates, dateStr, instance) {
+        if (instance && instance.calendarContainer) {
+          instance.calendarContainer.classList.remove('fp-upcoming-mobile');
+        }
       }
     });
 
     resetFlatpickrInputStyle();
+
+    if (datePicker.altInput) {
+      datePicker.altInput.setAttribute('readonly', 'readonly');
+      datePicker.altInput.setAttribute('inputmode', 'none');
+      datePicker.altInput.style.cursor = 'pointer';
+    }
+
+    let repositionRaf = null;
+    function scheduleReposition() {
+      if (!datePicker || !datePicker.isOpen) return;
+      if (repositionRaf) cancelAnimationFrame(repositionRaf);
+      repositionRaf = requestAnimationFrame(function() {
+        repositionRaf = null;
+        if (datePicker && datePicker.isOpen) {
+          positionUpcomingCalendar(datePicker);
+        }
+      });
+    }
+
+    window.addEventListener('resize', applyDateInputFontSize);
+    window.addEventListener('resize', scheduleReposition);
+    window.addEventListener('scroll', scheduleReposition, { passive: true });
   }
 }
 
