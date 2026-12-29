@@ -82,6 +82,33 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     /* ============================================
+       FIX: KOLOM TANGGAL JANGAN MENIMPA HEADER SAAT SCROLL
+       ============================================ */
+    header,
+    .header,
+    .app-header,
+    .topbar,
+    .navbar,
+    nav[role="banner"],
+    #header,
+    #topbar {
+      z-index: 900 !important;
+    }
+
+    #dateFilterWrapper,
+    #dateFilterWrapper .flatpickr-wrapper,
+    #dateRangePicker,
+    #dateRangePicker.flatpickr-input,
+    .flatpickr-input,
+    input.flatpickr-input,
+    input.flatpickr-input.form-control,
+    input.flatpickr-input.input {
+      position: static !important;
+      z-index: auto !important;
+      isolation: auto !important;
+    }
+
+    /* ============================================
        PAGINATION
        ============================================ */
     #paginationContainer {
@@ -220,6 +247,14 @@ if (!document.getElementById('pagination-css-fix')) {
       color: #E2E8F0 !important;
       box-sizing: border-box !important;
       color-scheme: dark !important;
+      z-index: 9999999 !important;
+    }
+
+    /* PC: kalender fixed seperti popup Property/Unit */
+    @media (min-width: 769px) {
+      .flatpickr-calendar {
+        position: fixed !important;
+      }
     }
 
     .flatpickr-calendar.arrowTop:before,
@@ -634,6 +669,58 @@ if (!document.getElementById('pagination-css-fix')) {
 }
 
 // =========================================
+// FIX STACKING KOLOM TANGGAL
+// =========================================
+function fixDatePillStacking() {
+  if (!datePicker) return;
+
+  const inputs = [
+    datePicker.altInput,
+    datePicker.input,
+    document.getElementById('dateRangePicker')
+  ];
+
+  inputs.forEach(function(el) {
+    if (!el) return;
+    el.style.setProperty('position', 'static', 'important');
+    el.style.setProperty('z-index', 'auto', 'important');
+
+    if (
+      el.parentElement &&
+      el.parentElement.classList &&
+      el.parentElement.classList.contains('flatpickr-wrapper')
+    ) {
+      el.parentElement.style.setProperty('position', 'static', 'important');
+      el.parentElement.style.setProperty('z-index', 'auto', 'important');
+    }
+  });
+
+  const wrapper = document.getElementById('dateFilterWrapper');
+  if (wrapper) {
+    wrapper.style.setProperty('position', 'static', 'important');
+    wrapper.style.setProperty('z-index', 'auto', 'important');
+  }
+
+  const anchor = getDateAnchorElement();
+  if (anchor && anchor !== wrapper) {
+    anchor.style.setProperty('position', 'static', 'important');
+    anchor.style.setProperty('z-index', 'auto', 'important');
+  }
+
+  // Pastikan header berada di atas kolom tanggal
+  const header = document.querySelector(
+    'header, .app-header, .topbar, .navbar, nav[role="banner"], #header, #topbar'
+  );
+  if (header) {
+    const cs = window.getComputedStyle(header);
+    if (cs.position === 'static') {
+      header.style.setProperty('position', 'relative', 'important');
+    }
+    header.style.setProperty('z-index', '900', 'important');
+  }
+}
+
+// =========================================
 // TANGGAL
 // =========================================
 function getLocalDateStr(dateStr) {
@@ -746,12 +833,13 @@ function alignCalendarToPopups(instance) {
   }
   topViewport = Math.max(10, topViewport);
 
-  // Flatpickr absolute di document coords
-  const leftDoc = leftViewport + window.scrollX;
-  const topDoc = topViewport + window.scrollY;
-
-  calendar.style.left = leftDoc + 'px';
-  calendar.style.top = topDoc + 'px';
+  // FIX: kalender fixed di PC → pakai koordinat viewport (tanpa scrollX/Y)
+  calendar.style.setProperty('position', 'fixed', 'important');
+  calendar.style.setProperty('left', leftViewport + 'px', 'important');
+  calendar.style.setProperty('top', topViewport + 'px', 'important');
+  calendar.style.setProperty('right', 'auto', 'important');
+  calendar.style.setProperty('bottom', 'auto', 'important');
+  calendar.style.setProperty('margin', '0', 'important');
 }
 
 // =========================================
@@ -1410,6 +1498,7 @@ function initDatePicker() {
         closeUnitDropdown();
 
         applyDateInputFontSize();
+        fixDatePillStacking();
 
         // PC saja: turunkan & sejajarkan kalender dengan popup lain
         if (window.innerWidth > 768) {
@@ -1439,14 +1528,23 @@ function initDatePicker() {
 
     datePicker.setDate([todayStr, todayStr], false);
     resetFlatpickrInputStyle();
+    fixDatePillStacking();
 
     window.addEventListener('resize', function() {
       applyDateInputFontSize();
+      fixDatePillStacking();
 
       if (datePicker && datePicker.isOpen && window.innerWidth > 768) {
         alignCalendarToPopups(datePicker);
       }
     });
+
+    // PC: kalender fixed → ikuti scroll agar tetap di bawah pill tanggal
+    window.addEventListener('scroll', function() {
+      if (datePicker && datePicker.isOpen && window.innerWidth > 768) {
+        alignCalendarToPopups(datePicker);
+      }
+    }, { passive: true });
 
   } else {
     console.warn('Flatpickr tidak dimuat dari CDN');

@@ -84,6 +84,32 @@ if (!document.getElementById('pagination-css-fix')) {
       padding-bottom: 90px !important;
     }
 
+    /* ============================================
+       FIX: KOLOM TANGGAL JANGAN MENIMPA HEADER SAAT SCROLL
+       ============================================ */
+    header,
+    .header,
+    .app-header,
+    .topbar,
+    .navbar,
+    nav[role="banner"],
+    #header,
+    #topbar {
+      z-index: 900 !important;
+    }
+
+    #datePicker,
+    #datePicker.flatpickr-input,
+    .flatpickr-input,
+    input.flatpickr-input,
+    input.flatpickr-input.form-control,
+    input.flatpickr-input.input,
+    .flatpickr-wrapper {
+      position: static !important;
+      z-index: auto !important;
+      isolation: auto !important;
+    }
+
     #paginationContainer {
       position: absolute !important;
       bottom: 20px !important;
@@ -236,6 +262,7 @@ if (!document.getElementById('pagination-css-fix')) {
       color: #E2E8F0 !important;
       box-sizing: border-box !important;
       color-scheme: dark !important;
+      z-index: 9999999 !important;
     }
 
     .flatpickr-calendar.arrowTop:before,
@@ -496,6 +523,52 @@ if (!document.getElementById('pagination-css-fix')) {
     }
   `;
   document.head.appendChild(style);
+}
+
+// =========================================
+// FIX STACKING KOLOM TANGGAL
+// =========================================
+function fixDatePillStacking() {
+  if (!datePicker) return;
+
+  const inputs = [
+    datePicker.altInput,
+    datePicker.input,
+    document.getElementById('datePicker')
+  ];
+
+  inputs.forEach(function(el) {
+    if (!el) return;
+    el.style.setProperty('position', 'static', 'important');
+    el.style.setProperty('z-index', 'auto', 'important');
+
+    if (
+      el.parentElement &&
+      el.parentElement.classList &&
+      el.parentElement.classList.contains('flatpickr-wrapper')
+    ) {
+      el.parentElement.style.setProperty('position', 'static', 'important');
+      el.parentElement.style.setProperty('z-index', 'auto', 'important');
+    }
+  });
+
+  const anchor = getDateAnchorElement();
+  if (anchor) {
+    anchor.style.setProperty('position', 'static', 'important');
+    anchor.style.setProperty('z-index', 'auto', 'important');
+  }
+
+  // Pastikan header berada di atas kolom tanggal
+  const header = document.querySelector(
+    'header, .app-header, .topbar, .navbar, nav[role="banner"], #header, #topbar'
+  );
+  if (header) {
+    const cs = window.getComputedStyle(header);
+    if (cs.position === 'static') {
+      header.style.setProperty('position', 'relative', 'important');
+    }
+    header.style.setProperty('z-index', '900', 'important');
+  }
 }
 
 // =========================================
@@ -1397,6 +1470,24 @@ function getDatePillLeft(input) {
   return inputRect.left;
 }
 
+function getDateAnchorElement() {
+  const input =
+    (datePicker && datePicker.altInput) ||
+    document.getElementById('datePicker');
+  if (!input) return null;
+
+  let el = input;
+  let rect = el.getBoundingClientRect();
+  let guard = 0;
+
+  while (el.parentElement && guard < 4 && rect.height < 38) {
+    el = el.parentElement;
+    rect = el.getBoundingClientRect();
+    guard++;
+  }
+  return el;
+}
+
 // Posisi kalender Upcoming: HP (lama) + PC (sejajar popup + sejajar pill tanggal)
 function positionUpcomingCalendar(instance) {
   if (!instance || !instance.calendarContainer) return;
@@ -1504,6 +1595,7 @@ function initDatePicker() {
         closeUnitDropdown();
 
         applyDateInputFontSize();
+        fixDatePillStacking();
 
         positionUpcomingCalendar(instance);
 
@@ -1530,6 +1622,7 @@ function initDatePicker() {
     });
 
     resetFlatpickrInputStyle();
+    fixDatePillStacking();
 
     if (datePicker.altInput) {
       datePicker.altInput.setAttribute('readonly', 'readonly');
@@ -1549,7 +1642,10 @@ function initDatePicker() {
       });
     }
 
-    window.addEventListener('resize', applyDateInputFontSize);
+    window.addEventListener('resize', function() {
+      applyDateInputFontSize();
+      fixDatePillStacking();
+    });
     window.addEventListener('resize', scheduleReposition);
     window.addEventListener('scroll', scheduleReposition, { passive: true });
   }
