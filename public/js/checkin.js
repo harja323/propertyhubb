@@ -1,4 +1,4 @@
-if (!requireAuth()) throw new Error('Not logged in');
+﻿if (!requireAuth()) throw new Error('Not logged in');
 
 const OTA_COLORS = {
   airbnb:  { bg: '#FF5A5F', ui: '#FF5A5F', label: 'Airbnb' },
@@ -548,7 +548,8 @@ if (!document.getElementById('pagination-css-fix')) {
       body .flatpickr-calendar.fp-mobile-centered,
       body .flatpickr-calendar.fp-mobile-centered.open {
         position: fixed !important;
-        top: 45% !important;        left: 50% !important;
+        top: 45% !important;
+        left: 50% !important;
         transform: translateX(-50%) !important;
         margin-top: 18px !important;
         width: 90vw !important;
