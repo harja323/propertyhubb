@@ -235,7 +235,7 @@ if (!document.getElementById('pagination-css-fix')) {
     }
 
     /* ============================================
-       FLATPICKR Ã¢â‚¬â€ NAVY EKSPLISIT (SAMA DENGAN AVAILABILITY)
+       FLATPICKR — NAVY EKSPLISIT (SAMA DENGAN AVAILABILITY)
        ============================================ */
     .flatpickr-calendar {
       background: linear-gradient(165deg, rgba(33, 41, 66, 0.97) 0%, rgba(23, 29, 48, 0.98) 100%) !important;
@@ -545,10 +545,7 @@ if (!document.getElementById('pagination-css-fix')) {
         font-size: 10px !important;
       }
 
-      body .flatpickr-calendar.fp-mobile-centered,
-      body .flatpickr-calendar.fp-mobile-centered.open {
-        position: fixed !important;
-        top: 45% !important;
+      .flatpickr-calendar {
         left: 50% !important;
         transform: translateX(-50%) !important;
         margin-top: 18px !important;
@@ -784,7 +781,7 @@ function openPropertyDropdown() {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = (isSelected ? '\u25B8 ' : '') + label;
+    button.textContent = (isSelected ? '▸ ' : '') + label;
     button.setAttribute('aria-selected', String(isSelected));
 
     button.style.cssText = `
@@ -868,7 +865,7 @@ function enhancePropertySelect() {
   label.id = 'filterPropertyLabel';
 
   const arrow = document.createElement('span');
-  arrow.textContent = '\u25BC';
+  arrow.textContent = '▼';
 
   trigger.appendChild(label);
   trigger.appendChild(arrow);
@@ -1028,7 +1025,7 @@ function openUnitDropdown(units) {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = (isSelected ? '\u25B8 ' : '') + label;
+    button.textContent = (isSelected ? '▸ ' : '') + label;
     button.setAttribute('aria-selected', String(isSelected));
 
     button.style.cssText = `
@@ -1106,7 +1103,7 @@ function enhanceUnitSelect() {
   label.id = 'filterUnitLabel';
 
   const arrow = document.createElement('span');
-  arrow.textContent = '\u25BC';
+  arrow.textContent = '▼';
 
   trigger.appendChild(label);
   trigger.appendChild(arrow);
@@ -1644,5 +1641,3 @@ revealCheckinPage();
 setTimeout(revealCheckinPage, 1000);
 
 init();
-
-
