@@ -784,7 +784,7 @@ function openPropertyDropdown() {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = (isSelected ? 'Ã¢â€“Â¸ ' : '') + label;
+    button.textContent = (isSelected ? '\u25B8 ' : '') + label;
     button.setAttribute('aria-selected', String(isSelected));
 
     button.style.cssText = `
@@ -868,7 +868,7 @@ function enhancePropertySelect() {
   label.id = 'filterPropertyLabel';
 
   const arrow = document.createElement('span');
-  arrow.textContent = 'Ã¢â€“Â¼';
+  arrow.textContent = '\u25BC';
 
   trigger.appendChild(label);
   trigger.appendChild(arrow);
@@ -1028,7 +1028,7 @@ function openUnitDropdown(units) {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = (isSelected ? 'Ã¢â€“Â¸ ' : '') + label;
+    button.textContent = (isSelected ? '\u25B8 ' : '') + label;
     button.setAttribute('aria-selected', String(isSelected));
 
     button.style.cssText = `
@@ -1106,7 +1106,7 @@ function enhanceUnitSelect() {
   label.id = 'filterUnitLabel';
 
   const arrow = document.createElement('span');
-  arrow.textContent = 'Ã¢â€“Â¼';
+  arrow.textContent = '\u25BC';
 
   trigger.appendChild(label);
   trigger.appendChild(arrow);
